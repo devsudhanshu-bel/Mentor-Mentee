@@ -1,0 +1,93 @@
+﻿# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Build output
+dist/
+build/
+coverage/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary files
+temp/
+tmp/
+
+# Local test artifacts
+*.local
+
+
+# VPS handover security exclusions
+ADSE-47-mentor-initial-credentials.csv
+scripts/data/adse-mentors.json
+prisma.zip
+prod-ca-2021.crt
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.csv
+
+# Production data and backups
+uploads/
+*.dump
+*.sql.gz
+*.backup*
+*.bak*
+*.before-*
+*.pre-*
+*.zip
+
+# Generated dependencies and builds
+node_modules/
+dist/
+dist-*/
+*.log
+
+# Handover exclusions
+*.[pP][dD][fF]
+*.[cC][sS][vV]
+*.[cC][rR][tT]
+*.[cC][eE][rR]
+*.[pP][eE][mM]
+*.[kK][eE][yY]
+*.p12
+*.pfx
+*.der
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.zip
+*.rar
+*.7z
+*.dump
+ADSE-47-mentor-initial-credentials.csv
+scripts/data/adse-mentors.json
+prisma.zip
+prod-ca-2021.crt
+uploads/
+.env
+.env.*
+!.env.example
+src/generated/prisma-hod/
