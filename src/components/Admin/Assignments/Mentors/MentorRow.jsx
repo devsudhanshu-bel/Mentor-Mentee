@@ -88,68 +88,31 @@ const MentorRow = ({ mentor, selectedMentor, setSelectedMentor }) => {
             <p className="mt-0.5 text-[9px] text-slate-400">
               {mentor.employeeCode || "No employee code"}
             </p>
+            <p
+              className="mt-0.5 truncate text-[10px] text-slate-500"
+              title={mentor.department?.name || undefined}
+            >
+              {[mentor.designation, mentor.department?.code || mentor.department?.name]
+                .filter(Boolean)
+                .join(" · ") || "—"}
+            </p>
           </div>
         </div>
       </td>
 
       {/* ==================================================
-          DEPARTMENT
-      ================================================== */}
-
-      <td className="px-5 py-4">
-        <span className="block max-w-[180px] text-[12px] leading-5 text-slate-700">
-          {mentor.department?.name || "—"}
-        </span>
-
-        {mentor.department?.code && (
-          <span className="text-[10px] text-slate-400">
-            {mentor.department.code}
-          </span>
-        )}
-      </td>
-
-      {/* ==================================================
-          DESIGNATION
-      ================================================== */}
-
-      <td className="px-5 py-4">
-        <span className="text-[12px] leading-5 text-slate-700">
-          {mentor.designation || "Faculty Mentor"}
-        </span>
-      </td>
-
-      {/* ==================================================
-          CAPACITY
+          CAPACITY (matches MentorTableHeader: Mentor | Capacity | Action)
       ================================================== */}
 
       <td className="min-w-[150px] px-5 py-4">
         <MentorCapacityBar assigned={assigned} capacity={capacity} />
-      </td>
 
-      {/* ==================================================
-          AVAILABLE SLOTS
-      ================================================== */}
-
-      <td className="px-5 py-4">
         <span
-          className={`
-            inline-flex
-            min-w-[34px]
-            items-center
-            justify-center
-            rounded-md
-            px-2
-            py-1
-            text-[11px]
-            font-semibold
-            ${
-              available > 0
-                ? "bg-emerald-50 text-emerald-700"
-                : "bg-red-50 text-red-700"
-            }
-          `}
+          className={`mt-1 inline-block text-[10px] font-semibold ${
+            available > 0 ? "text-emerald-700" : "text-red-700"
+          }`}
         >
-          {available}
+          {available > 0 ? `${available} slots left` : "Full"}
         </span>
       </td>
 
@@ -191,6 +154,7 @@ const MentorRow = ({ mentor, selectedMentor, setSelectedMentor }) => {
             onClick={() => navigate(`/admin/mentor/${mentor.id}`)}
             className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-100"
             title="View Mentor"
+            aria-label="View mentor"
           >
             <Eye size={14} />
           </button>
@@ -201,6 +165,7 @@ const MentorRow = ({ mentor, selectedMentor, setSelectedMentor }) => {
             type="button"
             className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-100"
             title="More Actions"
+            aria-label="More actions"
           >
             <MoreHorizontal size={15} />
           </button>
