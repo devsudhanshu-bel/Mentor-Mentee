@@ -130,6 +130,26 @@ class AdminService {
     });
 
     // ========================================================
+    // COMPLETED MEETINGS PER MENTOR
+    // Same rule as the dashboard's "meetings conducted" (status COMPLETED).
+    // ========================================================
+
+    const meetingGroups = mentors.length
+      ? await hodPrisma.mentor_meetings.groupBy({
+          by: ["mentorTeacherId"],
+          where: {
+            status: "COMPLETED",
+            mentorTeacherId: { in: mentors.map((mentor) => mentor.id) },
+          },
+          _count: { _all: true },
+        })
+      : [];
+
+    const meetingsByMentor = new Map(
+      meetingGroups.map((group) => [group.mentorTeacherId, group._count._all]),
+    );
+
+    // ========================================================
     // FORMAT MENTORS
     // ========================================================
 
@@ -198,8 +218,7 @@ class AdminService {
 
         attendance: averageAttendance,
 
-        // No meeting model currently exists.
-        meetings: null,
+        meetings: meetingsByMentor.get(mentor.id) ?? 0,
 
         department: mentor.departments_teachers_departmentIdTodepartments,
       };
