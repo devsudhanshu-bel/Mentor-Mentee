@@ -766,7 +766,6 @@ const StudentsTab = () => {
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                   <span>
-                    Showing{" "}
                     <span className="font-semibold text-slate-800">
                       {filteredStudents.length}
                     </span>{" "}
@@ -774,7 +773,7 @@ const StudentsTab = () => {
                     <span className="font-semibold text-slate-800">
                       {students.length}
                     </span>{" "}
-                    assigned students
+                    assigned students match the filters
                   </span>
 
                   {(search ||

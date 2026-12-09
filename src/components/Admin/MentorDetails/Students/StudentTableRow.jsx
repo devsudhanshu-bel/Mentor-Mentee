@@ -1,5 +1,23 @@
 import React from "react";
 
+const isMissing = (value) =>
+  value == null ||
+  ["", "null", "undefined"].includes(String(value).trim().toLowerCase());
+
+const ordinal = (n) =>
+  n % 100 >= 11 && n % 100 <= 13
+    ? "th"
+    : { 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th";
+
+// Year of study derived from the semester (2 semesters per year), matching
+// how the hierarchy above the table groups students.
+const formatYear = (semesterValue) => {
+  const semester = Number(semesterValue);
+  if (!Number.isFinite(semester) || semester <= 0) return null;
+  const year = Math.ceil(semester / 2);
+  return `${year}${ordinal(year)} Year · Sem ${semester}`;
+};
+
 const StudentTableRow = ({ student }) => {
   const name = student.name || "Unknown Student";
 
@@ -49,17 +67,17 @@ const StudentTableRow = ({ student }) => {
         </div>
       </td>
 
-      {/* Semester */}
+      {/* Year (with semester) */}
       <td className="px-4 py-3">
-        <span className="text-xs text-slate-700">
-          {student.semester || "—"}
+        <span className="whitespace-nowrap text-xs text-slate-700">
+          {formatYear(student.semester) || "—"}
         </span>
       </td>
 
       {/* Section */}
       <td className="px-4 py-3">
         <span className="inline-flex rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-700">
-          {student.section || "—"}
+          {isMissing(student.section) ? "—" : student.section}
         </span>
       </td>
 
