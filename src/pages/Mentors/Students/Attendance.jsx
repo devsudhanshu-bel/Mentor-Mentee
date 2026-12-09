@@ -1,5 +1,5 @@
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 
 import {
@@ -35,7 +35,7 @@ import api from "../../../api/axios";
 
 const COLORS = {
   attended: "#2563EB",
-  missed: "#DBEAFE",
+  missed: "#93C5FD",
   excellent: "#2563EB",
   good: "#60A5FA",
   risk: "#F59E0B",
@@ -117,9 +117,15 @@ const Attendance = () => {
 
   const [attendanceData, setAttendanceData] = useState(null);
 
+  // Admin pages are often opened without a selected student in state; then
+  // let the backend pick the student's current semester instead of
+  // defaulting to Semester 1. (The mentor endpoint requires a semester.)
   const [selectedSemester, setSelectedSemester] = useState(() =>
-    getSemesterNumber(selectedStudent?.semester),
+    isAdminRoute && !selectedStudent?.semester
+      ? null
+      : getSemesterNumber(selectedStudent?.semester),
   );
+  const skipNextLoad = useRef(false);
 
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -143,7 +149,7 @@ const Attendance = () => {
         const response = await api.get(
           `${isAdminRoute ? "/admin/student-profile" : "/mentor/students"}/${encodeURIComponent(studentId)}/attendance`,
           {
-            params: { semester },
+            params: semester ? { semester } : {},
             signal,
           },
         );
@@ -152,6 +158,11 @@ const Attendance = () => {
 
         if (!data || typeof data !== "object") {
           throw new Error("The attendance response is empty.");
+        }
+
+        if (semester == null && Number(data.semester) >= 1) {
+          skipNextLoad.current = true;
+          setSelectedSemester(Number(data.semester));
         }
 
         setAttendanceData({
@@ -191,6 +202,11 @@ const Attendance = () => {
   );
 
   useEffect(() => {
+    if (skipNextLoad.current) {
+      skipNextLoad.current = false;
+      return undefined;
+    }
+
     const controller = new AbortController();
 
     loadAttendance(selectedSemester, controller.signal);
@@ -329,7 +345,7 @@ const Attendance = () => {
                 Attendance for
 
                 <select
-                  value={selectedSemester}
+                  value={selectedSemester ?? ""}
                   onChange={handleSemesterChange}
                   className="w-auto min-w-0 max-w-full cursor-pointer bg-transparent font-semibold text-[#142970] outline-none"
                   aria-label="Select semester"

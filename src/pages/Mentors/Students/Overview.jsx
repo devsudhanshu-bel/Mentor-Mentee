@@ -175,7 +175,7 @@ const Overview = () => {
 
       {/* ================= Main Content ================= */}
 
-      <div className="ml-0 min-h-screen w-full min-w-0 lg:ml-[290px]">
+      <div className="ml-0 min-h-screen w-full min-w-0 lg:ml-[290px] lg:w-[calc(100%-290px)]">
         {isAdminRoute ? <AdminHeader /> : <MentorHeader />}
 
         <main className="w-full min-w-0 space-y-4 p-3 sm:space-y-5 sm:p-4 md:p-5 lg:p-6">

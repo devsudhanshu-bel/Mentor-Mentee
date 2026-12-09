@@ -295,7 +295,7 @@ const Academics = ({
       {isAdminRoute ? <AdminSidebar /> : <MentorSidebar />}
 
       {/* MAIN CONTENT */}
-      <div className="ml-0 min-h-screen min-w-0 w-full lg:ml-[290px]">
+      <div className="ml-0 min-h-screen min-w-0 w-full lg:ml-[290px] lg:w-[calc(100%-290px)]">
         {isAdminRoute ? <AdminHeader /> : <MentorHeader />}
 
         <main className="w-full min-w-0 p-3 sm:p-4 md:p-5 lg:p-6">
