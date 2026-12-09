@@ -312,14 +312,14 @@ class DashboardService {
         const utilization =
           capacity > 0 ? (students / capacity) * 100 : 0;
 
-        let status = "Active";
+        // Same thresholds as the Mentors page (admin.service getMentors),
+        // so a mentor gets the same workload label everywhere.
+        let status = "Low";
 
         if (utilization >= 80) {
-          status = "Moderate";
-        }
-
-        if (utilization >= 100) {
           status = "High";
+        } else if (utilization >= 50) {
+          status = "Medium";
         }
 
         return {
