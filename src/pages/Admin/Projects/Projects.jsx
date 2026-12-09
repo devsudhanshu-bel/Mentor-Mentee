@@ -2,6 +2,9 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FolderKanban, Search, RefreshCw, Eye, Users, UserRound } from "lucide-react";
 import { getAdminProjectStudents } from "../../../api/adminProjects.api";
+import ListPagination from "../../../components/common/ListPagination";
+
+const PAGE_SIZE = 25;
 
 export default function AdminProjects() {
   const navigate = useNavigate();
@@ -11,6 +14,9 @@ export default function AdminProjects() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [onlyWithProjects, setOnlyWithProjects] = useState(true);
+  const [sortBy, setSortBy] = useState("projects");
+  const [page, setPage] = useState(1);
 
   const load = async () => {
     setLoading(true); setError("");
@@ -27,8 +33,16 @@ export default function AdminProjects() {
   const filtered = useMemo(() => students.filter((s) => {
     const query = search.trim().toLowerCase();
     const matchesSearch = !query || [s.fullName, s.registerNumber, s.email, s.mentorName].some((v) => String(v || "").toLowerCase().includes(query));
-    return matchesSearch && (mentorFilter === "ALL" || s.mentorId === mentorFilter);
-  }), [students, search, mentorFilter]);
+    return matchesSearch
+      && (mentorFilter === "ALL" || s.mentorId === mentorFilter)
+      && (!onlyWithProjects || (s.projectCount || 0) > 0);
+  }).sort((a, b) => sortBy === "projects"
+    ? (b.projectCount || 0) - (a.projectCount || 0) || String(a.fullName || "").localeCompare(String(b.fullName || ""))
+    : String(a.fullName || "").localeCompare(String(b.fullName || ""))
+  ), [students, search, mentorFilter, onlyWithProjects, sortBy]);
+
+  useEffect(() => { setPage(1); }, [search, mentorFilter, onlyWithProjects, sortBy]);
+  const paged = useMemo(() => filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), [filtered, page]);
 
   return <div className="min-w-0 space-y-5 p-3 sm:space-y-6 sm:p-6 lg:p-8">
     <div className="flex min-w-0 flex-col items-start justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
@@ -43,14 +57,17 @@ export default function AdminProjects() {
     <div className="flex min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 md:flex-row">
       <div className="relative min-w-0 flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search student, register number, email, mentor..." className="w-full min-w-0 rounded-xl border border-slate-200 py-3 pl-10 pr-3 text-sm outline-none focus:border-indigo-400"/></div>
       <select value={mentorFilter} onChange={e=>setMentorFilter(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-700 outline-none focus:border-indigo-400 md:w-auto md:min-w-56"><option value="ALL">All mentors</option>{mentors.map(m=><option key={m.id} value={m.id}>{m.name || "Mentor"}</option>)}</select>
+      <select aria-label="Sort students" value={sortBy} onChange={e=>setSortBy(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-700 outline-none focus:border-indigo-400 md:w-auto"><option value="projects">Most projects first</option><option value="name">Name (A–Z)</option></select>
+      <label className="inline-flex items-center gap-2 whitespace-nowrap px-1 text-sm text-slate-700"><input type="checkbox" checked={onlyWithProjects} onChange={e=>setOnlyWithProjects(e.target.checked)} className="h-4 w-4 accent-indigo-600"/>Only students with projects</label>
     </div>
     {error && <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
     <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-      <div className="border-b border-slate-100 px-3 py-4 sm:px-5"><h2 className="font-semibold text-slate-900">All students</h2><p className="mt-1 text-sm text-slate-500">{filtered.length} students match the current filters</p></div>
-      {loading ? <div className="p-12 text-center text-sm text-slate-500">Loading students...</div> : filtered.length === 0 ? <div className="p-12 text-center text-sm text-slate-500">No students found for these filters.</div> : <div className="divide-y divide-slate-100">{filtered.map(s=><div key={s.id} className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between hover:bg-slate-50/70">
+      <div className="border-b border-slate-100 px-3 py-4 sm:px-5"><h2 className="font-semibold text-slate-900">{onlyWithProjects ? "Students with projects" : "All students"}</h2><p className="mt-1 text-sm text-slate-500">{filtered.length} students match the current filters</p></div>
+      {loading ? <div className="p-12 text-center text-sm text-slate-500">Loading students...</div> : filtered.length === 0 ? <div className="p-12 text-center text-sm text-slate-500">No students found for these filters.</div> : <div className="divide-y divide-slate-100">{paged.map(s=><div key={s.id} className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between hover:bg-slate-50/70">
         <div className="min-w-0"><div className="font-semibold text-slate-900">{s.fullName || "Unnamed student"}</div><div className="mt-1 text-sm text-slate-500">{s.registerNumber || "No register number"}{s.email ? ` · ${s.email}` : ""}</div><div className="mt-2 flex items-center gap-2 text-sm text-slate-600"><UserRound size={15}/>{s.mentorName || "Not currently assigned"}</div></div>
         <div className="flex items-center gap-3"><span className="whitespace-nowrap rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700">{s.projectCount || 0} projects</span><button onClick={()=>navigate(`/admin/projects/${encodeURIComponent(s.id)}`)} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"><Eye size={16}/> View Projects</button></div>
       </div>)}</div>}
+      {!loading && filtered.length > PAGE_SIZE && <div className="border-t border-slate-100 px-3 py-3 sm:px-5"><ListPagination totalItems={filtered.length} currentPage={page} pageSize={PAGE_SIZE} onPageChange={setPage} label="students" /></div>}
     </div>
   </div>;
 }
