@@ -27,7 +27,11 @@ url.searchParams.delete("sslrootcert");
 url.searchParams.delete("ssl");
 url.searchParams.delete("uselibpqcompat");
 
-const isPrivateDockerHost = url.hostname === "postgres";
+const isPrivateDockerHost =
+  url.hostname === "postgres" ||
+  (process.env.NODE_ENV === "development" &&
+    ["127.0.0.1", "localhost"].includes(url.hostname) &&
+    url.pathname === "/mentor_mentee_dev");
 
 const poolSsl = isPrivateDockerHost
   ? false
@@ -45,7 +49,7 @@ const hodPrisma =
     const pool = new Pool({
       connectionString: url.toString(),
       ssl: poolSsl,
-      max: 3,
+      max: process.env.NODE_ENV === "development" ? 1 : 3,
       connectionTimeoutMillis: 20000,
     });
 
