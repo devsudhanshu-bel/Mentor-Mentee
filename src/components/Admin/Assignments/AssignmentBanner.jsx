@@ -554,7 +554,7 @@ const AssignmentBanner = ({ term, filters, onTermChangeRequested }) => {
         ================================================== */}
 
         <div className="pt-1">
-          <h1
+          <h2
             className="
               text-[26px]
               font-bold
@@ -564,7 +564,7 @@ const AssignmentBanner = ({ term, filters, onTermChangeRequested }) => {
             "
           >
             Assign Students to Mentors
-          </h1>
+          </h2>
 
           <p
             className="

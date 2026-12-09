@@ -202,7 +202,6 @@ const AdminHeader = () => {
             value={searchTerm}
             placeholder="Search mentors, students, meetings..."
             aria-label="Search mentors, students, and meetings"
-            aria-expanded={searchOpen}
             autoComplete="off"
             onFocus={() => setSearchOpen(true)}
             onChange={(event) => {

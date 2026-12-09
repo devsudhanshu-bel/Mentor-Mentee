@@ -33,6 +33,7 @@ const MentorTableFilters = ({
 
             <input
               type="text"
+              aria-label="Search mentors"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search mentor..."
@@ -51,6 +52,7 @@ const MentorTableFilters = ({
           </label>
 
           <select
+            aria-label="Filter by department"
             value={departmentId}
             onChange={(event) => setDepartmentId(event.target.value)}
             className="h-10 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-2 text-[12px] outline-none focus:border-blue-500 sm:px-3 sm:text-[13px]"
@@ -75,6 +77,7 @@ const MentorTableFilters = ({
           </label>
 
           <select
+            aria-label="Filter by status"
             value={status}
             onChange={(event) => setStatus(event.target.value)}
             className="h-10 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-2 text-[12px] outline-none focus:border-blue-500 sm:px-3 sm:text-[13px]"
@@ -97,6 +100,7 @@ const MentorTableFilters = ({
           </label>
 
           <select
+            aria-label="Filter by workload"
             value={workload}
             onChange={(event) => setWorkload(event.target.value)}
             className="h-10 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-2 text-[12px] outline-none focus:border-blue-500 sm:px-3 sm:text-[13px]"

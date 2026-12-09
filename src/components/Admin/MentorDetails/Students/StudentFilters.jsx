@@ -172,6 +172,7 @@ const StudentFilters = ({
 
             <input
               type="text"
+              aria-label="Search students"
               value={search}
               onChange={(event) =>
                 onSearchChange(event.target.value)
@@ -183,6 +184,7 @@ const StudentFilters = ({
 
           {/* Year */}
           <select
+            aria-label="Filter by year"
             value={year}
             onChange={(event) => onYearChange(event.target.value)}
             className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-700 outline-none focus:border-blue-500"
@@ -198,6 +200,7 @@ const StudentFilters = ({
 
           {/* Section */}
           <select
+            aria-label="Filter by section"
             value={section}
             onChange={(event) =>
               onSectionChange(event.target.value)
