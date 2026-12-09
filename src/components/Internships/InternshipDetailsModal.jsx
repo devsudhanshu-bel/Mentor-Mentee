@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import {
   X,
@@ -13,6 +13,7 @@ import {
   Clock3,
   Send,
   LoaderCircle,
+  Trash2,
 } from "lucide-react";
 
 import internshipService from "../../services/internshipService";
@@ -70,6 +71,8 @@ const InternshipDetailsModal = ({
   onRefresh,
 }) => {
   const [uploadStage, setUploadStage] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const deleteLock = useRef(false);
 
   const [requestingCompletion, setRequestingCompletion] =
     useState(false);
@@ -79,6 +82,30 @@ const InternshipDetailsModal = ({
 
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+
+  const canDeleteInternship = Boolean(
+    internship?.status === "PENDING_INITIAL_VERIFICATION" &&
+    ["PENDING", "REJECTED"].includes(internship?.verificationStatus) &&
+    internship?.completionVerificationStatus === "NOT_SUBMITTED"
+  );
+
+  const handleDelete = async () => {
+    if (!canDeleteInternship || deleting || deleteLock.current) return;
+    if (!window.confirm("Delete this pending internship record? This cannot be undone.")) return;
+    deleteLock.current = true;
+    setDeleting(true);
+    setError("");
+    try {
+      await api.delete(`/mentee/internships/${encodeURIComponent(internship.id)}`);
+      onClose?.();
+      await onRefresh?.();
+    } catch (err) {
+      setError(err?.message || "Unable to delete this internship.");
+    } finally {
+      deleteLock.current = false;
+      setDeleting(false);
+    }
+  };
 
   if (!internship) return null;
 
@@ -289,14 +316,28 @@ const InternshipDetailsModal = ({
 
             </div>
 
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close details"
-              className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
-            >
-              <X size={20} />
-            </button>
+            <div className="flex items-center gap-2">
+              {canDeleteInternship && (
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  disabled={deleting}
+                  aria-label="Delete pending internship"
+                  className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+                >
+                  {deleting ? <LoaderCircle size={16} className="animate-spin" /> : <Trash2 size={16} />}
+                  Delete
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close details"
+                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
+              >
+                <X size={20} />
+              </button>
+            </div>
 
           </header>
 

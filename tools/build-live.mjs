@@ -1,0 +1,10 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const repo = path.resolve(fileURLToPath(new URL("../", import.meta.url)));
+const source = path.join(repo, "live-release");
+const dist = path.join(repo, "dist");
+if (!fs.existsSync(path.join(source,"index.html"))) throw new Error("Missing live-release/index.html");
+fs.rmSync(dist, { recursive:true, force:true });
+fs.cpSync(source,dist,{recursive:true});
+console.log("Exact production snapshot copied into dist (frontend only).");

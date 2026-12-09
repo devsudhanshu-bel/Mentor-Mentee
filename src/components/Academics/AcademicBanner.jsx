@@ -20,6 +20,7 @@ import BacklogModal from "./BacklogModal";
 import ClearedBacklogModal from "./ClearedBacklogModal";
 
 import { getBacklogs } from "../../api/academic.api";
+import api from "../../api/axios";
 
 const AcademicBanner = ({
   academicData = null,
@@ -31,6 +32,19 @@ const AcademicBanner = ({
   const [showClearedBacklogModal, setShowClearedBacklogModal] = useState(false);
 
   const [backlogCount, setBacklogCount] = useState(0);
+  const [studentPersonal, setStudentPersonal] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    api.get("/mentee/profile/personal")
+      .then((response) => {
+        if (active) {
+          setStudentPersonal(response?.data?.data ?? response?.data ?? null);
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   const [backlogRefreshKey, setBacklogRefreshKey] = useState(0);
 
@@ -965,7 +979,12 @@ const AcademicBanner = ({
           <div className="flex items-center flex-1 gap-5">
             <div className="w-20 h-20 rounded-full overflow-hidden border-[2px] border-white shadow shrink-0">
               <img
-                src={profile}
+                src={studentPersonal?.profileImage || profile}
+                onError={(event) => {
+                  if (event.currentTarget.src !== profile) {
+                    event.currentTarget.src = profile;
+                  }
+                }}
                 alt="Profile"
                 className="w-full h-full object-cover"
               />
@@ -981,7 +1000,7 @@ const AcademicBanner = ({
 
                 <span>•</span>
 
-                <span>{academicData?.programmeName ?? academicData?.data?.programmeName ?? "Programme not available"}</span>
+                <span>{studentPersonal?.programme || academicData?.programmeName || academicData?.data?.programmeName || "Programme not available"}</span>
 
                 <span>•</span>
 

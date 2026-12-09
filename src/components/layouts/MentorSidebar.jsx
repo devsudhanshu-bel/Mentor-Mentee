@@ -6,6 +6,7 @@ import {
 } from "react-router-dom";
 
 import logo from "../../assets/logo.png";
+import { getMentorProfile } from "../../api/profile.api";
 
 import {
   LayoutDashboard,
@@ -45,6 +46,20 @@ const MentorSidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mentorName, setMentorName] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getMentorProfile()
+      .then((response) => {
+        if (!active) return;
+        const record = response?.profile;
+        const name = record?.fullName || record?.name || "";
+        setMentorName(name);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const handleSidebarToggle = () => {
@@ -78,7 +93,7 @@ const MentorSidebar = () => {
     localStorage.getItem("user") || "{}"
   );
 
-  const userName = user?.name || "Mentor";
+  const userName = mentorName || user?.fullName || user?.name || user?.username || "Mentor";
 
   const userRole = user?.role || "MENTOR";
 
