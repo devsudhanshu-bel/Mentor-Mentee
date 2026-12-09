@@ -205,6 +205,17 @@ class AdminService {
       };
     });
 
+    // Sort by name ignoring honorifics ("Dr.", "Ms." ...), so "Dr. Asha"
+    // sorts under A rather than all titled names sorting after "BINSON".
+    const sortKey = (name) =>
+      String(name || "")
+        .replace(/^((dr|prof|mr|mrs|ms|miss)\.?\s+)+/i, "")
+        .toLowerCase();
+
+    formattedMentors.sort((a, b) =>
+      sortKey(a.fullName).localeCompare(sortKey(b.fullName)),
+    );
+
     // ========================================================
     // WORKLOAD FILTER
     // ========================================================
