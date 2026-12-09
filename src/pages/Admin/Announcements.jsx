@@ -2,7 +2,6 @@ import React, { useState } from "react";
 
 import AdminSidebar from "../../components/layouts/AdminSidebar";
 import AdminHeader from "../../components/layouts/AdminHeader";
-import DashboardBanner from "../../components/Admin/Dashboard/DashboardBanner";
 
 import AnnouncementAudienceCards from "../../components/Admin/Announcements/AnnouncementAudienceCards";
 import CreateAnnouncement from "../../components/Admin/Announcements/CreateAnnouncement";
@@ -33,8 +32,15 @@ const Announcements = () => {
 
         {/* Announcement content */}
         <main className="min-w-0 flex-1 space-y-4 px-3 py-4 sm:space-y-5 sm:px-4 sm:py-5 lg:px-6 lg:py-6">
-          {/* Dashboard banner */}
-          <DashboardBanner />
+          {/* Page title (previously reused the dashboard greeting) */}
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+              Announcements
+            </h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Publish announcements to mentors, students or everyone.
+            </p>
+          </div>
 
           {/* Audience selection cards */}
           <AnnouncementAudienceCards

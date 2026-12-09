@@ -380,7 +380,7 @@ const Assignments = () => {
               <button
                 type="button"
                 onClick={() => setShowAddStudentsModal(true)}
-                className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 hover:shadow-md min-[480px]:w-auto sm:px-5"
+                className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 hover:shadow-md min-[480px]:w-auto sm:px-5"
               >
                 <Plus size={18} />
                 Add Students

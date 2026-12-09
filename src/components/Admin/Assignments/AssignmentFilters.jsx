@@ -21,6 +21,7 @@ const FilterSelect = ({
 
       <div className="relative">
         <select
+          aria-label={label}
           value={value ?? ""}
           onChange={(event) => onChange(event.target.value)}
           disabled={disabled}
