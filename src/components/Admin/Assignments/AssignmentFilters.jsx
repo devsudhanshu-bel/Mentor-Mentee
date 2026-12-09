@@ -199,7 +199,7 @@ const AssignmentFilters = ({ filters = {}, filterOptions = {}, onChange }) => {
           placeholder={
             academicYearOptions.length > 0
               ? "Select Academic Year"
-              : "No academic years"
+              : "Academic years unavailable"
           }
         />
 
@@ -215,7 +215,7 @@ const AssignmentFilters = ({ filters = {}, filterOptions = {}, onChange }) => {
           disabled={!filters.academicYearId || termOptions.length === 0}
           placeholder={
             !filters.academicYearId
-              ? "Select Academic Year"
+              ? "Pick a year first"
               : termOptions.length > 0
                 ? "Select Term"
                 : "No terms"
@@ -234,7 +234,7 @@ const AssignmentFilters = ({ filters = {}, filterOptions = {}, onChange }) => {
           disabled={!filters.termId || departmentOptions.length === 0}
           placeholder={
             !filters.termId
-              ? "Select Term"
+              ? "Pick a term first"
               : departmentOptions.length > 0
                 ? "Select Department"
                 : "No departments"
@@ -253,10 +253,10 @@ const AssignmentFilters = ({ filters = {}, filterOptions = {}, onChange }) => {
           disabled={!filters.departmentId || yearOptions.length === 0}
           placeholder={
             !filters.departmentId
-              ? "Select Department"
+              ? "Pick a department first"
               : yearOptions.length > 0
                 ? "Select Semester"
-                : "No years"
+                : "No semesters"
           }
         />
 
