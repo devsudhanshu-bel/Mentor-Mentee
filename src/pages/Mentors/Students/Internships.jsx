@@ -23,10 +23,14 @@ import {
 } from "lucide-react";
 
 import MentorSidebar from "../../../components/layouts/MentorSidebar";
+import AdminSidebar from "../../../components/layouts/AdminSidebar";
 import MentorHeader from "../../../components/layouts/MentorHeader";
+import AdminHeader from "../../../components/layouts/AdminHeader";
 import BackButton from "../../../components/Mentors/Students/Header/BackButton";
+import AdminBackButton from "../../../components/Admin/Students/Header/AdminBackButton";
 import ActionButtons from "../../../components/Mentors/Students/Header/ActionButtons";
 import StudentTabs from "../../../components/Mentors/Students/Header/StudentTabs";
+import AdminStudentTabs from "../../../components/Admin/Students/Header/AdminStudentTabs";
 
 import StudentInternshipProfile from "../../../components/Mentors/Students/Internships/StudentInternshipProfile";
 import InternshipStatCard from "../../../components/Mentors/Students/Internships/InternshipStatCard";
@@ -264,6 +268,12 @@ const normalizeStudentProfile = (apiStudent, navigationStudent) => {
 const Internships = () => {
   const { id, studentId: routeStudentId } = useParams();
   const location = useLocation();
+  const isAdminRoute =
+    location.pathname.startsWith("/admin/overview/students/") ||
+    location.pathname.startsWith("/admin/mentor/");
+  const INTERNSHIP_API = isAdminRoute
+    ? "/admin/student-profile/internships"
+    : "/mentor/internships";
 
   const selectedStudent =
     location.state?.student ||
@@ -326,11 +336,17 @@ const Internships = () => {
           completionResponse,
         ] = await Promise.all([
           api.get(
-            `/mentor/internships/student/${encodeURIComponent(studentId)}`,
+            `${INTERNSHIP_API}/student/${encodeURIComponent(studentId)}`,
             { signal }
           ),
-          api.get("/mentor/internships/initial", { signal }),
-          api.get("/mentor/internships/completion", { signal }),
+          api.get(`${INTERNSHIP_API}/initial`, {
+            signal,
+            params: isAdminRoute ? { studentId } : undefined,
+          }),
+          api.get(`${INTERNSHIP_API}/completion`, {
+            signal,
+            params: isAdminRoute ? { studentId } : undefined,
+          }),
         ]);
 
         if (signal?.aborted) return;
@@ -504,7 +520,7 @@ const Internships = () => {
 
     try {
       const response = await api.get(
-        `/mentor/internships/${encodeURIComponent(internship.id)}`
+        `${INTERNSHIP_API}/${encodeURIComponent(internship.id)}`
       );
 
       setReviewDetails(unwrap(response));
@@ -543,10 +559,10 @@ const Internships = () => {
 
     const path =
       stage === "completion"
-        ? `/mentor/internships/${encodeURIComponent(
+        ? `${INTERNSHIP_API}/${encodeURIComponent(
             selectedInternship.id
           )}/completion-review`
-        : `/mentor/internships/${encodeURIComponent(
+        : `${INTERNSHIP_API}/${encodeURIComponent(
             selectedInternship.id
           )}/initial-review`;
 
@@ -590,14 +606,14 @@ const Internships = () => {
 
   return (
     <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
-      <MentorSidebar />
+      {isAdminRoute ? <AdminSidebar /> : <MentorSidebar />}
 
       <div className="min-h-screen min-w-0 w-full lg:ml-[290px] lg:w-[calc(100%-290px)]">
-        <MentorHeader />
+        {isAdminRoute ? <AdminHeader /> : <MentorHeader />}
 
         <main className="min-w-0 space-y-4 p-3 sm:p-4 md:p-5 lg:p-6">
           <div className="flex min-w-0 flex-col items-stretch justify-between gap-3 min-[420px]:flex-row min-[420px]:items-center">
-            <BackButton />
+            {isAdminRoute ? <AdminBackButton /> : <BackButton />}
 
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <button
@@ -670,7 +686,7 @@ const Internships = () => {
 
             <div className="min-w-0 space-y-4">
               <div className="min-w-0 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <StudentTabs />
+                {isAdminRoute ? <AdminStudentTabs /> : <StudentTabs />}
               </div>
 
               <div>
