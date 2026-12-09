@@ -13,7 +13,7 @@ const Discussions = () => {
       <MentorSidebar />
 
       {/* Main Content */}
-      <div className="ml-0 min-h-screen w-full min-w-0 lg:ml-[290px]">
+      <div className="ml-0 min-h-screen w-full min-w-0 lg:ml-[290px] lg:w-[calc(100%-290px)]">
         {/* Header */}
         <MentorHeader />
 
