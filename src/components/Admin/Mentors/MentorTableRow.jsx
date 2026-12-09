@@ -4,6 +4,17 @@ import { Eye, MoreHorizontal } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
 
+// Initials without honorifics, so "Dr. Asha Rao" gives "AR" instead of "D".
+const getInitials = (fullName) =>
+  String(fullName || "")
+    .replace(/^((dr|prof|mr|mrs|ms|miss)\.?\s+)+/i, "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase() || "?";
+
 const MentorTableRow = ({ mentor }) => {
   const navigate = useNavigate();
 
@@ -60,14 +71,14 @@ const MentorTableRow = ({ mentor }) => {
               sm:w-9
             "
           >
-            {name.charAt(0).toUpperCase()}
+            {getInitials(name)}
           </div>
 
           {/* Info */}
-          <div>
+          <div className="min-w-0">
             <h3 className="break-words text-[12px] font-semibold text-slate-800 sm:text-[13px]">{name}</h3>
 
-            <p className="break-all text-[9px] text-slate-500 sm:text-[10px]">{email}</p>
+            <p className="max-w-[220px] truncate text-[9px] text-slate-500 sm:text-[10px]" title={email}>{email}</p>
           </div>
         </div>
       </td>

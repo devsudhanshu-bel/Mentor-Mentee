@@ -1,6 +1,8 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
 const StudentsPerMentor = ({ mentors = [] }) => {
+  const navigate = useNavigate();
   const visibleMentors = mentors.slice(0, 5);
 
   const maxStudents = Math.max(
@@ -19,6 +21,7 @@ const StudentsPerMentor = ({ mentors = [] }) => {
 
         <button
           type="button"
+          onClick={() => navigate("/admin/mentors")}
           className="shrink-0 text-sm font-semibold text-blue-600 transition hover:text-blue-700"
         >
           View All
@@ -38,7 +41,10 @@ const StudentsPerMentor = ({ mentors = [] }) => {
               key={mentor.id}
               className="grid grid-cols-[150px_1fr_38px] items-center gap-5"
             >
-              <p className="text-[13px] font-medium text-slate-700 truncate">
+              <p
+                className="text-[13px] font-medium text-slate-700 truncate"
+                title={mentor.name}
+              >
                 {mentor.name}
               </p>
 
@@ -67,15 +73,15 @@ const StudentsPerMentor = ({ mentors = [] }) => {
       {/* ================= Axis ================= */}
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_32px] gap-2 sm:mt-8 sm:grid-cols-[150px_minmax(0,1fr)_38px] sm:gap-5">
-        <div className="col-start-2 min-w-0">
+        <div className="col-start-2 flex min-w-0 justify-between text-[11px] text-slate-400">
           <span>0</span>
           <span>{Math.round(maxStudents / 3)}</span>
           <span>{Math.round((maxStudents * 2) / 3)}</span>
           <span>{maxStudents}</span>
         </div>
 
-        <div className="mt-2 flex justify-center">
-          <span className="text-[11px] font-medium text-slate-500">
+        <div className="col-start-2 mt-1 flex justify-center">
+          <span className="whitespace-nowrap text-[11px] font-medium text-slate-500">
             Number of Students
           </span>
         </div>

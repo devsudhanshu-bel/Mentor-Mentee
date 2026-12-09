@@ -95,7 +95,7 @@ const MentorWorkloadOverview = ({ mentors = [] }) => {
                   className={`px-3 py-1 rounded-full text-[11px] font-semibold ${
                     mentor.status === "High"
                       ? "bg-red-100 text-red-700"
-                      : mentor.status === "Moderate"
+                      : mentor.status === "Medium"
                         ? "bg-amber-100 text-amber-700"
                         : "bg-emerald-100 text-emerald-700"
                   }`}
