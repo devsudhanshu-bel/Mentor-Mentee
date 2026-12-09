@@ -176,7 +176,7 @@ const MentorTableRow = ({ mentor }) => {
           ACTIONS
       ================================================== */}
 
-      <td className="min-w-[115px] px-2.5 py-3 sm:px-5">
+      <td className="sticky right-0 min-w-[115px] bg-white px-2.5 py-3 sm:px-5">
         <div className="flex items-center gap-1.5 sm:gap-2">
           {/* View */}
           <button

@@ -181,7 +181,7 @@ const AdminHeader = () => {
   // --------------------------------------------------
 
   return (
-    <header className="sticky top-0 z-40 flex h-20 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-5 lg:px-8">
+    <header className="sticky top-0 z-40 flex h-20 items-center justify-between gap-3 border-b border-slate-200 bg-white py-0 pl-[72px] pr-4 sm:pr-5 lg:px-8">
       {/* SEARCH */}
       <div
         ref={searchContainerRef}
