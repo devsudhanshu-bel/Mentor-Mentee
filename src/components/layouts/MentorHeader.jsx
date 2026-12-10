@@ -18,6 +18,7 @@ import { useNavigate } from "react-router-dom";
 import profile from "../../assets/profile.jpg";
 import api from "../../api/axios";
 
+import authStorage from "../../utils/storage";
 const MIN_SEARCH_LENGTH = 1;
 
 const MentorHeader = () => {
@@ -45,7 +46,7 @@ const MentorHeader = () => {
     const loadMentorProfile = async () => {
       try {
         const storedUser = JSON.parse(
-          localStorage.getItem("user") || "{}"
+          authStorage.getItem("user") || "{}"
         );
 
         if (!cancelled) {
@@ -286,12 +287,12 @@ const MentorHeader = () => {
   const handleLogout = () => {
     setProfileMenuOpen(false);
 
-    localStorage.removeItem("user");
-    localStorage.removeItem("token");
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("userRole");
-    localStorage.removeItem("isAuthenticated");
+    authStorage.removeItem("user");
+    authStorage.removeItem("token");
+    authStorage.removeItem("accessToken");
+    authStorage.removeItem("access_token");
+    authStorage.removeItem("userRole");
+    authStorage.removeItem("isAuthenticated");
 
     navigate("/login", { replace: true });
   };

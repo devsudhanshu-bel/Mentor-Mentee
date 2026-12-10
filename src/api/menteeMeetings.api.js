@@ -1,3 +1,4 @@
+import authStorage from "../utils/storage";
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL ||
   "http://localhost:5000/api"
@@ -6,9 +7,9 @@ const API_BASE_URL = (
 const BASE_PATH = `${API_BASE_URL}/mentee/meetings`;
 
 const getToken = () =>
-  localStorage.getItem("token") ||
-  localStorage.getItem("accessToken") ||
-  localStorage.getItem("access_token");
+  authStorage.getItem("token") ||
+  authStorage.getItem("accessToken") ||
+  authStorage.getItem("access_token");
 
 async function request(path) {
   const token = getToken();
@@ -48,12 +49,12 @@ async function request(path) {
   }
 
   if (response.status === 401) {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("token");
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("user");
-    localStorage.removeItem("userRole");
-    localStorage.removeItem("isAuthenticated");
+    authStorage.removeItem("accessToken");
+    authStorage.removeItem("token");
+    authStorage.removeItem("access_token");
+    authStorage.removeItem("user");
+    authStorage.removeItem("userRole");
+    authStorage.removeItem("isAuthenticated");
 
     window.location.href = "/";
 

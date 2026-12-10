@@ -29,6 +29,7 @@ import {
   X,
 } from "lucide-react";
 
+import authStorage from "../../utils/storage";
 // ==========================================================
 // STUDENT NAVIGATION
 // ==========================================================
@@ -81,7 +82,7 @@ const Sidebar = () => {
   useEffect(() => {
     const loadUser = () => {
       try {
-        const storedUser = localStorage.getItem("user");
+        const storedUser = authStorage.getItem("user");
         setUser(storedUser ? JSON.parse(storedUser) : null);
       } catch (error) {
         console.error("Failed to load sidebar user:", error);
@@ -182,10 +183,10 @@ const Sidebar = () => {
   const handleLogout = () => {
     setMobileOpen(false);
 
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("user");
-    localStorage.removeItem("userRole");
-    localStorage.removeItem("isAuthenticated");
+    authStorage.removeItem("accessToken");
+    authStorage.removeItem("user");
+    authStorage.removeItem("userRole");
+    authStorage.removeItem("isAuthenticated");
 
     navigate("/login", { replace: true });
   };

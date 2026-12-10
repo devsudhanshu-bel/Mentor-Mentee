@@ -1,3 +1,4 @@
+import authStorage from "../utils/storage";
 /*
 |--------------------------------------------------------------------------
 | API BASE URL
@@ -19,9 +20,9 @@ const API_BASE_URL = /\/api$/i.test(configuredUrl)
 */
 
 const getToken = () =>
-  localStorage.getItem("token") ||
-  localStorage.getItem("accessToken") ||
-  localStorage.getItem("access_token");
+  authStorage.getItem("token") ||
+  authStorage.getItem("accessToken") ||
+  authStorage.getItem("access_token");
 
 /*
 |--------------------------------------------------------------------------

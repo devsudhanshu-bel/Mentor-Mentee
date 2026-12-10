@@ -14,6 +14,7 @@ import AssignedStudentsPanel from "./AssignedStudents/AssignedStudentsPanel";
 
 import { assignStudentsToMentor } from "../../../api/assignment.api";
 
+import authStorage from "../../../../utils/storage";
 const AssignmentWorkspace = ({
   filters,
   context,
@@ -56,7 +57,7 @@ const AssignmentWorkspace = ({
       setAssigning(true);
       setMessage("");
 
-      const storedUser = localStorage.getItem("user");
+      const storedUser = authStorage.getItem("user");
       const user = storedUser ? JSON.parse(storedUser) : null;
 
       const assignedBy = user?.id || user?.userId || user?.userAccountId;

@@ -1,5 +1,6 @@
 import React from "react";
 
+import authStorage from "../../utils/storage";
 /* ==========================================================
    GLOBAL ERROR BOUNDARY
    Prevents a single component crash from blanking the app.
@@ -14,7 +15,7 @@ const DASHBOARD_BY_ROLE = {
 
 const getDashboardPath = () => {
   try {
-    return DASHBOARD_BY_ROLE[localStorage.getItem("userRole")] || "/login";
+    return DASHBOARD_BY_ROLE[authStorage.getItem("userRole")] || "/login";
   } catch {
     return "/login";
   }

@@ -1,5 +1,6 @@
 import axios from "axios";
 
+import authStorage from "../utils/storage";
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
 });
@@ -21,7 +22,7 @@ const api = axios.create({
 api.interceptors.request.use(
   (config) => {
     const token =
-      localStorage.getItem("accessToken");
+      authStorage.getItem("accessToken");
 
     if (token) {
       config.headers.Authorization =
@@ -67,20 +68,16 @@ api.interceptors.response.use(
 
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem(
-        "accessToken"
+      authStorage.removeItem("accessToken"
       );
 
-      localStorage.removeItem(
-        "user"
+      authStorage.removeItem("user"
       );
 
-      localStorage.removeItem(
-        "userRole"
+      authStorage.removeItem("userRole"
       );
 
-      localStorage.removeItem(
-        "isAuthenticated"
+      authStorage.removeItem("isAuthenticated"
       );
 
       window.location.href = "/";

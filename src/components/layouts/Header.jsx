@@ -37,6 +37,7 @@ import FontSizeSettings from "../common/FontSizeSettings";
 import { logout } from "../../api/auth.api";
 import { getDocumentsDashboard } from "../../api/document.api";
 
+import authStorage from "../../utils/storage";
 // ==========================================================
 // STUDENT NAVIGATION
 // ==========================================================
@@ -252,7 +253,7 @@ const Header = () => {
 
       try {
         storedUser = JSON.parse(
-          localStorage.getItem("user") || "{}"
+          authStorage.getItem("user") || "{}"
         );
       } catch (error) {
         console.error("Unable to read stored user:", error);
@@ -293,8 +294,7 @@ const Header = () => {
 
           setUser(updatedUser);
 
-          localStorage.setItem(
-            "user",
+          authStorage.setItem("user",
             JSON.stringify(updatedUser)
           );
 
@@ -339,8 +339,7 @@ const Header = () => {
 
           setUser(updatedUser);
 
-          localStorage.setItem(
-            "user",
+          authStorage.setItem("user",
             JSON.stringify(updatedUser)
           );
 
@@ -394,11 +393,10 @@ const Header = () => {
 
           try {
             const storedUser = JSON.parse(
-              localStorage.getItem("user") || "{}"
+              authStorage.getItem("user") || "{}"
             );
 
-            localStorage.setItem(
-              "user",
+            authStorage.setItem("user",
               JSON.stringify({
                 ...storedUser,
                 ...nextUser,
@@ -611,11 +609,11 @@ const Header = () => {
         error.response?.data?.message || error.message
       );
     } finally {
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
-      localStorage.removeItem("user");
-      localStorage.removeItem("userRole");
-      localStorage.removeItem("isAuthenticated");
+      authStorage.removeItem("accessToken");
+      authStorage.removeItem("refreshToken");
+      authStorage.removeItem("user");
+      authStorage.removeItem("userRole");
+      authStorage.removeItem("isAuthenticated");
 
       sessionStorage.clear();
 

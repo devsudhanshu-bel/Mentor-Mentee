@@ -20,12 +20,13 @@ import api from "../../../api/axios";
 import defaultProfile from "../../../assets/profile.jpg";
 import StudentList from "./StudentList";
 
+import authStorage from "../../../utils/storage";
 const PAGE_SIZE = 50;
 const GROUPING_WINDOW_MS = 15 * 60 * 1000;
 
 const getStoredUser = () => {
   try {
-    return JSON.parse(localStorage.getItem("user") || "{}");
+    return JSON.parse(authStorage.getItem("user") || "{}");
   } catch {
     return {};
   }

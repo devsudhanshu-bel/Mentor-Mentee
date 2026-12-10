@@ -8,6 +8,7 @@ import ChatHeader from "./ChatHeader";
 import ChatMessages from "./ChatMessages";
 import ChatInput from "./ChatInput";
 
+import authStorage from "../../../utils/storage";
 const SOCKET_URL =
   import.meta.env.VITE_SOCKET_URL || "http://localhost:5000";
 
@@ -37,7 +38,7 @@ const getErrorMessage = (error) =>
 
 const getCurrentUserId = () => {
   try {
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    const user = JSON.parse(authStorage.getItem("user") || "{}");
 
     return user.id || user.userId || user.userAccountId || null;
   } catch {
@@ -130,7 +131,7 @@ const ChatWindow = ({
   const socketRef = useRef(null);
 
   useEffect(() => {
-    const token = localStorage.getItem("accessToken");
+    const token = authStorage.getItem("accessToken");
 
     if (!conversationId || !token) return undefined;
 

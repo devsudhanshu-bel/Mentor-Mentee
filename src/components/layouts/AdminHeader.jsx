@@ -13,6 +13,7 @@ import { useNavigate } from "react-router-dom";
 import profileFallback from "../../assets/profile.jpg";
 import { getAdminProfile } from "../../api/profile.api";
 
+import authStorage from "../../utils/storage";
 const AdminHeader = () => {
   const navigate = useNavigate();
   const searchRef = useRef(null);
@@ -98,7 +99,7 @@ const AdminHeader = () => {
 
   const storedUser = (() => {
     try {
-      return JSON.parse(localStorage.getItem("user") || "{}");
+      return JSON.parse(authStorage.getItem("user") || "{}");
     } catch {
       return {};
     }
@@ -166,12 +167,12 @@ const AdminHeader = () => {
   const handleLogout = () => {
     setProfileMenuOpen(false);
 
-    localStorage.removeItem("user");
-    localStorage.removeItem("token");
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("userRole");
-    localStorage.removeItem("isAuthenticated");
+    authStorage.removeItem("user");
+    authStorage.removeItem("token");
+    authStorage.removeItem("accessToken");
+    authStorage.removeItem("access_token");
+    authStorage.removeItem("userRole");
+    authStorage.removeItem("isAuthenticated");
 
     navigate("/login", { replace: true });
   };

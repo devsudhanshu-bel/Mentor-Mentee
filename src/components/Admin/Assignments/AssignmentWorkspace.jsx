@@ -16,6 +16,7 @@ import BulkAssignModal from "./BulkAssignModal";
 
 import { assignStudentsToMentor } from "../../../api/assignment.api";
 
+import authStorage from "../../../utils/storage";
 // ============================================================
 // STABLE EMPTY ARRAYS
 // ============================================================
@@ -165,7 +166,7 @@ const AssignmentWorkspace = ({
       let user = null;
 
       try {
-        const storedUser = localStorage.getItem("user");
+        const storedUser = authStorage.getItem("user");
 
         if (storedUser) {
           user = JSON.parse(storedUser);

@@ -19,6 +19,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 
+import authStorage from "../../utils/storage";
 const menuItems = [
   {
     title: "Dashboard",
@@ -90,7 +91,7 @@ const MentorSidebar = () => {
   //--------------------------------------------------
 
   const user = JSON.parse(
-    localStorage.getItem("user") || "{}"
+    authStorage.getItem("user") || "{}"
   );
 
   const userName = mentorName || user?.fullName || user?.name || user?.username || "Mentor";
@@ -104,10 +105,10 @@ const MentorSidebar = () => {
   //--------------------------------------------------
 
   const handleLogout = () => {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("user");
-    localStorage.removeItem("userRole");
-    localStorage.removeItem("isAuthenticated");
+    authStorage.removeItem("accessToken");
+    authStorage.removeItem("user");
+    authStorage.removeItem("userRole");
+    authStorage.removeItem("isAuthenticated");
 
     navigate("/login", {
       replace: true,
