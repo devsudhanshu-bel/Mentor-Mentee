@@ -7,8 +7,8 @@ import {
   UserX,
   CalendarCheck2,
   CalendarClock,
-  TrendingUp,
-  ArrowLeftRight,
+  FolderKanban,
+  CalendarX2,
 } from "lucide-react";
 
 import StatCard from "./StatCard";
@@ -90,23 +90,22 @@ const KPICards = ({ kpis = {}, unsupportedMetrics = {} }) => {
     },
 
     {
-      title: "Average Attendance",
+      title: "Mentors with Projects",
       value:
-        kpis.averageAttendance !== null &&
-        kpis.averageAttendance !== undefined
-          ? `${kpis.averageAttendance}%`
+        kpis.mentorsWithProjects !== null && kpis.mentorsWithProjects !== undefined
+          ? `${formatNumber(kpis.mentorsWithProjects)} / ${formatNumber(kpis.totalMentors)}`
           : "—",
-      subtitle: "Across active students",
-      icon: TrendingUp,
+      subtitle: "Have assigned at least one project",
+      icon: FolderKanban,
       iconBg: "bg-green-50",
       iconColor: "text-green-600",
     },
 
     {
-      title: "Pending Transfer Requests",
-      value: "0",
-      subtitle: "Transfer requests awaiting review",
-      icon: ArrowLeftRight,
+      title: "Mentors Without Meetings",
+      value: formatNumber(kpis.mentorsWithoutMeetings),
+      subtitle: "No meetings conducted yet",
+      icon: CalendarX2,
       iconBg: "bg-amber-50",
       iconColor: "text-amber-600",
     },
