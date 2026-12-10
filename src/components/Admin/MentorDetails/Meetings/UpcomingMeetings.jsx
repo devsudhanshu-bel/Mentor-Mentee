@@ -552,7 +552,7 @@ const AllUpcomingMeetingsModal = ({
                 value={selectedStudent}
                 onChange={setSelectedStudent}
                 options={studentOptions}
-                placeholder={`All students (${studentOptions.length})`}
+                placeholder="All students"
                 ariaLabel="Filter by student"
                 inputClassName="rounded-xl border-slate-200 py-3"
               />

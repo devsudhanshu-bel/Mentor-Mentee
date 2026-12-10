@@ -40,7 +40,7 @@ export const MentorSwitchSelect = ({ reopen = "", className = "", inputClassName
         navigate(`/admin/mentor/${id}${reopen ? `?open=${reopen}` : ""}`);
       }}
       options={mentorOptions}
-      placeholder="Switch teacher..."
+      placeholder="Select teacher"
       ariaLabel="Switch to another teacher with completed meetings"
       className={className}
       inputClassName={inputClassName}
@@ -50,11 +50,13 @@ export const MentorSwitchSelect = ({ reopen = "", className = "", inputClassName
 
 // Students in a meetings list (optionally only those with completed meetings).
 export const buildStudentOptions = (meetings, getStudentName, onlyStatuses = null, getStatus = null) => {
-  const names = new Set();
+  const counts = new Map();
   (meetings || []).forEach((meeting) => {
     if (onlyStatuses && getStatus && !onlyStatuses.includes(getStatus(meeting))) return;
     const name = getStudentName(meeting);
-    if (name) names.add(name);
+    if (name) counts.set(name, (counts.get(name) || 0) + 1);
   });
-  return [...names].sort((a, b) => a.localeCompare(b)).map((name) => ({ value: name, label: name }));
+  return [...counts.keys()]
+    .sort((a, b) => a.localeCompare(b))
+    .map((name) => ({ value: name, label: name, count: counts.get(name) }));
 };

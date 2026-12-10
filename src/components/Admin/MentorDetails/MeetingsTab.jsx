@@ -75,7 +75,8 @@ const MeetingsTab = ({
             .filter((m) => Number(m?.meetings ?? 0) > 0 || m?.id === mentorId)
             .map((m) => ({
               value: m.id,
-              label: `${m.fullName || m.name || m.displayName || "Mentor"} (${Number(m?.meetings ?? 0)} completed)`,
+              label: m.fullName || m.name || m.displayName || "Mentor",
+              count: Number(m?.meetings ?? 0),
             }))
             .sort((a, b) => a.label.localeCompare(b.label))
         );
@@ -134,7 +135,7 @@ const MeetingsTab = ({
               value={mentorId ?? ""}
               onChange={(id) => id && id !== mentorId && navigate(`/admin/mentor/${id}`)}
               options={mentorOptions}
-              placeholder="Switch teacher..."
+              placeholder="Select teacher"
               ariaLabel="Switch to another teacher with completed meetings"
               className="w-full sm:w-72"
             />

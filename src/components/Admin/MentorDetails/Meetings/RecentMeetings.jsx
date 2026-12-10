@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import DateRangePicker, { isInDateRange, formatDateRange } from "../../../common/DateRangePicker";
 import SearchableSelect from "../../../common/SearchableSelect";
-import { MentorSwitchSelect, useReopenableModal, MentorSwitchContext } from "./MentorSwitch";
+import { MentorSwitchSelect, useReopenableModal, MentorSwitchContext, buildStudentOptions } from "./MentorSwitch";
 import { getMentorDetails } from "../../../../api/mentor.api";
 import { generateCompletedMeetingsReport } from "../../../../utils/generateCompletedMeetingsReport";
 
@@ -970,17 +970,10 @@ const AllMeetingsModal = ({
   const [selectedStudent, setSelectedStudent] = useState("");
 
   // Students who have at least one completed meeting in this list.
-  const studentOptions = useMemo(() => {
-    const names = new Set();
-    meetings.forEach((meeting) => {
-      if (!["COMPLETED", "CONDUCTED", "FINISHED"].includes(getStatus(meeting))) return;
-      const name = getStudentName(meeting);
-      if (name) names.add(name);
-    });
-    return [...names]
-      .sort((a, b) => a.localeCompare(b))
-      .map((name) => ({ value: name, label: name }));
-  }, [meetings]);
+  const studentOptions = useMemo(
+    () => buildStudentOptions(meetings, getStudentName, ["COMPLETED", "CONDUCTED", "FINISHED"], getStatus),
+    [meetings]
+  );
 
   const filteredMeetings = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -1113,7 +1106,7 @@ const AllMeetingsModal = ({
                 value={selectedStudent}
                 onChange={setSelectedStudent}
                 options={studentOptions}
-                placeholder={`All students (${studentOptions.length} completed)`}
+                placeholder="All students"
                 ariaLabel="Filter by student with completed meetings"
                 inputClassName="rounded-xl border-slate-200 py-3"
               />

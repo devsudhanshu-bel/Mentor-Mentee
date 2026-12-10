@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, X } from "lucide-react";
+import { Check, ChevronDown, X } from "lucide-react";
 
 // A dropdown you can type into to filter its options.
-// options: [{ value, label }]. Empty value ("") means nothing selected.
+// options: [{ value, label, count? }]. Empty value ("") means nothing selected.
+// count (optional) shows as a small grey badge on the right of the option.
 const SearchableSelect = ({
   value = "",
   onChange,
@@ -11,6 +12,7 @@ const SearchableSelect = ({
   ariaLabel,
   className = "",
   inputClassName = "rounded-lg border-slate-300 py-2.5",
+  menuClassName = "",
 }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -78,7 +80,8 @@ const SearchableSelect = ({
           setOpen(true);
         }}
         onKeyDown={onKeyDown}
-        className={`w-full border bg-white pl-3 pr-14 text-sm outline-none focus:border-blue-400 ${inputClassName}`}
+        title={selected?.label || ""}
+        className={`w-full truncate border bg-white pl-3 pr-14 text-sm font-normal text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 ${inputClassName}`}
       />
 
       <div className="absolute inset-y-0 right-2 flex items-center gap-1 text-slate-400">
@@ -102,7 +105,7 @@ const SearchableSelect = ({
       {open && (
         <ul
           role="listbox"
-          className="absolute z-30 mt-1 max-h-64 w-full min-w-[220px] overflow-auto rounded-lg border border-slate-200 bg-white py-1 text-sm shadow-lg"
+          className={`absolute right-0 z-40 mt-1.5 max-h-72 w-full min-w-[300px] overflow-auto rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-xl ${menuClassName}`}
         >
           {filtered.length === 0 ? (
             <li className="px-3 py-2 text-slate-400">No matches</li>
@@ -115,11 +118,21 @@ const SearchableSelect = ({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(option)}
                 onMouseEnter={() => setActive(index)}
-                className={`cursor-pointer px-3 py-2 ${
-                  index === active ? "bg-blue-50 text-blue-700" : "text-slate-700"
-                } ${option.value === value ? "font-semibold" : ""}`}
+                title={option.label}
+                className={`flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 ${
+                  index === active ? "bg-slate-100" : ""
+                } ${option.value === value ? "font-medium text-blue-700" : "text-slate-700"}`}
               >
-                {option.label}
+                <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                {option.count !== undefined && option.count !== null && (
+                  <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-500">
+                    {option.count}
+                  </span>
+                )}
+                <Check
+                  size={14}
+                  className={`shrink-0 ${option.value === value ? "text-blue-600" : "invisible"}`}
+                />
               </li>
             ))
           )}
