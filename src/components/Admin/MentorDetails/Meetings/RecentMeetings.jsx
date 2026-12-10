@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useContext, useMemo, useState } from "react";
 
 import {
   CalendarClock,
@@ -23,10 +23,13 @@ import {
   PauseCircle,
   Trash2,
   X,
+  Download,
 } from "lucide-react";
 import DateRangePicker, { isInDateRange, formatDateRange } from "../../../common/DateRangePicker";
 import SearchableSelect from "../../../common/SearchableSelect";
-import { MentorSwitchSelect, useReopenableModal } from "./MentorSwitch";
+import { MentorSwitchSelect, useReopenableModal, MentorSwitchContext } from "./MentorSwitch";
+import { getMentorDetails } from "../../../../api/mentor.api";
+import { generateCompletedMeetingsReport } from "../../../../utils/generateCompletedMeetingsReport";
 
 // ==========================================================
 // HELPERS
@@ -1012,6 +1015,42 @@ const AllMeetingsModal = ({
     setSelectedStudent("");
   };
 
+  // Export the completed meetings in the current (filtered) list as a PDF.
+  const { mentorId } = useContext(MentorSwitchContext);
+  const [exporting, setExporting] = useState(false);
+  const completedToExport = filteredMeetings.filter((meeting) =>
+    ["COMPLETED", "CONDUCTED", "FINISHED"].includes(getStatus(meeting))
+  );
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      let mentor = {};
+      if (mentorId) {
+        const response = await getMentorDetails(mentorId);
+        const body = response?.data ?? response;
+        const payload = body?.data ?? body;
+        mentor = payload?.mentor ?? payload ?? {};
+      }
+      const filtersLabel = [
+        selectedStudent && `Student: ${selectedStudent}`,
+        selectedDate && `Dates: ${formatDateRange(selectedDate)}`,
+        search.trim() && `Search: "${search.trim()}"`,
+      ]
+        .filter(Boolean)
+        .join(", ");
+      const sorted = [...completedToExport].sort(
+        (a, b) => (getMeetingDate(a)?.getTime() ?? 0) - (getMeetingDate(b)?.getTime() ?? 0)
+      );
+      await generateCompletedMeetingsReport({ mentor, meetings: sorted, filtersLabel });
+    } catch (err) {
+      console.error("Failed to export completed meetings:", err);
+      alert("Unable to generate the PDF. Please try again.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm sm:p-6"
@@ -1119,11 +1158,23 @@ const AllMeetingsModal = ({
               Showing {filteredMeetings.length} of {meetings.length} meetings
             </p>
 
+            <div className="flex flex-wrap items-center gap-2">
             {selectedDate && (
               <span className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
                 Date: {formatDateRange(selectedDate)}
               </span>
             )}
+              <button
+                type="button"
+                onClick={handleExport}
+                disabled={exporting || completedToExport.length === 0}
+                title={completedToExport.length === 0 ? "No completed meetings to export" : "Download completed meetings as PDF"}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Download size={14} />
+                {exporting ? "Exporting..." : `Export PDF (${completedToExport.length})`}
+              </button>
+            </div>
           </div>
 
           {filteredMeetings.length === 0 ? (
