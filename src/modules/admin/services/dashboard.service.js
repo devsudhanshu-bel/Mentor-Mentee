@@ -386,15 +386,32 @@ class DashboardService {
         distinct: ["mentorTeacherId"],
       });
 
-    const [projectMentorRows, heldThisWeek, heldLastWeek] = await Promise.all([
+    // Last 8 weeks (index 0 = this week so far), for the week picker on the
+    // dashboard card.
+    const WEEKS_BACK = 8;
+    const weekRanges = Array.from({ length: WEEKS_BACK }, (_, i) => {
+      const start = new Date(thisWeekStart.getTime() - i * 7 * 86400000);
+      const end = new Date(start.getTime() + 7 * 86400000);
+      return { start, end: i === 0 ? now : end, weekEnd: end };
+    });
+
+    const [projectMentorRows, ...heldPerWeek] = await Promise.all([
       hodPrisma.mentor_projects.findMany({
         where: { teachers: { isActive: true } },
         select: { mentorId: true },
         distinct: ["mentorId"],
       }),
-      heldMentorIds(thisWeekStart, now),
-      heldMentorIds(lastWeekStart, thisWeekStart),
+      ...weekRanges.map((range) => heldMentorIds(range.start, range.end)),
     ]);
+
+    const heldThisWeek = heldPerWeek[0];
+    const heldLastWeek = heldPerWeek[1];
+
+    const mentorsWithoutMeetingsByWeek = weekRanges.map((range, i) => ({
+      weekStart: range.start,
+      weekEnd: range.weekEnd,
+      withoutMeetings: Math.max(statistics.totalMentors - heldPerWeek[i].length, 0),
+    }));
 
     const mentorsWithProjects = projectMentorRows.length;
     const mentorsWithoutMeetingsThisWeek = Math.max(
@@ -422,6 +439,7 @@ class DashboardService {
         mentorsWithoutMeetingsLastWeek,
         weekStart: thisWeekStart,
         lastWeekStart,
+        mentorsWithoutMeetingsByWeek,
         totalMentors: statistics.totalMentors,
         totalStudents: statistics.totalStudents,
         assignedStudents: statistics.assignedStudents,
