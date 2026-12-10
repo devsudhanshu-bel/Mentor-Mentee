@@ -771,7 +771,7 @@ const UpcomingMeetings = ({
   return (
     <section className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:min-h-[64px] sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50">
             <CalendarDays size={21} className="text-blue-600" />

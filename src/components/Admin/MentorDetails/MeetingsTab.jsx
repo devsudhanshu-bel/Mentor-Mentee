@@ -128,7 +128,8 @@ const MeetingsTab = ({
         </div>
       )}
 
-      {/* Two-column layout */}
+      {/* Two-column layout. The single Refresh above covers both columns,
+          so the columns get no Refresh buttons of their own. */}
       <section className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
         {/* Upcoming */}
         <div className="min-w-0">
@@ -137,7 +138,6 @@ const MeetingsTab = ({
           ) : (
             <UpcomingMeetings
               meetings={safeMeetings}
-              onRefresh={onRefresh}
               onStartMeeting={onStartMeeting}
               onViewDetails={onViewDetails}
               onEditMeeting={onEditMeeting}
@@ -153,7 +153,6 @@ const MeetingsTab = ({
           ) : (
             <RecentMeetings
               meetings={safeMeetings}
-              onRefresh={onRefresh}
               onStartMeeting={onStartMeeting}
               onViewDetails={onViewDetails}
               onEditMeeting={onEditMeeting}
