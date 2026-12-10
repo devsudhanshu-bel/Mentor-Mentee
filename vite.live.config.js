@@ -1,20 +1,18 @@
 import { defineConfig } from "vite";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-// Faithful copy of the public production frontend, with local API forwarding.
-// This is a REFERENCE preview. For editable React HMR, use npm run dev.
-const root = fileURLToPath(new URL("./live-release/", import.meta.url));
+// Serve the exact compiled production snapshot from dist, not React source.
+// The snapshot is copied there by npm run build:live before preview starts.
 export default defineConfig({
-  root: path.resolve(root),
   publicDir: false,
-  server: {
+  preview: {
     host: "127.0.0.1",
     port: 5173,
     strictPort: true,
     proxy: {
       "/api": { target: "http://127.0.0.1:5000", changeOrigin: true },
-      "/socket.io": { target: "http://127.0.0.1:5000", changeOrigin: true, ws: true },
+      "/socket.io": {
+        target: "http://127.0.0.1:5000", changeOrigin: true, ws: true,
+      },
     },
   },
 });

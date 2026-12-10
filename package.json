@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "dev:live": "vite --config vite.live.config.js",
+    "dev:live": "npm run build:live && vite preview --config vite.live.config.js",
     "build:live": "node tools/build-live.mjs"
   },
   "dependencies": {
