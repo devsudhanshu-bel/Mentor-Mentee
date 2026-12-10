@@ -360,6 +360,27 @@ class DashboardService {
     // RESPONSE
     // --------------------------------------------------
 
+    // Mentor activity cards: mentors (active) who have assigned at least one
+    // project, and mentors with no COMPLETED meeting yet.
+    const [projectMentorRows, meetingMentorRows] = await Promise.all([
+      hodPrisma.mentor_projects.findMany({
+        where: { teachers: { isActive: true } },
+        select: { mentorId: true },
+        distinct: ["mentorId"],
+      }),
+      hodPrisma.mentor_meetings.findMany({
+        where: { status: "COMPLETED", teachers: { isActive: true } },
+        select: { mentorTeacherId: true },
+        distinct: ["mentorTeacherId"],
+      }),
+    ]);
+
+    const mentorsWithProjects = projectMentorRows.length;
+    const mentorsWithoutMeetings = Math.max(
+      statistics.totalMentors - meetingMentorRows.length,
+      0,
+    );
+
     return {
       admin: {
         id: admin.id,
@@ -371,6 +392,8 @@ class DashboardService {
       academicTerm: activeTerm,
 
       kpis: {
+        mentorsWithProjects,
+        mentorsWithoutMeetings,
         totalMentors: statistics.totalMentors,
         totalStudents: statistics.totalStudents,
         assignedStudents: statistics.assignedStudents,
