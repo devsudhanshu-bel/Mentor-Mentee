@@ -334,6 +334,116 @@ const RecentMeetingRow = ({ meeting, onViewDetails }) => {
 };
 
 // ==========================================================
+// CARD (same layout as the Upcoming cards, in green)
+// ==========================================================
+
+const RecentMeetingTile = ({ meeting, onViewDetails }) => {
+  const date = getMeetingDate(meeting);
+  const status = getStatus(meeting);
+  const mode = getMode(meeting);
+  const location = getLocation(meeting);
+  const studentName = getStudentName(meeting);
+  const isOnline = /online|virtual/i.test(String(mode ?? ""));
+
+  return (
+    <article className="group rounded-2xl border border-gray-200 bg-white p-4 transition duration-200 hover:border-emerald-200 hover:shadow-md sm:p-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+        {/* Date block */}
+        <div className="flex shrink-0 items-center gap-3 sm:w-[76px] sm:flex-col sm:items-center sm:justify-center sm:rounded-xl sm:bg-emerald-50 sm:px-3 sm:py-4">
+          <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 sm:h-auto sm:w-auto sm:bg-transparent">
+            {date ? (
+              <>
+                <span className="text-xs font-bold uppercase">
+                  {date.toLocaleDateString("en-IN", { month: "short" })}
+                </span>
+                <span className="text-xl font-extrabold leading-tight">
+                  {date.getDate()}
+                </span>
+              </>
+            ) : (
+              <CalendarDays size={23} />
+            )}
+          </div>
+
+          <div className="min-w-0 sm:text-center">
+            <p className="text-sm font-semibold text-gray-800 sm:text-xs">
+              {date
+                ? date.toLocaleDateString("en-IN", { weekday: "short" })
+                : "Date pending"}
+            </p>
+            <p className="mt-1 text-xs text-gray-500 sm:hidden">
+              {date ? formatDate(date) : "Date not specified"}
+            </p>
+          </div>
+        </div>
+
+        {/* Meeting details */}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge status={status} />
+            {isRecurringMeeting(meeting) && (
+              <span className="rounded-full bg-purple-50 px-2.5 py-1 text-[11px] font-semibold text-purple-700">
+                Recurring
+              </span>
+            )}
+          </div>
+
+          <h3 className="mt-3 break-words text-base font-bold text-gray-900 transition group-hover:text-emerald-700">
+            {getTitle(meeting)}
+          </h3>
+
+          {meeting?.description && (
+            <p className="mt-1 line-clamp-2 text-sm leading-5 text-gray-500">
+              {meeting.description}
+            </p>
+          )}
+
+          <div className="mt-3 flex flex-col gap-2 text-sm text-gray-600">
+            <div className="flex items-center gap-2">
+              <Clock3 size={15} className="shrink-0 text-gray-400" />
+              <span>{formatTimeRange(meeting)}</span>
+            </div>
+
+            {studentName && (
+              <div className="flex items-center gap-2">
+                <Users size={15} className="shrink-0 text-gray-400" />
+                <span className="truncate">{studentName}</span>
+              </div>
+            )}
+
+            {(mode || location) && (
+              <div className="flex items-center gap-2">
+                {isOnline ? (
+                  <Video size={15} className="shrink-0 text-gray-400" />
+                ) : (
+                  <MapPin size={15} className="shrink-0 text-gray-400" />
+                )}
+                <span className="truncate">
+                  {[mode, location && !isUrl(location) ? location : null]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4">
+            <button
+              type="button"
+              onClick={() => onViewDetails(meeting)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+            >
+              <Eye size={14} />
+              Details
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+};
+
+// ==========================================================
 // EMPTY STATE
 // ==========================================================
 
@@ -845,6 +955,7 @@ const AllMeetingsModal = ({
   onSkipOccurrence,
   onPauseSeries,
   onDeleteSeries,
+  title = "All Recent Meetings",
 }) => {
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
@@ -897,7 +1008,7 @@ const AllMeetingsModal = ({
               id="all-meetings-title"
               className="text-lg font-bold text-slate-900"
             >
-              All Recent Meetings
+              {title}
             </h2>
 
             <p className="mt-1 text-sm text-slate-500">
@@ -1135,9 +1246,19 @@ const RecentMeetings = ({
     [historyMeetings]
   );
 
-  const LIST_LIMIT = 10;
+  // Same number of cards as the Upcoming column, so both are the same length.
+  const LIST_LIMIT = 3;
 
   const displayedMeetings = filteredMeetings.slice(0, LIST_LIMIT);
+
+  const completedMeetings = useMemo(
+    () =>
+      historyMeetings.filter((meeting) =>
+        ["COMPLETED", "CONDUCTED", "FINISHED"].includes(getStatus(meeting))
+      ),
+    [historyMeetings]
+  );
+  const [showAllCompleted, setShowAllCompleted] = useState(false);
 
   // Group the visible meetings by month, latest first.
   const monthGroups = useMemo(() => {
@@ -1351,35 +1472,35 @@ const RecentMeetings = ({
           />
         </div>
       ) : (
-        <div className="space-y-4">
-          {monthGroups.map((group) => (
-            <div key={group.label}>
-              <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-gray-500">
-                {group.label} · {group.items.length}
-              </p>
-              <ul className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white">
-                {group.items.map((meeting, index) => (
-                  <RecentMeetingRow
-                    key={
-                      meeting?.id ??
-                      meeting?.meetingId ??
-                      `${getMeetingDate(meeting)?.getTime() ?? "meeting"}-${index}`
-                    }
-                    meeting={meeting}
-                    onViewDetails={handleViewDetails}
-                  />
-                ))}
-              </ul>
-            </div>
+        <div className="space-y-3">
+          {displayedMeetings.map((meeting, index) => (
+            <RecentMeetingTile
+              key={
+                meeting?.id ??
+                meeting?.meetingId ??
+                `${getMeetingDate(meeting)?.getTime() ?? "meeting"}-${index}`
+              }
+              meeting={meeting}
+              onViewDetails={handleViewDetails}
+            />
           ))}
 
-          <div className="flex flex-col items-center gap-3 pt-2">
-            <p className="text-xs text-gray-400">
-              Showing {displayedMeetings.length} of{" "}
-              {filteredMeetings.length} matching meetings
-            </p>
+          <p className="text-center text-xs text-gray-400">
+            Showing {displayedMeetings.length} of{" "}
+            {filteredMeetings.length} matching meetings
+          </p>
 
-            {filteredMeetings.length > LIST_LIMIT && (
+          <div className="flex flex-wrap justify-center gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setShowAllCompleted(true)}
+              className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+            >
+              View All Completed ({completedMeetings.length})
+              <ChevronDown size={16} />
+            </button>
+
+            {filteredMeetings.length > LIST_LIMIT && selectedFilter !== "COMPLETED" && (
               <button
                 type="button"
                 onClick={() => setShowAllMeetings(true)}
@@ -1391,6 +1512,24 @@ const RecentMeetings = ({
             )}
           </div>
         </div>
+      )}
+
+      {/* View All Completed modal */}
+      {showAllCompleted && (
+        <AllMeetingsModal
+          meetings={completedMeetings}
+          title="All Completed Meetings"
+          onClose={() => setShowAllCompleted(false)}
+          onViewDetails={handleViewDetails}
+          onEditMeeting={onEditMeeting}
+          onRescheduleMeeting={onRescheduleMeeting}
+          onDuplicateMeeting={onDuplicateMeeting}
+          onCancelMeeting={onCancelMeeting}
+          onEditSeries={onEditSeries}
+          onSkipOccurrence={onSkipOccurrence}
+          onPauseSeries={onPauseSeries}
+          onDeleteSeries={onDeleteSeries}
+        />
       )}
 
       {/* View All modal */}
