@@ -20,27 +20,22 @@ export const generateMentorsReport = (mentors = [], { filtersLabel = "" } = {}) 
   autoTable(doc, {
     startY: filtersLabel ? 80 : 68,
     head: [[
-      "#", "Mentor", "Employee code", "Email", "Department", "Designation",
-      "Students", "Meetings", "Attendance", "Workload", "Status",
+      "#", "Mentor", "Email", "Department", "Designation", "Students", "Meetings",
     ]],
     body: mentors.map((m, index) => [
       index + 1,
       m.fullName || "—",
-      m.employeeCode || "—",
       m.email || "—",
       m.department?.name || "—",
       m.designation || "—",
       `${Number(m.currentMentees) || 0}/${Number(m.maxMentees) || 0}`,
       m.meetings ?? "—",
-      typeof m.attendance === "number" ? `${m.attendance}%` : "—",
-      m.workload || "—",
-      m.status || (m.isActive ? "Active" : "Inactive"),
     ]),
-    foot: [["", "Total", "", "", "", "", String(totalStudents), String(totalMeetings), "", "", ""]],
+    foot: [["", "Total", "", "", "", String(totalStudents), String(totalMeetings)]],
     styles: { fontSize: 7.5, cellPadding: 4, overflow: "linebreak" },
     headStyles: { fillColor: [37, 99, 235] },
     footStyles: { fillColor: [241, 245, 249], textColor: 30, fontStyle: "bold" },
-    columnStyles: { 0: { cellWidth: 22 }, 3: { cellWidth: 130 } },
+    columnStyles: { 0: { cellWidth: 22 }, 2: { cellWidth: 170 } },
     margin: { left: 40, right: 40 },
     didDrawPage: () => {
       const page = doc.internal.getNumberOfPages();
