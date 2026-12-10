@@ -137,6 +137,20 @@ class AdminService {
             mentorTeacherId: { in: mentors.map((mentor) => mentor.id) },
           },
           _count: { _all: true },
+        })
+      : [];
+
+    // Latest meeting that has actually taken place (start time not in the
+    // future), whatever its recorded status, except cancelled ones. Many held
+    // meetings are never marked COMPLETED, so status alone is not enough.
+    const lastHeldGroups = mentors.length
+      ? await hodPrisma.mentor_meetings.groupBy({
+          by: ["mentorTeacherId"],
+          where: {
+            mentorTeacherId: { in: mentors.map((mentor) => mentor.id) },
+            startAt: { lte: new Date() },
+            status: { notIn: ["CANCELLED", "CANCELED"] },
+          },
           _max: { startAt: true },
         })
       : [];
@@ -146,7 +160,7 @@ class AdminService {
     );
 
     const lastMeetingByMentor = new Map(
-      meetingGroups.map((group) => [group.mentorTeacherId, group._max?.startAt || null]),
+      lastHeldGroups.map((group) => [group.mentorTeacherId, group._max?.startAt || null]),
     );
 
     // Whole calendar days between a date and today, in India time.
@@ -160,7 +174,7 @@ class AdminService {
       Math.floor(Date.parse(`${IST_DAY.format(date)}T00:00:00Z`) / 86400000);
     const todayNumber = dayNumber(new Date());
 
-    // A mentor is "Active" for 2 days after their latest completed meeting
+    // A mentor is "Active" for 2 days after their latest held meeting
     // (the meeting day plus the next 2 days), then "Inactive".
     const ACTIVE_WINDOW_DAYS = 2;
 
