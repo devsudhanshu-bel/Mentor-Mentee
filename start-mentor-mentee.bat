@@ -44,7 +44,7 @@ node "%~dp0scripts\dev-setup.mjs" %*
 if errorlevel 1 goto :end_fail
 echo.
 echo Done. You can close this window.
-timeout /t 10 >nul
+"%SystemRoot%\System32\timeout.exe" /t 10 /nobreak >nul 2>nul
 exit /b 0
 
 :install
