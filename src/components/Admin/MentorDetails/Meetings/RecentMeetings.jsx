@@ -24,6 +24,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import DateRangePicker, { isInDateRange, formatDateRange } from "../../../common/DateRangePicker";
 
 // ==========================================================
 // HELPERS
@@ -970,7 +971,7 @@ const AllMeetingsModal = ({
 
       const matchesDate =
         !selectedDate ||
-        (date && getLocalDateKey(date) === selectedDate);
+        (date && isInDateRange(getLocalDateKey(date), selectedDate));
 
       const matchesFilter = matchesStatusFilter(
         status,
@@ -1012,7 +1013,7 @@ const AllMeetingsModal = ({
             </h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              Search, filter by status, or select a particular date.
+              Search, filter by status, or pick a date range.
             </p>
           </div>
 
@@ -1045,22 +1046,7 @@ const AllMeetingsModal = ({
               />
             </div>
 
-            <div className="relative">
-              <Calendar
-                size={17}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-
-              <input
-                type="date"
-                value={selectedDate}
-                onChange={(event) =>
-                  setSelectedDate(event.target.value)
-                }
-                aria-label="Filter meetings by date"
-                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-              />
-            </div>
+            <DateRangePicker value={selectedDate} onChange={setSelectedDate} direction="past" />
           </div>
 
           {/* Status filters */}
@@ -1103,7 +1089,7 @@ const AllMeetingsModal = ({
 
             {selectedDate && (
               <span className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
-                Date: {selectedDate}
+                Date: {formatDateRange(selectedDate)}
               </span>
             )}
           </div>
