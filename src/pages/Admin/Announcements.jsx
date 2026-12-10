@@ -49,7 +49,7 @@ const Announcements = () => {
           />
 
           {/* Composer and published announcements */}
-          <section className="grid min-w-0 grid-cols-1 items-start gap-4 sm:gap-5 2xl:grid-cols-2">
+          <section className="grid min-w-0 grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-2">
             {/* Left side */}
             <div className="min-w-0 w-full">
               <CreateAnnouncement

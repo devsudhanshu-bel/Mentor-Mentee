@@ -11,6 +11,9 @@ export default function AdminProjects() {
   const [students, setStudents] = useState([]);
   const [mentors, setMentors] = useState([]);
   const [mentorFilter, setMentorFilter] = useState("ALL");
+  const [mentorSearch, setMentorSearch] = useState("");
+  // ALL | ASSIGNED (mentor has assigned at least one project) | NOT_ASSIGNED
+  const [assignmentFilter, setAssignmentFilter] = useState("ALL");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -30,18 +33,49 @@ export default function AdminProjects() {
   };
   useEffect(() => { load(); }, []);
 
+  // Mentors who have assigned at least one project (mentor_projects.mentorId).
+  const mentorsWithProjects = useMemo(() => {
+    const ids = new Set();
+    students.forEach((s) => (s.projects || []).forEach((p) => { if (p.mentorId) ids.add(p.mentorId); }));
+    return ids;
+  }, [students]);
+
+  const matchesAssignment = (mentorId) =>
+    assignmentFilter === "ALL"
+    || (assignmentFilter === "ASSIGNED" ? mentorsWithProjects.has(mentorId) : !mentorsWithProjects.has(mentorId));
+
+  // Options for the mentor dropdown: narrowed by the mentor search box and the
+  // project-assignment filter.
+  const mentorOptions = useMemo(() => {
+    const query = mentorSearch.trim().toLowerCase();
+    return mentors.filter((m) =>
+      (!query || String(m.name || "").toLowerCase().includes(query)) && matchesAssignment(m.id));
+  }, [mentors, mentorSearch, assignmentFilter, mentorsWithProjects]);
+
+  // If the selected mentor drops out of the narrowed list, go back to "All".
+  useEffect(() => {
+    if (mentorFilter !== "ALL" && !mentorOptions.some((m) => m.id === mentorFilter)) setMentorFilter("ALL");
+  }, [mentorOptions, mentorFilter]);
+
+  const changeAssignmentFilter = (value) => {
+    setAssignmentFilter(value);
+    // Students of mentors without projects all have 0 projects.
+    if (value === "NOT_ASSIGNED") setOnlyWithProjects(false);
+  };
+
   const filtered = useMemo(() => students.filter((s) => {
     const query = search.trim().toLowerCase();
     const matchesSearch = !query || [s.fullName, s.registerNumber, s.email, s.mentorName].some((v) => String(v || "").toLowerCase().includes(query));
     return matchesSearch
       && (mentorFilter === "ALL" || s.mentorId === mentorFilter)
+      && (assignmentFilter === "ALL" || (s.mentorId && matchesAssignment(s.mentorId)))
       && (!onlyWithProjects || (s.projectCount || 0) > 0);
   }).sort((a, b) => sortBy === "projects"
     ? (b.projectCount || 0) - (a.projectCount || 0) || String(a.fullName || "").localeCompare(String(b.fullName || ""))
     : String(a.fullName || "").localeCompare(String(b.fullName || ""))
-  ), [students, search, mentorFilter, onlyWithProjects, sortBy]);
+  ), [students, search, mentorFilter, onlyWithProjects, sortBy, assignmentFilter, mentorsWithProjects]);
 
-  useEffect(() => { setPage(1); }, [search, mentorFilter, onlyWithProjects, sortBy]);
+  useEffect(() => { setPage(1); }, [search, mentorFilter, onlyWithProjects, sortBy, assignmentFilter]);
   const paged = useMemo(() => filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), [filtered, page]);
 
   return <div className="min-w-0 space-y-5 p-3 sm:space-y-6 sm:p-6 lg:p-8">
@@ -54,9 +88,11 @@ export default function AdminProjects() {
       <Stat icon={<UserRound size={18}/>} label="Mentors with students" value={mentors.length}/>
       <Stat icon={<FolderKanban size={18}/>} label="Projects" value={students.reduce((n,s)=>n+(s.projectCount||0),0)}/>
     </div>
-    <div className="flex min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 md:flex-row">
+    <div className="flex min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 md:flex-row md:flex-wrap md:items-center">
       <div className="relative min-w-0 flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18}/><input aria-label="Search students" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search student, register number, email, mentor..." className="w-full min-w-0 rounded-xl border border-slate-200 py-3 pl-10 pr-3 text-sm outline-none focus:border-blue-400"/></div>
-      <select aria-label="Filter by mentor" value={mentorFilter} onChange={e=>setMentorFilter(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-700 outline-none focus:border-blue-400 md:w-auto md:min-w-56"><option value="ALL">All mentors</option>{mentors.map(m=><option key={m.id} value={m.id}>{m.name || "Mentor"}</option>)}</select>
+      <div className="relative w-full min-w-0 md:w-52"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16}/><input aria-label="Search mentor" value={mentorSearch} onChange={e=>setMentorSearch(e.target.value)} placeholder="Search mentor..." className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-700 outline-none focus:border-blue-400 pl-9"/></div>
+      <select aria-label="Filter by mentor" value={mentorFilter} onChange={e=>setMentorFilter(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-700 outline-none focus:border-blue-400 md:w-auto md:min-w-56"><option value="ALL">{mentorSearch.trim() || assignmentFilter !== "ALL" ? `All matching mentors (${mentorOptions.length})` : "All mentors"}</option>{mentorOptions.map(m=><option key={m.id} value={m.id}>{m.name || "Mentor"}</option>)}</select>
+      <select aria-label="Filter by project assignment" value={assignmentFilter} onChange={e=>changeAssignmentFilter(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-700 outline-none focus:border-blue-400 md:w-auto"><option value="ALL">All mentors (projects)</option><option value="ASSIGNED">Mentors who assigned projects ({mentors.filter(m=>mentorsWithProjects.has(m.id)).length})</option><option value="NOT_ASSIGNED">Mentors who haven't assigned projects ({mentors.filter(m=>!mentorsWithProjects.has(m.id)).length})</option></select>
       <select aria-label="Sort students" value={sortBy} onChange={e=>setSortBy(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-700 outline-none focus:border-blue-400 md:w-auto"><option value="projects">Most projects first</option><option value="name">Name (A–Z)</option></select>
       <label className="inline-flex items-center gap-2 whitespace-nowrap px-1 text-sm text-slate-700"><input type="checkbox" checked={onlyWithProjects} onChange={e=>setOnlyWithProjects(e.target.checked)} className="h-4 w-4 accent-blue-600"/>Only students with projects</label>
     </div>
