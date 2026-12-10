@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import DateRangePicker, { isInDateRange, formatDateRange } from "../../../common/DateRangePicker";
+import SearchableSelect from "../../../common/SearchableSelect";
 
 // ==========================================================
 // HELPERS
@@ -961,6 +962,20 @@ const AllMeetingsModal = ({
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("ALL");
+  const [selectedStudent, setSelectedStudent] = useState("");
+
+  // Students who have at least one completed meeting in this list.
+  const studentOptions = useMemo(() => {
+    const names = new Set();
+    meetings.forEach((meeting) => {
+      if (!["COMPLETED", "CONDUCTED", "FINISHED"].includes(getStatus(meeting))) return;
+      const name = getStudentName(meeting);
+      if (name) names.add(name);
+    });
+    return [...names]
+      .sort((a, b) => a.localeCompare(b))
+      .map((name) => ({ value: name, label: name }));
+  }, [meetings]);
 
   const filteredMeetings = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -981,14 +996,18 @@ const AllMeetingsModal = ({
       const matchesSearch =
         !query || getSearchableText(meeting).includes(query);
 
-      return matchesDate && matchesFilter && matchesSearch;
+      const matchesStudent =
+        !selectedStudent || getStudentName(meeting) === selectedStudent;
+
+      return matchesDate && matchesFilter && matchesSearch && matchesStudent;
     });
-  }, [meetings, search, selectedDate, selectedFilter]);
+  }, [meetings, search, selectedDate, selectedFilter, selectedStudent]);
 
   const resetFilters = () => {
     setSearch("");
     setSelectedDate("");
     setSelectedFilter("ALL");
+    setSelectedStudent("");
   };
 
   return (
@@ -1029,7 +1048,7 @@ const AllMeetingsModal = ({
 
         <div className="space-y-4 overflow-y-auto p-4 sm:p-5">
           {/* Search and calendar */}
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <div className="relative">
               <Search
                 size={17}
@@ -1045,6 +1064,21 @@ const AllMeetingsModal = ({
                 className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
               />
             </div>
+
+            <SearchableSelect
+
+              value={selectedStudent}
+
+              onChange={setSelectedStudent}
+
+              options={studentOptions}
+
+              placeholder={`All students (${studentOptions.length} completed)`}
+
+              ariaLabel="Filter by student with completed meetings"
+              inputClassName="rounded-xl border-slate-200 py-3"
+
+            />
 
             <DateRangePicker value={selectedDate} onChange={setSelectedDate} direction="past" />
           </div>
@@ -1071,7 +1105,7 @@ const AllMeetingsModal = ({
               </button>
             ))}
 
-            {(search || selectedDate || selectedFilter !== "ALL") && (
+            {(search || selectedDate || selectedStudent || selectedFilter !== "ALL") && (
               <button
                 type="button"
                 onClick={resetFilters}

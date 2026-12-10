@@ -10,6 +10,7 @@ const SearchableSelect = ({
   placeholder = "Search or select...",
   ariaLabel,
   className = "",
+  inputClassName = "rounded-lg border-slate-300 py-2.5",
 }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -77,7 +78,7 @@ const SearchableSelect = ({
           setOpen(true);
         }}
         onKeyDown={onKeyDown}
-        className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-3 pr-14 text-sm outline-none focus:border-blue-400"
+        className={`w-full border bg-white pl-3 pr-14 text-sm outline-none focus:border-blue-400 ${inputClassName}`}
       />
 
       <div className="absolute inset-y-0 right-2 flex items-center gap-1 text-slate-400">
