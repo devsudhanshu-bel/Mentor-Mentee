@@ -1,5 +1,8 @@
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import SearchableSelect from "../../common/SearchableSelect";
+import { getMentors } from "../../../api/mentor.api";
 import { CalendarDays, Clock3, RefreshCw } from "lucide-react";
 
 import UpcomingMeetings from "./Meetings/UpcomingMeetings";
@@ -37,6 +40,7 @@ const MeetingSectionSkeleton = ({ rows = 3 }) => (
 // ==========================================================
 
 const MeetingsTab = ({
+  mentorId,
   meetings = [],
   loading = false,
   error = "",
@@ -55,6 +59,31 @@ const MeetingsTab = ({
   onDeleteSeries,
 }) => {
   const safeMeetings = Array.isArray(meetings) ? meetings : [];
+
+  // Teacher dropdown: mentors who have completed at least one meeting.
+  const navigate = useNavigate();
+  const [mentorOptions, setMentorOptions] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    getMentors()
+      .then((result) => {
+        if (!alive) return;
+        const list = Array.isArray(result?.mentors) ? result.mentors : [];
+        setMentorOptions(
+          list
+            .filter((m) => Number(m?.meetings ?? 0) > 0 || m?.id === mentorId)
+            .map((m) => ({
+              value: m.id,
+              label: `${m.fullName || m.name || m.displayName || "Mentor"} (${Number(m?.meetings ?? 0)} completed)`,
+            }))
+            .sort((a, b) => a.label.localeCompare(b.label))
+        );
+      })
+      .catch(() => alive && setMentorOptions([]));
+    return () => {
+      alive = false;
+    };
+  }, [mentorId]);
 
   // Summary counts for the strip at the top of the tab.
   const summary = useMemo(() => {
@@ -96,6 +125,17 @@ const MeetingsTab = ({
           </p>
         </div>
 
+        <div className="flex flex-col gap-3 self-start sm:flex-row sm:items-center sm:self-center">
+          {mentorOptions.length > 0 && (
+            <SearchableSelect
+              value={mentorId ?? ""}
+              onChange={(id) => id && id !== mentorId && navigate(`/admin/mentor/${id}`)}
+              options={mentorOptions}
+              placeholder="Switch teacher..."
+              ariaLabel="Switch to another teacher with completed meetings"
+              className="w-full sm:w-72"
+            />
+          )}
         <div className="flex items-center gap-3 self-start rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 shadow-sm sm:self-center">
           <Clock3 size={16} className="text-blue-600" />
 
@@ -123,6 +163,7 @@ const MeetingsTab = ({
               <span className="text-xs">Refresh</span>
             </button>
           )}
+        </div>
         </div>
       </section>
 

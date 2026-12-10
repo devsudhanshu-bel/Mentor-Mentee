@@ -303,6 +303,7 @@ const MentorDetails = () => {
                   className="min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
                 >
                   <MeetingsTab
+                    mentorId={mentorId}
                     meetings={meetings}
                     loading={meetingsLoading}
                     error={meetingsError}
