@@ -102,9 +102,12 @@ const KPICards = ({ kpis = {}, unsupportedMetrics = {} }) => {
     },
 
     {
+      // Weeks run Monday to Sunday (India time); value is this week so far.
       title: "Mentors Without Meetings",
-      value: formatNumber(kpis.mentorsWithoutMeetings),
-      subtitle: "No meetings conducted yet",
+      value: formatNumber(kpis.mentorsWithoutMeetingsThisWeek),
+      subtitle: `This week · Last week: ${formatNumber(
+        kpis.mentorsWithoutMeetingsLastWeek,
+      )}`,
       icon: CalendarX2,
       iconBg: "bg-amber-50",
       iconColor: "text-amber-600",
