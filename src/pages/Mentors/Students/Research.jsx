@@ -27,6 +27,10 @@ import {
   Download,
 } from "lucide-react";
 
+import AdminSidebar from "../../../components/layouts/AdminSidebar";
+import AdminHeader from "../../../components/layouts/AdminHeader";
+import AdminBackButton from "../../../components/Admin/Students/Header/AdminBackButton";
+import AdminStudentTabs from "../../../components/Admin/Students/Header/AdminStudentTabs";
 import MentorSidebar from "../../../components/layouts/MentorSidebar";
 import MentorHeader from "../../../components/layouts/MentorHeader";
 
@@ -44,7 +48,10 @@ import api from "../../../api/axios";
 // API CONFIGURATION
 // ==========================================================
 
-const RESEARCH_API = "/mentor/students";
+// Mentor routes use the mentor API; admin routes reuse this page with the admin API.
+const isAdminPath = (pathname = "") =>
+  pathname.startsWith("/admin/overview/students/") ||
+  pathname.startsWith("/admin/mentor/");
 
 // ==========================================================
 // FILE URL HELPER
@@ -835,6 +842,9 @@ function ResearchVerificationModal({
 // ==========================================================
 
 const Research = ({ studentId: studentIdProp }) => {
+  const isAdminRoute = isAdminPath(useLocation().pathname);
+  const RESEARCH_API = isAdminRoute ? "/admin/student-profile" : "/mentor/students";
+
   const studentId = useSelectedStudentId(studentIdProp);
 
   const [researchWorks, setResearchWorks] = useState([]);
@@ -903,7 +913,7 @@ const Research = ({ studentId: studentIdProp }) => {
     } finally {
       setIsLoading(false);
     }
-  }, [studentId]);
+  }, [RESEARCH_API, studentId]);
 
   useEffect(() => {
     let isActive = true;
@@ -1088,14 +1098,14 @@ const Research = ({ studentId: studentIdProp }) => {
 
   return (
     <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
-      <MentorSidebar />
+      {isAdminRoute ? <AdminSidebar /> : <MentorSidebar />}
 
       <div className="ml-0 min-h-screen w-full min-w-0 overflow-x-hidden lg:ml-[290px] lg:w-[calc(100%-290px)]">
-        <MentorHeader />
+        {isAdminRoute ? <AdminHeader /> : <MentorHeader />}
 
         <main className="w-full min-w-0 space-y-4 p-3 sm:space-y-5 sm:p-4 md:p-5 lg:p-6">
           <div className="flex min-w-0 flex-col items-stretch justify-between gap-3 min-[420px]:flex-row min-[420px]:items-center">
-            <BackButton />
+            {isAdminRoute ? <AdminBackButton /> : <BackButton />}
             <ActionButtons />
           </div>
 
@@ -1183,7 +1193,7 @@ const Research = ({ studentId: studentIdProp }) => {
             />
 
             <div className="min-w-0">
-              <StudentTabs />
+              {isAdminRoute ? <AdminStudentTabs /> : <StudentTabs />}
 
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>

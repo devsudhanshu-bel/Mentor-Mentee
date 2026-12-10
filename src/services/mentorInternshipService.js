@@ -1,45 +1,31 @@
+import api from "../api/axios";
 
-const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
-).replace(/\/$/, "");
+// Uses the shared axios instance so the JWT is attached and an expired
+// session (401) logs the mentor out consistently with the rest of the app.
+const BASE_PATH = "/mentor/internships";
 
-const BASE_PATH = `${API_BASE_URL}/mentor/internships`;
+async function request(path, { method = "GET", data } = {}) {
+  try {
+    const response = await api.request({
+      url: `${BASE_PATH}${path}`,
+      method,
+      data,
+    });
 
-const getToken = () =>
-  localStorage.getItem("token") ||
-  localStorage.getItem("accessToken") ||
-  localStorage.getItem("access_token");
+    return response.data;
+  } catch (error) {
+    const result = error?.response?.data;
 
-async function request(path, options = {}) {
-  const token = getToken();
-
-  const response = await fetch(`${BASE_PATH}${path}`, {
-    ...options,
-    credentials: "include",
-    headers: {
-      ...(options.body
-        ? { "Content-Type": "application/json" }
-        : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options.headers,
-    },
-  });
-
-  const contentType = response.headers.get("content-type") || "";
-  const result = contentType.includes("application/json")
-    ? await response.json()
-    : await response.text();
-
-  if (!response.ok) {
     throw new Error(
       result?.message ||
         result?.error ||
         (typeof result === "string" && result) ||
-        `Request failed (${response.status})`
+        (error?.response
+          ? `Request failed (${error.response.status})`
+          : error?.message || "Request failed"),
+      { cause: error }
     );
   }
-
-  return result;
 }
 
 const mentorInternshipService = {
@@ -55,13 +41,13 @@ const mentorInternshipService = {
   reviewInitial: (id, payload) =>
     request(`/${encodeURIComponent(id)}/initial-review`, {
       method: "PATCH",
-      body: JSON.stringify(payload),
+      data: payload,
     }),
 
   reviewCompletion: (id, payload) =>
     request(`/${encodeURIComponent(id)}/completion-review`, {
       method: "PATCH",
-      body: JSON.stringify(payload),
+      data: payload,
     }),
 };
 

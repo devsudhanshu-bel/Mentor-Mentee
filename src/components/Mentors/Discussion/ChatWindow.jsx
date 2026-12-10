@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { io } from "socket.io-client";
 
 import { MessageCircle } from "lucide-react";
 import api from "../../../api/axios";
@@ -6,6 +7,18 @@ import api from "../../../api/axios";
 import ChatHeader from "./ChatHeader";
 import ChatMessages from "./ChatMessages";
 import ChatInput from "./ChatInput";
+
+const SOCKET_URL =
+  import.meta.env.VITE_SOCKET_URL || "http://localhost:5000";
+
+// Fallback refresh while the live connection is down.
+const POLL_INTERVAL_MS = 15000;
+
+// Append a message once, even if it arrives over both REST and the socket.
+const appendUnique = (previous, message) =>
+  message?.id && previous.some((item) => item.id === message.id)
+    ? previous
+    : [...previous, message];
 
 const unwrapResponse = (response) => {
   const body = response?.data;
@@ -113,6 +126,49 @@ const ChatWindow = ({
     loadMessages();
   }, [loadMessages]);
 
+  // Live updates: join this conversation's room and append incoming messages.
+  const socketRef = useRef(null);
+
+  useEffect(() => {
+    const token = localStorage.getItem("accessToken");
+
+    if (!conversationId || !token) return undefined;
+
+    const socket = io(SOCKET_URL, {
+      auth: { token },
+      transports: ["websocket", "polling"],
+    });
+
+    socketRef.current = socket;
+
+    const join = () =>
+      socket.emit("chat:join", { conversationId });
+
+    const handleIncoming = (incoming) => {
+      if (String(incoming?.conversationId) !== String(conversationId)) {
+        return;
+      }
+
+      setMessages((previous) => appendUnique(previous, incoming));
+    };
+
+    socket.on("connect", join);
+    socket.on("chat:message", handleIncoming);
+
+    const poll = setInterval(() => {
+      if (!socket.connected) loadMessages();
+    }, POLL_INTERVAL_MS);
+
+    return () => {
+      clearInterval(poll);
+      socket.emit("chat:leave", { conversationId });
+      socket.off("connect", join);
+      socket.off("chat:message", handleIncoming);
+      socket.disconnect();
+      socketRef.current = null;
+    };
+  }, [conversationId, loadMessages]);
+
   const handleSend = async (content) => {
     if (!conversationId || !content.trim() || sending) {
       return;
@@ -137,10 +193,9 @@ const ChatWindow = ({
         );
       }
 
-      setMessages((previous) => [
-        ...previous,
-        savedMessage,
-      ]);
+      setMessages((previous) =>
+        appendUnique(previous, savedMessage)
+      );
 
       onConversationUpdated?.({
         id: conversationId,

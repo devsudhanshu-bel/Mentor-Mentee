@@ -24,6 +24,10 @@ import {
   LoaderCircle,
 } from "lucide-react";
 
+import AdminSidebar from "../../../components/layouts/AdminSidebar";
+import AdminHeader from "../../../components/layouts/AdminHeader";
+import AdminBackButton from "../../../components/Admin/Students/Header/AdminBackButton";
+import AdminStudentTabs from "../../../components/Admin/Students/Header/AdminStudentTabs";
 import MentorSidebar from "../../../components/layouts/MentorSidebar";
 import MentorHeader from "../../../components/layouts/MentorHeader";
 
@@ -38,7 +42,10 @@ import ExtraCurricularVerificationModal from "../../../components/Mentors/Studen
 
 import api from "../../../api/axios";
 
-const API = "/mentor/students";
+// Mentor routes use the mentor API; admin routes reuse this page with the admin API.
+const isAdminPath = (pathname = "") =>
+  pathname.startsWith("/admin/overview/students/") ||
+  pathname.startsWith("/admin/mentor/");
 
 // ==========================================================
 // STUDENT ID RESOLUTION
@@ -439,6 +446,9 @@ function ActivityPreviewModal({ activity, onClose }) {
 // ==========================================================
 
 const ExtraCurricular = ({ studentId: studentIdProp }) => {
+  const isAdminRoute = isAdminPath(useLocation().pathname);
+  const API = isAdminRoute ? "/admin/student-profile" : "/mentor/students";
+
   const studentId = useSelectedStudentId(studentIdProp);
 
   const [activities, setActivities] = useState([]);
@@ -510,7 +520,7 @@ const ExtraCurricular = ({ studentId: studentIdProp }) => {
     } finally {
       setIsLoading(false);
     }
-  }, [studentId]);
+  }, [API, studentId]);
 
   useEffect(() => {
     Promise.resolve().then(() => {
@@ -672,16 +682,16 @@ const ExtraCurricular = ({ studentId: studentIdProp }) => {
 
   return (
     <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
-      <MentorSidebar />
+      {isAdminRoute ? <AdminSidebar /> : <MentorSidebar />}
 
       <div className="min-h-screen w-full min-w-0 lg:ml-[290px] lg:w-[calc(100%-290px)]">
-        <MentorHeader />
+        {isAdminRoute ? <AdminHeader /> : <MentorHeader />}
 
         <main className="w-full min-w-0 space-y-4 p-3 sm:space-y-5 sm:p-4 md:p-6">
           {/* Page actions */}
 
           <div className="flex min-w-0 flex-col items-stretch justify-between gap-3 min-[420px]:flex-row min-[420px]:items-center">
-            <BackButton />
+            {isAdminRoute ? <AdminBackButton /> : <BackButton />}
             <ActionButtons />
           </div>
 
@@ -743,7 +753,7 @@ const ExtraCurricular = ({ studentId: studentIdProp }) => {
             />
 
             <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
-              <StudentTabs />
+              {isAdminRoute ? <AdminStudentTabs /> : <StudentTabs />}
 
               {/* Page title */}
 
