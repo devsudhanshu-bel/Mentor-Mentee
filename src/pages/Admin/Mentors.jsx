@@ -11,6 +11,7 @@ import MentorTableFilters from "../../components/Admin/Mentors/MentorTableFilter
 import MentorTable from "../../components/Admin/Mentors/MentorTable";
 
 import { getMentors } from "../../api/mentor.api";
+import { generateMentorsReport } from "../../utils/generateMentorsReport";
 
 const Mentors = () => {
   // ========================================================
@@ -252,6 +253,20 @@ const Mentors = () => {
             workload={workload}
             setWorkload={setWorkload}
             departments={departments}
+            exportDisabled={loading || mentors.length === 0}
+            onExport={() =>
+              generateMentorsReport(mentors, {
+                filtersLabel: [
+                  search && `search "${search}"`,
+                  departmentId &&
+                    `department ${departments.find((d) => d.id === departmentId)?.name || departmentId}`,
+                  status && `status ${status}`,
+                  workload && `workload ${workload}`,
+                ]
+                  .filter(Boolean)
+                  .join(", "),
+              })
+            }
           />
 
           {/* ==================================================

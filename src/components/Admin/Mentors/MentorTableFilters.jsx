@@ -12,6 +12,8 @@ const MentorTableFilters = ({
   workload,
   setWorkload,
   departments = [],
+  onExport,
+  exportDisabled = false,
 }) => {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-4">
@@ -136,7 +138,10 @@ const MentorTableFilters = ({
         <div className="col-span-1 sm:col-span-1 xl:col-span-1">
           <button
             type="button"
-            className="flex h-10 w-full items-center justify-center gap-1 rounded-xl border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 sm:gap-1.5 sm:text-[12px]"
+            onClick={onExport}
+            disabled={exportDisabled}
+            title="Download a PDF of all mentors matching the filters"
+            className="flex h-10 w-full items-center justify-center gap-1 rounded-xl border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:gap-1.5 sm:text-[12px]"
           >
             <Download size={14} />
             Export
