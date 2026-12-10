@@ -5,6 +5,7 @@ import AdminSidebar from "../../components/layouts/AdminSidebar";
 import AdminHeader from "../../components/layouts/AdminHeader";
 import { getAdminStudentDirectory, getAdminMentors } from "../../api/admin.api";
 import ListPagination from "../../components/common/ListPagination";
+import SearchableSelect from "../../components/common/SearchableSelect";
 
 const PAGE_SIZE = 24;
 
@@ -14,7 +15,6 @@ const Students = () => {
   const [semester, setSemester] = useState("");
   const [mentorId, setMentorId] = useState("");
   const [mentors, setMentors] = useState([]);
-  const [mentorSearch, setMentorSearch] = useState("");
   const [sort, setSort] = useState("name-asc");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -97,17 +97,17 @@ const Students = () => {
       cancelled = true;
     };
   }, []);
-  const mentorName = (mentor) => mentor.fullName || mentor.name || mentor.displayName || "Unnamed mentor";
-  const mentorQuery = mentorSearch.trim().toLowerCase();
-  // Mentor dropdown options narrowed by the mentor search box (the selected
-  // mentor stays listed so the dropdown never shows a blank value).
-  const mentorOptions = useMemo(() => {
-    if (!mentorQuery) return mentors;
-    return mentors.filter((mentor) => mentor.id === mentorId || mentorName(mentor).toLowerCase().includes(mentorQuery));
-  }, [mentors, mentorQuery, mentorId]);
+  // Options for the searchable mentor dropdown. No "All mentors" entry:
+  // leaving it empty (or clearing it with x) shows every mentor's students.
+  const mentorOptions = useMemo(
+    () => mentors.map((mentor) => ({
+      value: mentor.id,
+      label: mentor.fullName || mentor.name || mentor.displayName || "Unnamed mentor",
+    })),
+    [mentors],
+  );
 
   const reset = () => {
-    setMentorSearch("");
     setSearch("");
     setSemester("");
     setMentorId("");
@@ -115,18 +115,10 @@ const Students = () => {
   };
   return <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100"><AdminSidebar /><div className="ml-0 min-h-screen w-full min-w-0 lg:ml-[290px] lg:w-[calc(100%-290px)]"><AdminHeader /><main className="min-w-0 space-y-4 p-3 sm:space-y-5 sm:p-4 lg:p-6">
     <div className="flex flex-wrap items-start justify-between gap-3"><div><h1 className="text-3xl font-bold text-slate-900">Students</h1><p className="mt-1 text-sm text-slate-500">Institution-wide student directory and current mentor assignments.</p></div><button onClick={load} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm"><RefreshCw size={16} className={loading ? "animate-spin" : ""}/> Refresh</button></div>
-    <section className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_170px_190px_200px_170px_auto]">
+    <section className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-[minmax(240px,1fr)_190px_220px_190px_auto]">
       <label className="flex items-center gap-2 rounded-lg border border-slate-300 px-3"><Search size={17} className="text-slate-400"/><input aria-label="Search students" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search name, register number, email..." className="w-full py-2.5 text-sm outline-none"/></label>
       <select aria-label="Filter by semester" value={semester} onChange={e=>setSemester(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm"><option value="">All semesters</option>{semesters.map(s=><option key={s} value={s}>Semester {s}</option>)}</select>
-      <label className="flex items-center gap-2 rounded-lg border border-slate-300 px-3"><Search size={15} className="text-slate-400"/><input aria-label="Search mentor" value={mentorSearch} onChange={e=>setMentorSearch(e.target.value)} placeholder="Search mentor..." className="w-full py-2.5 text-sm outline-none"/></label>
-      <select value={mentorId} onChange={e => setMentorId(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm" aria-label="Filter by mentor">
-        <option value="">{mentorQuery ? `All matching mentors (${mentors.filter(m => mentorName(m).toLowerCase().includes(mentorQuery)).length})` : "All mentors"}</option>
-        {mentorOptions.map(mentor => (
-          <option key={mentor.id} value={mentor.id}>
-            {mentor.fullName || mentor.name || mentor.displayName || "Unnamed mentor"}
-          </option>
-        ))}
-      </select>
+      <SearchableSelect value={mentorId} onChange={setMentorId} options={mentorOptions} placeholder="Search or select mentor..." ariaLabel="Filter by mentor" />
       <select aria-label="Sort students" value={sort} onChange={e=>setSort(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm"><option value="name-asc">Name (A–Z)</option><option value="name-desc">Name (Z–A)</option><option value="semester-desc">Semester (high–low)</option></select>
       <button onClick={reset} className="inline-flex items-center justify-center gap-2 rounded-lg border border-blue-500 px-4 py-2.5 text-sm font-semibold text-blue-600 hover:bg-blue-50"><RotateCcw size={15}/> Reset</button>
     </section>
