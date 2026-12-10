@@ -7,6 +7,7 @@ import { CalendarDays, Clock3, RefreshCw } from "lucide-react";
 
 import UpcomingMeetings from "./Meetings/UpcomingMeetings";
 import RecentMeetings from "./Meetings/RecentMeetings";
+import { MentorSwitchContext } from "./Meetings/MentorSwitch";
 
 // ==========================================================
 // LOADING SKELETON
@@ -84,6 +85,7 @@ const MeetingsTab = ({
       alive = false;
     };
   }, [mentorId]);
+  const mentorCtx = useMemo(() => ({ mentorId, mentorOptions }), [mentorId, mentorOptions]);
 
   // Summary counts for the strip at the top of the tab.
   const summary = useMemo(() => {
@@ -105,6 +107,7 @@ const MeetingsTab = ({
   }, [safeMeetings]);
 
   return (
+    <MentorSwitchContext.Provider value={mentorCtx}>
     <div className="space-y-6">
       {/* Header */}
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -245,6 +248,7 @@ const MeetingsTab = ({
         </div>
       </section>
     </div>
+    </MentorSwitchContext.Provider>
   );
 };
 

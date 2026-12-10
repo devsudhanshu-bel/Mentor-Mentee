@@ -20,6 +20,8 @@ import {
   X,
 } from "lucide-react";
 import DateRangePicker, { isInDateRange, formatDateRange } from "../../../common/DateRangePicker";
+import SearchableSelect from "../../../common/SearchableSelect";
+import { MentorSwitchSelect, useReopenableModal, buildStudentOptions } from "./MentorSwitch";
 
 // ==========================================================
 // HELPERS
@@ -458,6 +460,8 @@ const AllUpcomingMeetingsModal = ({
 }) => {
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
+  const [selectedStudent, setSelectedStudent] = useState("");
+  const studentOptions = useMemo(() => buildStudentOptions(meetings, getStudentName), [meetings]);
 
   const filteredMeetings = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -472,13 +476,17 @@ const AllUpcomingMeetingsModal = ({
       const matchesSearch =
         !query || getSearchableText(meeting).includes(query);
 
-      return matchesDate && matchesSearch;
+      const matchesStudent =
+        !selectedStudent || getStudentName(meeting) === selectedStudent;
+
+      return matchesDate && matchesSearch && matchesStudent;
     });
-  }, [meetings, search, selectedDate]);
+  }, [meetings, search, selectedDate, selectedStudent]);
 
   const clearFilters = () => {
     setSearch("");
     setSelectedDate("");
+    setSelectedStudent("");
   };
 
   return (
@@ -520,7 +528,7 @@ const AllUpcomingMeetingsModal = ({
 
         {/* Filters and meeting list */}
         <div className="space-y-4 overflow-y-auto p-4 sm:p-5">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
             <div className="relative">
               <Search
                 size={17}
@@ -536,11 +544,22 @@ const AllUpcomingMeetingsModal = ({
                 className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
               />
             </div>
-
-            <DateRangePicker value={selectedDate} onChange={setSelectedDate} direction="future" />
+              <MentorSwitchSelect
+                reopen={"upcoming"}
+                inputClassName="rounded-xl border-slate-200 py-3"
+              />
+              <SearchableSelect
+                value={selectedStudent}
+                onChange={setSelectedStudent}
+                options={studentOptions}
+                placeholder={`All students (${studentOptions.length})`}
+                ariaLabel="Filter by student"
+                inputClassName="rounded-xl border-slate-200 py-3"
+              />
+              <DateRangePicker value={selectedDate} onChange={setSelectedDate} direction="future" />
           </div>
 
-          {(search || selectedDate) && (
+          {(search || selectedDate || selectedStudent) && (
             <div className="flex justify-end">
               <button
                 type="button"
@@ -626,7 +645,7 @@ const UpcomingMeetings = ({
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedDate, setSelectedDate] = useState("");
   const [search, setSearch] = useState("");
-  const [showAllMeetings, setShowAllMeetings] = useState(false);
+  const [showAllMeetings, setShowAllMeetings] = useReopenableModal("upcoming");
 
   // --------------------------------------------------------
   // SELECTED WEEK RANGE

@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import DateRangePicker, { isInDateRange, formatDateRange } from "../../../common/DateRangePicker";
 import SearchableSelect from "../../../common/SearchableSelect";
+import { MentorSwitchSelect, useReopenableModal } from "./MentorSwitch";
 
 // ==========================================================
 // HELPERS
@@ -958,6 +959,7 @@ const AllMeetingsModal = ({
   onPauseSeries,
   onDeleteSeries,
   title = "All Recent Meetings",
+  modalKey = "recent",
 }) => {
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
@@ -1048,7 +1050,7 @@ const AllMeetingsModal = ({
 
         <div className="space-y-4 overflow-y-auto p-4 sm:p-5">
           {/* Search and calendar */}
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
             <div className="relative">
               <Search
                 size={17}
@@ -1064,23 +1066,19 @@ const AllMeetingsModal = ({
                 className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
               />
             </div>
-
-            <SearchableSelect
-
-              value={selectedStudent}
-
-              onChange={setSelectedStudent}
-
-              options={studentOptions}
-
-              placeholder={`All students (${studentOptions.length} completed)`}
-
-              ariaLabel="Filter by student with completed meetings"
-              inputClassName="rounded-xl border-slate-200 py-3"
-
-            />
-
-            <DateRangePicker value={selectedDate} onChange={setSelectedDate} direction="past" />
+              <MentorSwitchSelect
+                reopen={modalKey}
+                inputClassName="rounded-xl border-slate-200 py-3"
+              />
+              <SearchableSelect
+                value={selectedStudent}
+                onChange={setSelectedStudent}
+                options={studentOptions}
+                placeholder={`All students (${studentOptions.length} completed)`}
+                ariaLabel="Filter by student with completed meetings"
+                inputClassName="rounded-xl border-slate-200 py-3"
+              />
+              <DateRangePicker value={selectedDate} onChange={setSelectedDate} direction="past" />
           </div>
 
           {/* Status filters */}
@@ -1198,7 +1196,7 @@ const RecentMeetings = ({
 }) => {
   const [search, setSearch] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("ALL");
-  const [showAllMeetings, setShowAllMeetings] = useState(false);
+  const [showAllMeetings, setShowAllMeetings] = useReopenableModal("recent");
   const [selectedMeeting, setSelectedMeeting] = useState(null);
 
   const historyMeetings = useMemo(() => {
@@ -1278,7 +1276,7 @@ const RecentMeetings = ({
       ),
     [historyMeetings]
   );
-  const [showAllCompleted, setShowAllCompleted] = useState(false);
+  const [showAllCompleted, setShowAllCompleted] = useReopenableModal("completed");
 
   // Group the visible meetings by month, latest first.
   const monthGroups = useMemo(() => {
@@ -1539,6 +1537,7 @@ const RecentMeetings = ({
         <AllMeetingsModal
           meetings={completedMeetings}
           title="All Completed Meetings"
+          modalKey="completed"
           onClose={() => setShowAllCompleted(false)}
           onViewDetails={handleViewDetails}
           onEditMeeting={onEditMeeting}
