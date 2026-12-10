@@ -4,7 +4,11 @@ dotenv.config();
 import http from "node:http";
 import { Server } from "socket.io";
 
+import jwt from "jsonwebtoken";
+
 import app from "./app.js";
+import hodPrisma from "./config/prisma.hod.js";
+import { getConversationForUser } from "./modules/chat/messages.service.js";
 
 /* ==========================================================
    CONFIGURATION
@@ -72,8 +76,67 @@ app.set("io", io);
    SOCKET CONNECTION HANDLING
 ========================================================== */
 
+// Authenticate every socket with the same JWT + active-account rules as HTTP.
+io.use(async (socket, next) => {
+  try {
+    const token = socket.handshake.auth?.token;
+
+    if (!token) {
+      return next(new Error("Authentication required"));
+    }
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    const user = await hodPrisma.user_accounts.findUnique({
+      where: { id: decoded?.id },
+      select: { id: true, role: true, isActive: true },
+    });
+
+    if (!user || !user.isActive) {
+      return next(new Error("Authentication required"));
+    }
+
+    socket.data.user = user;
+
+    return next();
+  } catch {
+    return next(new Error("Authentication required"));
+  }
+});
+
+const conversationRoom = (conversationId) => `conversation:${conversationId}`;
+
 io.on("connection", (socket) => {
   console.log(`💬 Socket connected: ${socket.id}`);
+
+  // Join a conversation room only after verifying participation.
+  socket.on("chat:join", async (payload, ack) => {
+    const reply = typeof ack === "function" ? ack : () => {};
+    const conversationId = String(payload?.conversationId || "");
+
+    if (!conversationId) {
+      return reply({ ok: false, message: "conversationId is required" });
+    }
+
+    try {
+      await getConversationForUser(conversationId, socket.data.user.id);
+      await socket.join(conversationRoom(conversationId));
+      return reply({ ok: true });
+    } catch (error) {
+      return reply({
+        ok: false,
+        message: error?.message || "Unable to join conversation",
+      });
+    }
+  });
+
+  socket.on("chat:leave", (payload) => {
+    const conversationId = String(payload?.conversationId || "");
+
+    if (conversationId) {
+      socket.leave(conversationRoom(conversationId));
+    }
+  });
 
   socket.on("disconnect", (reason) => {
     console.log(

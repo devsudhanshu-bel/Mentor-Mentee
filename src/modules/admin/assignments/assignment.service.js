@@ -626,6 +626,11 @@ class AssignmentService {
 
     const uniqueStudentIds = [...new Set(studentIds.filter(Boolean))];
 
+    // Blank/null IDs are filtered out above; never report "0 assigned" as success.
+    if (uniqueStudentIds.length === 0) {
+      throw new ApiError(400, "At least one valid student must be selected");
+    }
+
     // ==========================================================
     // VERIFY TERM
     // ==========================================================

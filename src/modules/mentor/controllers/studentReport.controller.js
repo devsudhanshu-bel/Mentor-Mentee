@@ -196,7 +196,10 @@ class StudentReportController {
       safeFilename(student.fullName),
       safeFilename(student.registerNumber),
       "Report",
-      generatedAt.toISOString().slice(0, 10),
+      // Date in India time (en-CA gives YYYY-MM-DD), not UTC.
+      new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(
+        generatedAt
+      ),
     ].join("_") + ".pdf";
 
     res.setHeader("Content-Type", "application/pdf");

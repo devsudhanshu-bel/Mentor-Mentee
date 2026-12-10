@@ -6,6 +6,12 @@ import ApiError from "../utils/ApiError.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
 export const authenticate = asyncHandler(async (req, res, next) => {
+  // Already authenticated earlier in this request (stacked routers): skip the
+  // repeat database lookup. req.user is only ever set by this middleware.
+  if (req.user) {
+    return next();
+  }
+
   // ========================================================
   // GET TOKEN
   // ========================================================

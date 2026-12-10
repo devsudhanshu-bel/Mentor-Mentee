@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 
 import hodPrisma from "../../../config/prisma.hod.js";
+import ApiError from "../../../utils/ApiError.js";
 
 /* ==========================================================
    ACADEMIC TERM CALENDAR
@@ -24,15 +25,28 @@ const getFixedNextTerm = (currentTerm) => {
 
   const match = currentName.match(/^(Odd|Even)\s+Semester\s+(\d{4})$/i);
 
-  if (!match) {
-    throw new Error(
-      `Unable to determine next academic term from "${currentName}"`,
+  // Prefer the structured fields (semester number + start date); the display
+  // name is only a fallback, so terms like "Semester 3" or unnamed terms work.
+  const semesterNumber = Number(currentTerm?.semesterNumber);
+  const startYear = currentTerm?.startDate
+    ? new Date(currentTerm.startDate).getFullYear()
+    : NaN;
+
+  let currentType;
+  let currentYear;
+
+  if (Number.isInteger(semesterNumber) && semesterNumber > 0 && Number.isFinite(startYear)) {
+    currentType = semesterNumber % 2 === 1 ? "odd" : "even";
+    currentYear = startYear;
+  } else if (match) {
+    currentType = match[1].toLowerCase();
+    currentYear = Number(match[2]);
+  } else {
+    throw new ApiError(
+      400,
+      `Unable to determine the next academic term from "${currentName}". Set the current term's semester number and start date.`,
     );
   }
-
-  const currentType = match[1].toLowerCase();
-
-  const currentYear = Number(match[2]);
 
   /* --------------------------------------------------------
      ODD → EVEN
@@ -90,7 +104,7 @@ class TermChangeService {
     });
 
     if (!currentTerm) {
-      throw new Error("No active academic term found");
+      throw new ApiError(404, "No active academic term found");
     }
 
     /* ------------------------------------------------------
@@ -210,15 +224,15 @@ class TermChangeService {
     ------------------------------------------------------ */
 
     if (!requestedStartDate) {
-      throw new Error("Start date is required");
+      throw new ApiError(400, "Start date is required");
     }
 
     if (!requestedEndDate) {
-      throw new Error("End date is required");
+      throw new ApiError(400, "End date is required");
     }
 
     if (!requestedBy) {
-      throw new Error("Requester information is required");
+      throw new ApiError(400, "Requester information is required");
     }
 
     /* ------------------------------------------------------
@@ -230,7 +244,7 @@ class TermChangeService {
     const endDate = new Date(requestedEndDate);
 
     if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
-      throw new Error("Invalid term dates");
+      throw new ApiError(400, "Invalid term dates");
     }
 
     /* ------------------------------------------------------
@@ -238,7 +252,7 @@ class TermChangeService {
     ------------------------------------------------------ */
 
     if (endDate <= startDate) {
-      throw new Error("End date must be after start date");
+      throw new ApiError(400, "End date must be after start date");
     }
 
     /* ------------------------------------------------------
@@ -256,7 +270,7 @@ class TermChangeService {
     });
 
     if (!currentTerm) {
-      throw new Error("No active academic term found");
+      throw new ApiError(404, "No active academic term found");
     }
 
     /* ------------------------------------------------------
@@ -270,7 +284,7 @@ class TermChangeService {
     });
 
     if (existingPending) {
-      throw new Error("A term change request is already pending approval");
+      throw new ApiError(409, "A term change request is already pending approval");
     }
 
     /* ------------------------------------------------------
@@ -358,11 +372,11 @@ class TermChangeService {
     activatedBy,
   }) => {
     if (!requestedStartDate || !requestedEndDate) {
-      throw new Error("Start date and end date are required.");
+      throw new ApiError(400, "Start date and end date are required.");
     }
 
     if (!expectedCurrentTermId || !activatedBy) {
-      throw new Error("Current term and administrator identity are required.");
+      throw new ApiError(400, "Current term and administrator identity are required.");
     }
 
     const startDate = new Date(requestedStartDate);
@@ -373,7 +387,7 @@ class TermChangeService {
       Number.isNaN(endDate.getTime()) ||
       endDate <= startDate
     ) {
-      throw new Error("Please provide a valid term date range.");
+      throw new ApiError(400, "Please provide a valid term date range.");
     }
 
     return hodPrisma.$transaction(
@@ -385,7 +399,7 @@ class TermChangeService {
         });
 
         if (!currentTerm) {
-          throw new Error("No active academic term was found.");
+          throw new ApiError(404, "No active academic term was found.");
         }
 
         // Prevent a repeated click/request from advancing two terms.
@@ -483,7 +497,7 @@ class TermChangeService {
           const currentSemester = Number(enrollment.semesterNumber);
 
           if (!Number.isInteger(currentSemester) || currentSemester < 1) {
-            throw new Error(
+            throw new ApiError(400, 
               `Invalid semester number for student ${student.registerNumber}. No changes were committed.`,
             );
           }
@@ -699,11 +713,11 @@ class TermChangeService {
 
   approveRequest = async ({ requestId, reviewedBy, reviewComment }) => {
     if (!requestId) {
-      throw new Error("Term change request ID is required");
+      throw new ApiError(400, "Term change request ID is required");
     }
 
     if (!reviewedBy) {
-      throw new Error("Reviewer information is required");
+      throw new ApiError(400, "Reviewer information is required");
     }
 
     /* ------------------------------------------------------
@@ -717,7 +731,7 @@ class TermChangeService {
     });
 
     if (!request) {
-      throw new Error("Term change request not found");
+      throw new ApiError(404, "Term change request not found");
     }
 
     /* ------------------------------------------------------
@@ -725,7 +739,7 @@ class TermChangeService {
     ------------------------------------------------------ */
 
     if (request.status !== "PENDING") {
-      throw new Error(
+      throw new ApiError(409, 
         `This request has already been ${request.status.toLowerCase()}`,
       );
     }
@@ -741,11 +755,11 @@ class TermChangeService {
     });
 
     if (!currentTerm) {
-      throw new Error("Current academic term not found");
+      throw new ApiError(404, "Current academic term not found");
     }
 
     if (currentTerm.status !== "ACTIVE") {
-      throw new Error("The current academic term is no longer active");
+      throw new ApiError(409, "The current academic term is no longer active");
     }
 
     /* ------------------------------------------------------
@@ -830,7 +844,7 @@ class TermChangeService {
       }
 
       if (!academicYear) {
-        throw new Error(
+        throw new ApiError(400, 
           "Unable to determine academic year for the requested term",
         );
       }
@@ -962,11 +976,11 @@ class TermChangeService {
 
   rejectRequest = async ({ requestId, reviewedBy, reviewComment }) => {
     if (!requestId) {
-      throw new Error("Term change request ID is required");
+      throw new ApiError(400, "Term change request ID is required");
     }
 
     if (!reviewedBy) {
-      throw new Error("Reviewer information is required");
+      throw new ApiError(400, "Reviewer information is required");
     }
 
     /* ------------------------------------------------------
@@ -980,7 +994,7 @@ class TermChangeService {
     });
 
     if (!request) {
-      throw new Error("Term change request not found");
+      throw new ApiError(404, "Term change request not found");
     }
 
     /* ------------------------------------------------------
@@ -988,7 +1002,7 @@ class TermChangeService {
     ------------------------------------------------------ */
 
     if (request.status !== "PENDING") {
-      throw new Error(
+      throw new ApiError(409, 
         `This request has already been ${request.status.toLowerCase()}`,
       );
     }

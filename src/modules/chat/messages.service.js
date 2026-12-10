@@ -75,7 +75,7 @@ const hasAnyAssignment = async (conversation, tx = prisma) => {
  * Validate conversation existence, participant access,
  * and assignment existence regardless of status.
  */
-const getConversationForUser = async (
+export const getConversationForUser = async (
   conversationId,
   userId,
   tx = prisma

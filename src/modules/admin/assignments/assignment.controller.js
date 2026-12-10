@@ -45,7 +45,9 @@ class AssignmentController {
 
   assignStudents = async (req, res, next) => {
     try {
-      const { studentIds, teacherId, termId, assignedBy } = req.body;
+      const { studentIds, teacherId, termId } = req.body;
+      // Audit field always comes from the logged-in admin, never the client.
+      const assignedBy = req.user?.id;
 
       const result = await AssignmentService.assignStudents({
         studentIds,
@@ -76,7 +78,8 @@ class AssignmentController {
         throw error;
       }
 
-      const { teacherId, termId, assignedBy } = req.body || {};
+      const { teacherId, termId } = req.body || {};
+      const assignedBy = req.user?.id;
 
       const result = await AssignmentService.bulkAssignFromPdf({
         buffer: req.file.buffer,
