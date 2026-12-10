@@ -91,6 +91,12 @@ const PersonalInformationCard = () => {
       if (response.data.data) {
         setProfileData(response.data.data);
 
+        window.dispatchEvent(
+          new CustomEvent("student-profile-updated", {
+            detail: response.data.data,
+          })
+        );
+
         setProfileExists(true);
 
         setIsEditing(false);
@@ -177,7 +183,7 @@ const PersonalInformationCard = () => {
 
           {/* Form */}
 
-          <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
             {/* ================= Full Name ================= */}
 
             <div>
@@ -278,21 +284,24 @@ const PersonalInformationCard = () => {
               </select>
             </div>
 
-            {/* ================= Department ================= */}
+            {/* ================= Programme ================= */}
 
             <div>
               <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                Department
+                Programme
               </label>
 
-              <input
-                type="text"
-                name="department"
-                value={profileData.department || ""}
+              <select
+                name="programme"
+                value={profileData.programme || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
                 className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none disabled:bg-slate-50"
-              />
+              >
+                <option value="" disabled>Select Programme</option>
+                <option value="DS">DS</option>
+                <option value="AIML">AIML</option>
+              </select>
             </div>
 
             {/* ================= Blood Group ================= */}
@@ -419,45 +428,25 @@ const PersonalInformationCard = () => {
                 <option value="HOSTELLER">Hosteller</option>
               </select>
             </div>
-            {/* ================= Current Address ================= */}
+            {/* ================= Department ================= */}
 
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
               <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                Current Address
+                Department
               </label>
-
-              <div className="relative">
-                <MapPin
-                  size={14}
-                  className="absolute left-3 top-3 text-slate-400"
-                />
-
-                <textarea
-                  rows={2}
-                  name="address"
-                  value={profileData.address || ""}
-                  onChange={handleChange}
-                  disabled={profileExists && !isEditing}
-                  className="
-                    w-full
-                    rounded-lg
-                    border
-                    border-slate-200
-                    pl-9
-                    pr-3
-                    py-2
-                    text-[13px]
-                    resize-none
-                    outline-none
-                    disabled:bg-slate-50
-                  "
-                />
-              </div>
+              <input
+                type="text"
+                name="department"
+                value={profileData.department || ""}
+                onChange={handleChange}
+                disabled={profileExists && !isEditing}
+                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none disabled:bg-slate-50"
+              />
             </div>
 
             {/* ================= Permanent Address ================= */}
 
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
               <label className="block text-[11px] font-medium text-slate-600 mb-1">
                 Permanent Address
               </label>
@@ -485,7 +474,7 @@ const PersonalInformationCard = () => {
 
             {/* ================= Footer ================= */}
 
-            <div className="col-span-2 flex items-center justify-between mt-2">
+            <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 mt-2">
               {/* Same Address */}
 
               <label className="flex items-center gap-2 text-[13px] text-slate-700">

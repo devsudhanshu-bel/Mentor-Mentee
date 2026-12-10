@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:live": "npm run build:live && vite preview --config vite.live.config.js",
+    "build:live": "node tools/build-live.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.2",

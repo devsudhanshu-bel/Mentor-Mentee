@@ -17,6 +17,7 @@ import api from "../../../api/axios";
 import defaultProfile from "../../../assets/profile.jpg";
 import StudentList from "./StudentList";
 
+import authStorage from "../../../utils/storage";
 /* =========================================================
    HELPERS
 ========================================================= */
@@ -38,7 +39,7 @@ const getErrorMessage = (error) =>
 
 const getStoredUser = () => {
   try {
-    return JSON.parse(localStorage.getItem("user") || "{}");
+    return JSON.parse(authStorage.getItem("user") || "{}");
   } catch (error) {
     console.error(
       "[DiscussionDrawer] Unable to read stored user:",

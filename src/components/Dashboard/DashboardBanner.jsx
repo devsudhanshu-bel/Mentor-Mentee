@@ -19,20 +19,21 @@ const DashboardBanner = ({ studentName }) => {
   return (
     <div
       className="
-        relative w-full h-[165px] rounded-3xl overflow-hidden
+        relative w-full min-h-[140px] sm:h-[165px] rounded-3xl overflow-hidden
         shadow-sm border border-slate-200
+        bg-gradient-to-br from-blue-50 via-indigo-50/60 to-white
       "
     >
       <img
         src={banner}
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover"
+        className="hidden sm:block absolute inset-0 w-full h-full object-cover"
       />
 
-      <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/30 to-transparent" />
+      <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-white/95 via-white/50 to-transparent" />
 
-      <div className="relative z-10 h-full flex flex-col justify-center px-5 sm:px-9">
+      <div className="relative z-10 h-full flex flex-col justify-center px-5 py-5 sm:py-0 sm:px-9">
         <p className="text-[16px] text-slate-700 mb-1">
           {greeting},
         </p>

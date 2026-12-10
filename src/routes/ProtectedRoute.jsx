@@ -1,14 +1,15 @@
 import React from "react";
 import { Navigate, Outlet } from "react-router-dom";
 
+import authStorage from "../utils/storage";
 const ProtectedRoute = ({ allowedRoles = [], allowPasswordChange = false }) => {
   // ========================================================
   // GET AUTHENTICATION DATA
   // ========================================================
 
-  const token = localStorage.getItem("accessToken");
+  const token = authStorage.getItem("accessToken");
 
-  const isAuthenticated = localStorage.getItem("isAuthenticated") === "true";
+  const isAuthenticated = authStorage.getItem("isAuthenticated") === "true";
 
   let user = null;
 
@@ -17,7 +18,7 @@ const ProtectedRoute = ({ allowedRoles = [], allowPasswordChange = false }) => {
   // ========================================================
 
   try {
-    const storedUser = localStorage.getItem("user");
+    const storedUser = authStorage.getItem("user");
 
     user = storedUser ? JSON.parse(storedUser) : null;
   } catch (error) {
@@ -27,13 +28,13 @@ const ProtectedRoute = ({ allowedRoles = [], allowPasswordChange = false }) => {
     // CLEAR INVALID AUTH DATA
     // ------------------------------------------------------
 
-    localStorage.removeItem("accessToken");
+    authStorage.removeItem("accessToken");
 
-    localStorage.removeItem("user");
+    authStorage.removeItem("user");
 
-    localStorage.removeItem("userRole");
+    authStorage.removeItem("userRole");
 
-    localStorage.removeItem("isAuthenticated");
+    authStorage.removeItem("isAuthenticated");
 
     return <Navigate to="/login" replace />;
   }

@@ -22,15 +22,15 @@ import {
   Download,
 } from "lucide-react";
 
-import MentorSidebar from "../../../components/layouts/MentorSidebar";
 import AdminSidebar from "../../../components/layouts/AdminSidebar";
-import MentorHeader from "../../../components/layouts/MentorHeader";
 import AdminHeader from "../../../components/layouts/AdminHeader";
-import BackButton from "../../../components/Mentors/Students/Header/BackButton";
 import AdminBackButton from "../../../components/Admin/Students/Header/AdminBackButton";
+import AdminStudentTabs from "../../../components/Admin/Students/Header/AdminStudentTabs";
+import MentorSidebar from "../../../components/layouts/MentorSidebar";
+import MentorHeader from "../../../components/layouts/MentorHeader";
+import BackButton from "../../../components/Mentors/Students/Header/BackButton";
 import ActionButtons from "../../../components/Mentors/Students/Header/ActionButtons";
 import StudentTabs from "../../../components/Mentors/Students/Header/StudentTabs";
-import AdminStudentTabs from "../../../components/Admin/Students/Header/AdminStudentTabs";
 
 import StudentInternshipProfile from "../../../components/Mentors/Students/Internships/StudentInternshipProfile";
 import InternshipStatCard from "../../../components/Mentors/Students/Internships/InternshipStatCard";
@@ -268,6 +268,7 @@ const normalizeStudentProfile = (apiStudent, navigationStudent) => {
 const Internships = () => {
   const { id, studentId: routeStudentId } = useParams();
   const location = useLocation();
+  // Admin routes reuse this page with the admin internship endpoints.
   const isAdminRoute =
     location.pathname.startsWith("/admin/overview/students/") ||
     location.pathname.startsWith("/admin/mentor/");
@@ -341,10 +342,12 @@ const Internships = () => {
           ),
           api.get(`${INTERNSHIP_API}/initial`, {
             signal,
+            // The admin queue endpoints are scoped per student.
             params: isAdminRoute ? { studentId } : undefined,
           }),
           api.get(`${INTERNSHIP_API}/completion`, {
             signal,
+            // The admin queue endpoints are scoped per student.
             params: isAdminRoute ? { studentId } : undefined,
           }),
         ]);
@@ -420,7 +423,7 @@ const Internships = () => {
         }
       }
     },
-    [studentId, selectedStudent]
+    [INTERNSHIP_API, isAdminRoute, studentId, selectedStudent]
   );
 
   useEffect(() => {

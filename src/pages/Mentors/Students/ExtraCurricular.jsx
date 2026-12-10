@@ -24,16 +24,16 @@ import {
   LoaderCircle,
 } from "lucide-react";
 
-import MentorSidebar from "../../../components/layouts/MentorSidebar";
 import AdminSidebar from "../../../components/layouts/AdminSidebar";
-import MentorHeader from "../../../components/layouts/MentorHeader";
 import AdminHeader from "../../../components/layouts/AdminHeader";
+import AdminBackButton from "../../../components/Admin/Students/Header/AdminBackButton";
+import AdminStudentTabs from "../../../components/Admin/Students/Header/AdminStudentTabs";
+import MentorSidebar from "../../../components/layouts/MentorSidebar";
+import MentorHeader from "../../../components/layouts/MentorHeader";
 
 import BackButton from "../../../components/Mentors/Students/Header/BackButton";
-import AdminBackButton from "../../../components/Admin/Students/Header/AdminBackButton";
 import ActionButtons from "../../../components/Mentors/Students/Header/ActionButtons";
 import StudentTabs from "../../../components/Mentors/Students/Header/StudentTabs";
-import AdminStudentTabs from "../../../components/Admin/Students/Header/AdminStudentTabs";
 
 import StudentExtraCurricularProfile from "../../../components/Mentors/Students/ExtraCurricular/StudentExtraCurricularProfile";
 import ExtraCurricularStatCard from "../../../components/Mentors/Students/ExtraCurricular/ExtraCurricularStatCard";
@@ -42,8 +42,10 @@ import ExtraCurricularVerificationModal from "../../../components/Mentors/Studen
 
 import api from "../../../api/axios";
 
-const getProfileApiRoot = (isAdminRoute) =>
-  isAdminRoute ? "/admin/student-profile" : "/mentor/students";
+// Mentor routes use the mentor API; admin routes reuse this page with the admin API.
+const isAdminPath = (pathname = "") =>
+  pathname.startsWith("/admin/overview/students/") ||
+  pathname.startsWith("/admin/mentor/");
 
 // ==========================================================
 // STUDENT ID RESOLUTION
@@ -444,11 +446,9 @@ function ActivityPreviewModal({ activity, onClose }) {
 // ==========================================================
 
 const ExtraCurricular = ({ studentId: studentIdProp }) => {
-  const routeLocation = useLocation();
-  const isAdminRoute =
-    routeLocation.pathname.startsWith("/admin/overview/students/") ||
-    routeLocation.pathname.startsWith("/admin/mentor/");
-  const API = getProfileApiRoot(isAdminRoute);
+  const isAdminRoute = isAdminPath(useLocation().pathname);
+  const API = isAdminRoute ? "/admin/student-profile" : "/mentor/students";
+
   const studentId = useSelectedStudentId(studentIdProp);
 
   const [activities, setActivities] = useState([]);
@@ -520,7 +520,7 @@ const ExtraCurricular = ({ studentId: studentIdProp }) => {
     } finally {
       setIsLoading(false);
     }
-  }, [studentId]);
+  }, [API, studentId]);
 
   useEffect(() => {
     Promise.resolve().then(() => {

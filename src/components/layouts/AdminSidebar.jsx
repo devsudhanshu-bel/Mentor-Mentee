@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 
+import authStorage from "../../utils/storage";
 // ==========================================================
 // ADMIN NAVIGATION
 // ==========================================================
@@ -75,7 +76,7 @@ const AdminSidebar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // Preserve the original authentication/profile source.
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const user = JSON.parse(authStorage.getItem("user") || "{}");
 
 
   // ========================================================
@@ -136,10 +137,10 @@ const AdminSidebar = () => {
   const handleLogout = () => {
     setMobileOpen(false);
 
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("user");
-    localStorage.removeItem("userRole");
-    localStorage.removeItem("isAuthenticated");
+    authStorage.removeItem("accessToken");
+    authStorage.removeItem("user");
+    authStorage.removeItem("userRole");
+    authStorage.removeItem("isAuthenticated");
 
     navigate("/login", {
       replace: true,

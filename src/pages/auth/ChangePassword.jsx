@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { changePassword } from "../../api/auth.api";
 
+import authStorage from "../../utils/storage";
 const ChangePassword = () => {
   const navigate = useNavigate();
 
@@ -68,7 +69,7 @@ const ChangePassword = () => {
       let user = {};
 
       try {
-        user = JSON.parse(localStorage.getItem("user") || "{}");
+        user = JSON.parse(authStorage.getItem("user") || "{}");
       } catch {
         user = {};
       }
@@ -78,7 +79,7 @@ const ChangePassword = () => {
         mustChangePassword: false,
       };
 
-      localStorage.setItem("user", JSON.stringify(updatedUser));
+      authStorage.setItem("user", JSON.stringify(updatedUser));
 
       // ====================================================
       // SUCCESS

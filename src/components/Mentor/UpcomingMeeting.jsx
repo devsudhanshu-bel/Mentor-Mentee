@@ -346,9 +346,9 @@ const UpcomingMeeting = ({
   if (!upcomingMeeting) {
     return (
       <div className="h-full w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
-        <div className="flex flex-col items-center justify-center py-6 text-center">
-          <div className="flex items-center gap-2">
-            <CalendarDays size={16} className="text-blue-600" />
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <CalendarDays size={16} className="shrink-0 text-blue-600" />
 
             <h3 className="text-[14px] font-semibold text-blue-600">
               Upcoming Meeting
@@ -362,7 +362,7 @@ const UpcomingMeeting = ({
               disabled={refreshing}
               aria-label="Refresh upcoming meetings"
               title="Refresh"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 disabled:opacity-50"
+              className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-blue-50 hover:text-blue-600 disabled:opacity-50"
             >
               <RefreshCw
                 size={14}
@@ -396,9 +396,9 @@ const UpcomingMeeting = ({
   return (
     <div className="h-full w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-all duration-300 hover:shadow-md sm:p-4">
       {/* Header */}
-      <div className="flex flex-col items-center justify-center py-8 text-center">
-        <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50">
-          <CalendarDays size={16} className="text-blue-500" />
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <CalendarDays size={16} className="shrink-0 text-blue-500" />
 
           <h3 className="text-[14px] font-semibold text-blue-600">
             Upcoming Meeting
@@ -412,7 +412,7 @@ const UpcomingMeeting = ({
             disabled={refreshing}
             aria-label="Refresh upcoming meetings"
             title="Refresh"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 disabled:opacity-50"
+            className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-blue-50 hover:text-blue-600 disabled:opacity-50"
           >
             <RefreshCw
               size={14}

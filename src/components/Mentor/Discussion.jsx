@@ -9,6 +9,7 @@ import {
 import { io } from "socket.io-client";
 import api from "../../api/axios";
 
+import authStorage from "../../utils/storage";
 const PAGE_SIZE = 30;
 const GROUPING_WINDOW_MS = 15 * 60 * 1000;
 const SOCKET_URL =
@@ -16,7 +17,7 @@ const SOCKET_URL =
 
 const getCurrentUser = () => {
   try {
-    return JSON.parse(localStorage.getItem("user") || "{}");
+    return JSON.parse(authStorage.getItem("user") || "{}");
   } catch {
     return {};
   }
@@ -403,7 +404,7 @@ const Discussion = () => {
    * - Emit chat:message to conversation:<conversationId>.
    */
   useEffect(() => {
-    const token = localStorage.getItem("accessToken");
+    const token = authStorage.getItem("accessToken");
 
     if (!token) return undefined;
 

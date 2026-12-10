@@ -17,6 +17,7 @@ import {
   clearSemesterSubjects,
 } from "../api/attendance.api";
 
+import authStorage from "../utils/storage";
 /* ==========================================================
    ATTENDANCE PAGE
 ========================================================== */
@@ -40,7 +41,7 @@ const Attendance = () => {
 
   const getCurrentSemester = () => {
     try {
-      const storedUser = localStorage.getItem("user");
+      const storedUser = authStorage.getItem("user");
 
       if (!storedUser) {
         return 1;

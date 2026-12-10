@@ -13,6 +13,7 @@ const DocumentRow = ({
   document,
   onDelete,
   onView,
+  asCard = false,
 }) => {
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -163,6 +164,85 @@ const DocumentRow = ({
     onDelete?.(document);
   };
 
+  const actionButtons = (
+    <div className="flex items-center gap-1 sm:gap-2">
+      <button
+        type="button"
+        onClick={handleView}
+        disabled={isDownloading || !document.fileUrl}
+        title="View document"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:w-9"
+      >
+        <Eye size={19} />
+      </button>
+
+      <button
+        type="button"
+        onClick={handleDownload}
+        disabled={isDownloading || !document.fileUrl}
+        title="Download document"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:w-9"
+      >
+        {isDownloading ? (
+          <Loader2 size={19} className="animate-spin" />
+        ) : (
+          <Download size={19} />
+        )}
+      </button>
+
+      <button
+        type="button"
+        onClick={handleDelete}
+        disabled={isDownloading}
+        title="Delete document"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:w-9"
+      >
+        <Trash2 size={19} />
+      </button>
+    </div>
+  );
+
+  if (asCard) {
+    return (
+      <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-start gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50">
+              <FileText size={19} className="text-blue-600" />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <p
+                className="truncate text-sm font-semibold text-slate-800"
+                title={document.documentName}
+              >
+                {document.documentName}
+              </p>
+              <p
+                className="mt-0.5 truncate text-xs text-slate-400"
+                title={document.description || ""}
+              >
+                {document.description || "No description"}
+              </p>
+            </div>
+          </div>
+
+          {actionButtons}
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-600">
+          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-700">
+            {formattedCategory}
+          </span>
+          <span className="rounded-full bg-blue-50 px-2.5 py-0.5 font-medium text-blue-700">
+            {fileType}
+          </span>
+          <span className="ml-auto text-slate-500">{uploadedDate}</span>
+        </div>
+      </div>
+    );
+  }
+
   // ==========================================================
   // RENDER
   // ==========================================================
@@ -235,57 +315,7 @@ const DocumentRow = ({
       {/* ACTIONS */}
 
       <td className="whitespace-nowrap px-2 py-3 sm:px-3 sm:py-4">
-
-        <div className="flex items-center gap-1 sm:gap-2">
-
-          {/* VIEW */}
-
-          <button
-            type="button"
-            onClick={handleView}
-            disabled={isDownloading || !document.fileUrl}
-            title="View document"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:w-9"
-          >
-            <Eye size={19} />
-          </button>
-
-          {/* DOWNLOAD */}
-
-          <button
-            type="button"
-            onClick={handleDownload}
-            disabled={
-              isDownloading ||
-              !document.fileUrl
-            }
-            title="Download document"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:w-9"
-          >
-            {isDownloading ? (
-              <Loader2
-                size={19}
-                className="animate-spin"
-              />
-            ) : (
-              <Download size={19} />
-            )}
-          </button>
-
-          {/* DELETE */}
-
-          <button
-            type="button"
-            onClick={handleDelete}
-            disabled={isDownloading}
-            title="Delete document"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:w-9"
-          >
-            <Trash2 size={19} />
-          </button>
-
-        </div>
-
+        {actionButtons}
       </td>
 
     </tr>

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import banner from "../../../assets/banner.png";
 import api from "../../../api/axios";
 
+import authStorage from "../../../utils/storage";
 /* ==========================================================
    MENTOR WELCOME BANNER
 ========================================================== */
@@ -30,7 +31,7 @@ const WelcomeBanner = ({ mentorName = "" }) => {
 
       try {
         const storedUser = JSON.parse(
-          localStorage.getItem("user") || "{}"
+          authStorage.getItem("user") || "{}"
         );
 
         storedName =

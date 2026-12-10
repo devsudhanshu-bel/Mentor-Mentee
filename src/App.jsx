@@ -10,6 +10,7 @@ import ChangePassword from "./pages/auth/ChangePassword";
 /* ========================= PROTECTED ROUTE ========================= */
 
 import ProtectedRoute from "./routes/ProtectedRoute";
+import PublicOnlyRoute from "./routes/PublicOnlyRoute";
 
 /* ========================= COMMON ROUTE ========================= */
 
@@ -96,7 +97,14 @@ function App() {
 
         {/* ========================= AUTH ========================= */}
 
-        <Route path="/login" element={<Login />} />
+        <Route
+          path="/login"
+          element={
+            <PublicOnlyRoute>
+              <Login />
+            </PublicOnlyRoute>
+          }
+        />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/register" element={<Register />} />
 

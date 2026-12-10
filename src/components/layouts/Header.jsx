@@ -29,6 +29,7 @@ import {
   X,
   ArrowUpRight,
   FolderOpen,
+  Menu,
 } from "lucide-react";
 
 import defaultProfile from "../../assets/profile.jpg";
@@ -37,6 +38,7 @@ import FontSizeSettings from "../common/FontSizeSettings";
 import { logout } from "../../api/auth.api";
 import { getDocumentsDashboard } from "../../api/document.api";
 
+import authStorage from "../../utils/storage";
 // ==========================================================
 // STUDENT NAVIGATION
 // ==========================================================
@@ -226,6 +228,7 @@ const Header = () => {
 
   const searchRef = useRef(null);
   const searchContainerRef = useRef(null);
+  const notificationsRef = useRef(null);
 
   const [user, setUser] = useState(null);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -234,9 +237,14 @@ const Header = () => {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState("");
   const [documents, setDocuments] = useState([]);
+
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
 
   // ========================================================
   // LOAD STUDENT PROFILE
@@ -252,7 +260,7 @@ const Header = () => {
 
       try {
         storedUser = JSON.parse(
-          localStorage.getItem("user") || "{}"
+          authStorage.getItem("user") || "{}"
         );
       } catch (error) {
         console.error("Unable to read stored user:", error);
@@ -293,8 +301,7 @@ const Header = () => {
 
           setUser(updatedUser);
 
-          localStorage.setItem(
-            "user",
+          authStorage.setItem("user",
             JSON.stringify(updatedUser)
           );
 
@@ -339,8 +346,7 @@ const Header = () => {
 
           setUser(updatedUser);
 
-          localStorage.setItem(
-            "user",
+          authStorage.setItem("user",
             JSON.stringify(updatedUser)
           );
 
@@ -394,11 +400,10 @@ const Header = () => {
 
           try {
             const storedUser = JSON.parse(
-              localStorage.getItem("user") || "{}"
+              authStorage.getItem("user") || "{}"
             );
 
-            localStorage.setItem(
-              "user",
+            authStorage.setItem("user",
               JSON.stringify({
                 ...storedUser,
                 ...nextUser,
@@ -484,14 +489,24 @@ const Header = () => {
         !searchContainerRef.current.contains(event.target)
       ) {
         setSearchOpen(false);
+        setMobileSearchOpen(false);
+      }
+
+      if (
+        notificationsRef.current &&
+        !notificationsRef.current.contains(event.target)
+      ) {
+        setNotificationsOpen(false);
       }
     };
 
     const handleEscape = (event) => {
       if (event.key === "Escape") {
         setSearchOpen(false);
+        setMobileSearchOpen(false);
         searchRef.current?.blur();
         setProfileOpen(false);
+        setNotificationsOpen(false);
       }
     };
 
@@ -503,6 +518,37 @@ const Header = () => {
       document.removeEventListener("keydown", handleEscape);
     };
   }, []);
+
+  const loadNotifications = useCallback(async () => {
+    setNotificationsLoading(true);
+    try {
+      const response = await api.get("/mentee/dashboard");
+      const payload = unwrapResponse(response);
+      const list = Array.isArray(payload?.announcements)
+        ? payload.announcements
+        : Array.isArray(payload?.notifications)
+          ? payload.notifications
+          : [];
+      setNotifications(list.slice(0, 6));
+    } catch {
+      setNotifications([]);
+    } finally {
+      setNotificationsLoading(false);
+    }
+  }, []);
+
+  const toggleNotifications = () => {
+    setProfileOpen(false);
+    setSearchOpen(false);
+    setMobileSearchOpen(false);
+    setNotificationsOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        loadNotifications();
+      }
+      return next;
+    });
+  };
 
   // ========================================================
   // PROFILE DISPLAY
@@ -566,12 +612,14 @@ const Header = () => {
 
   const handlePageSelect = (path) => {
     setSearchOpen(false);
+    setMobileSearchOpen(false);
     setSearchTerm("");
     navigate(path);
   };
 
   const handleDocumentSelect = (document) => {
     setSearchOpen(false);
+    setMobileSearchOpen(false);
     setSearchTerm("");
 
     navigate(getDocumentRoute(document), {
@@ -611,11 +659,11 @@ const Header = () => {
         error.response?.data?.message || error.message
       );
     } finally {
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
-      localStorage.removeItem("user");
-      localStorage.removeItem("userRole");
-      localStorage.removeItem("isAuthenticated");
+      authStorage.removeItem("accessToken");
+      authStorage.removeItem("refreshToken");
+      authStorage.removeItem("user");
+      authStorage.removeItem("userRole");
+      authStorage.removeItem("isAuthenticated");
 
       sessionStorage.clear();
 
@@ -644,20 +692,57 @@ const Header = () => {
         border-b border-slate-200
         bg-white
         px-3
-        pl-[4.5rem]
+        
         sm:gap-3
-        sm:pl-[4.75rem]
+        sm:px-5
         sm:pr-5
         lg:gap-4
         lg:px-8
       ">
+      {/* DOCKED MOBILE HAMBURGER */}
+
+      <button
+        type="button"
+        onClick={() =>
+          window.dispatchEvent(new CustomEvent("open-student-mobile-sidebar"))
+        }
+        aria-label="Open navigation menu"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-blue-50 hover:text-blue-600 active:scale-95 lg:hidden"
+      >
+        <Menu size={21} />
+      </button>
+
       {/* SEARCH */}
 
       <div
         ref={searchContainerRef}
-        className="relative min-w-0 flex-1"
+        className="relative flex min-w-0 flex-1 items-center justify-end sm:justify-start"
       >
-        <div className="relative w-full max-w-xl">
+        {!mobileSearchOpen && (
+          <button
+            type="button"
+            aria-label="Open search"
+            onClick={() => {
+              setMobileSearchOpen(true);
+              setSearchOpen(true);
+              setNotificationsOpen(false);
+              setProfileOpen(false);
+              window.setTimeout(() => searchRef.current?.focus(), 0);
+            }}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 hover:text-blue-600 sm:hidden"
+          >
+            <Search size={20} />
+          </button>
+        )}
+
+        <div
+          className={`${
+            mobileSearchOpen
+              ? "fixed inset-x-0 top-0 z-50 flex h-16 items-center gap-2 border-b border-slate-200 bg-white px-3"
+              : "hidden sm:block"
+          } relative w-full sm:max-w-xl`}
+        >
+          <div className="relative flex-1">
           <Search
             size={18}
             className="
@@ -725,6 +810,21 @@ const Header = () => {
               <X size={15} />
             </button>
           )}
+          </div>
+
+          {mobileSearchOpen && (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileSearchOpen(false);
+                setSearchOpen(false);
+              }}
+              aria-label="Close search"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 sm:hidden"
+            >
+              <X size={20} />
+            </button>
+          )}
         </div>
 
         {/* SEARCH DROPDOWN */}
@@ -732,7 +832,7 @@ const Header = () => {
         {searchOpen && normalizedQuery && (
           <div
             id="student-header-search-results"
-            className="absolute left-0 top-full z-50 mt-3 max-h-[min(72vh,560px)] w-full min-w-[300px] max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70"
+            className="fixed left-3 right-3 top-[68px] z-50 max-h-[min(72vh,560px)] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70 sm:absolute sm:left-0 sm:right-auto sm:top-full sm:mt-3 sm:w-full sm:min-w-[300px] sm:max-w-xl"
           >
             <div className="border-b border-slate-100 bg-slate-50/80 px-4 py-3">
               <p className="text-xs font-semibold text-slate-700">
@@ -914,14 +1014,16 @@ const Header = () => {
         sm:gap-2
         lg:gap-4
       ">
-        <FontSizeSettings compact />
-        <button
-          type="button"
-          aria-label="Notifications"
-          title="Notifications"
-          onClick={() => {
-            // Notification integration can be added later.
-          }}
+        <div className="hidden sm:block">
+          <FontSizeSettings compact />
+        </div>
+        <div ref={notificationsRef} className="relative shrink-0">
+          <button
+            type="button"
+            aria-label="Notifications"
+            aria-expanded={notificationsOpen}
+            title="Notifications"
+            onClick={toggleNotifications}
           className="
             relative
             flex
@@ -940,6 +1042,56 @@ const Header = () => {
         >
           <Bell size={20} />
         </button>
+
+          {notificationsOpen && (
+            <div className="fixed left-3 right-3 top-[68px] z-50 max-h-[70vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:max-w-[calc(100vw-1.5rem)]">
+              <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+                <p className="text-sm font-semibold text-slate-800">
+                  Notifications
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setNotificationsOpen(false)}
+                  aria-label="Close notifications"
+                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                >
+                  <X size={15} />
+                </button>
+              </div>
+
+              {notificationsLoading ? (
+                <div className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-slate-500">
+                  <LoaderCircle size={16} className="animate-spin text-blue-600" />
+                  Loading notifications...
+                </div>
+              ) : notifications.length === 0 ? (
+                <div className="px-4 py-8 text-center">
+                  <p className="text-sm font-medium text-slate-600">
+                    No new notifications
+                  </p>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Announcements and updates will appear here.
+                  </p>
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-100">
+                  {notifications.map((item, idx) => (
+                    <div key={item.id || idx} className="px-4 py-3">
+                      <p className="text-sm font-medium text-slate-800">
+                        {item.title || item.subject || "Announcement"}
+                      </p>
+                      {(item.message || item.content || item.description) && (
+                        <p className="mt-1 line-clamp-2 text-xs text-slate-500">
+                          {item.message || item.content || item.description}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         <div className="hidden h-8 w-px bg-slate-200 sm:block" />
 
@@ -1015,7 +1167,7 @@ const Header = () => {
                 onClick={() => setProfileOpen(false)}
               />
 
-              <div className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-xl">
+              <div className="absolute right-0 top-full z-50 mt-2 w-60 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-xl">
                 <div className="border-b border-slate-100 px-4 py-3">
                   <p className="truncate text-sm font-semibold text-slate-800">
                     {displayName}

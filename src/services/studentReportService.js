@@ -1,3 +1,4 @@
+import authStorage from "../utils/storage";
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000/api"
 ).replace(/\/+$/, "");
@@ -12,9 +13,9 @@ const getBasePath = () =>
 // =========================================================
 
 const getToken = () =>
-  localStorage.getItem("token") ||
-  localStorage.getItem("accessToken") ||
-  localStorage.getItem("access_token");
+  authStorage.getItem("token") ||
+  authStorage.getItem("accessToken") ||
+  authStorage.getItem("access_token");
 
 // =========================================================
 // HELPERS
@@ -67,12 +68,12 @@ const getErrorMessage = async (response) => {
 };
 
 const handleUnauthorized = () => {
-  localStorage.removeItem("accessToken");
-  localStorage.removeItem("token");
-  localStorage.removeItem("access_token");
-  localStorage.removeItem("user");
-  localStorage.removeItem("userRole");
-  localStorage.removeItem("isAuthenticated");
+  authStorage.removeItem("accessToken");
+  authStorage.removeItem("token");
+  authStorage.removeItem("access_token");
+  authStorage.removeItem("user");
+  authStorage.removeItem("userRole");
+  authStorage.removeItem("isAuthenticated");
 
   window.location.href = "/";
 };

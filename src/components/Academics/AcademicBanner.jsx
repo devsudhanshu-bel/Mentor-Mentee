@@ -20,6 +20,7 @@ import BacklogModal from "./BacklogModal";
 import ClearedBacklogModal from "./ClearedBacklogModal";
 
 import { getBacklogs } from "../../api/academic.api";
+import api from "../../api/axios";
 
 const AcademicBanner = ({
   academicData = null,
@@ -31,6 +32,19 @@ const AcademicBanner = ({
   const [showClearedBacklogModal, setShowClearedBacklogModal] = useState(false);
 
   const [backlogCount, setBacklogCount] = useState(0);
+  const [studentPersonal, setStudentPersonal] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    api.get("/mentee/profile/personal")
+      .then((response) => {
+        if (active) {
+          setStudentPersonal(response?.data?.data ?? response?.data ?? null);
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   const [backlogRefreshKey, setBacklogRefreshKey] = useState(0);
 
@@ -959,39 +973,44 @@ const AcademicBanner = ({
 
   return (
     <>
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-6 py-5">
-        <div className="flex items-center justify-between gap-6">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-4 sm:px-6 sm:py-5">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           {/* LEFT */}
-          <div className="flex items-center flex-1 gap-5">
-            <div className="w-20 h-20 rounded-full overflow-hidden border-[2px] border-white shadow shrink-0">
+          <div className="flex flex-col sm:flex-row sm:items-center flex-1 gap-4 sm:gap-5 min-w-0">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-[2px] border-white shadow shrink-0">
               <img
-                src={profile}
+                src={studentPersonal?.profileImage || profile}
+                onError={(event) => {
+                  if (event.currentTarget.src !== profile) {
+                    event.currentTarget.src = profile;
+                  }
+                }}
                 alt="Profile"
                 className="w-full h-full object-cover"
               />
             </div>
 
-            <div className="flex-1">
-              <h1 className="text-[22px] font-bold text-[#082B73] leading-tight">
+            <div className="flex-1 min-w-0">
+              <h1 className="text-xl sm:text-[22px] font-bold text-[#082B73] leading-tight">
                 {profileData?.fullName || "Student"}
               </h1>
 
-              <div className="flex items-center gap-3 mt-1 text-[13px] text-slate-600">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-1 text-[13px] text-slate-600">
                 <span>{profileData?.registerNumber || "Register number unavailable"}</span>
 
-                <span>•</span>
+                <span className="hidden sm:inline">•</span>
 
-                <span>{academicData?.programmeName ?? academicData?.data?.programmeName ?? "Programme not available"}</span>
+                <span>{studentPersonal?.programme || academicData?.programmeName || academicData?.data?.programmeName || "Programme not available"}</span>
 
-                <span>•</span>
+                <span className="hidden sm:inline">•</span>
 
                 <span>Semester {currentSemesterLabel}</span>
               </div>
 
-              <div className="flex items-center mt-5">
+              <div className="mt-5 grid grid-cols-2 gap-4 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-3">
                 {/* CGPA */}
-                <div className="flex items-start gap-2 pr-6">
-                  <GraduationCap size={16} className="text-blue-600 mt-0.5" />
+                <div className="flex items-start gap-2 min-w-0">
+                  <GraduationCap size={16} className="text-blue-600 mt-0.5 shrink-0" />
 
                   <div>
                     <p className="text-[10px] text-slate-500">CGPA</p>
@@ -1006,11 +1025,11 @@ const AcademicBanner = ({
                   </div>
                 </div>
 
-                <div className="h-10 w-px bg-slate-200 mx-5" />
+                <div className="hidden sm:block h-10 w-px bg-slate-200" />
 
                 {/* Credits */}
-                <div className="flex items-start gap-2 pr-6">
-                  <BookOpen size={16} className="text-blue-600 mt-0.5" />
+                <div className="flex items-start gap-2 min-w-0">
+                  <BookOpen size={16} className="text-blue-600 mt-0.5 shrink-0" />
 
                   <div>
                     <p className="text-[10px] text-slate-500">Credits Earned</p>
@@ -1021,11 +1040,11 @@ const AcademicBanner = ({
                   </div>
                 </div>
 
-                <div className="h-10 w-px bg-slate-200 mx-5" />
+                <div className="hidden sm:block h-10 w-px bg-slate-200" />
 
                 {/* Backlogs */}
-                <div className="flex items-start gap-2 pr-6">
-                  <CalendarCheck size={16} className="text-blue-600 mt-0.5" />
+                <div className="flex items-start gap-2 min-w-0">
+                  <CalendarCheck size={16} className="text-blue-600 mt-0.5 shrink-0" />
 
                   <div>
                     <p className="text-[10px] text-slate-500">Backlogs</p>
@@ -1036,11 +1055,11 @@ const AcademicBanner = ({
                   </div>
                 </div>
 
-                <div className="h-10 w-px bg-slate-200 mx-5" />
+                <div className="hidden sm:block h-10 w-px bg-slate-200" />
 
                 {/* Standing */}
-                <div className="flex items-start gap-2">
-                  <ShieldCheck size={16} className="text-blue-600 mt-0.5" />
+                <div className="flex items-start gap-2 min-w-0">
+                  <ShieldCheck size={16} className="text-blue-600 mt-0.5 shrink-0" />
 
                   <div>
                     <p className="text-[10px] text-slate-500">
@@ -1057,7 +1076,7 @@ const AcademicBanner = ({
           </div>
 
           {/* QUICK LINKS */}
-          <div className="w-[255px] rounded-xl border border-slate-200 p-5 shrink-0">
+          <div className="w-full lg:w-[255px] rounded-xl border border-slate-200 p-4 sm:p-5 shrink-0">
             <h2 className="text-[17px] font-semibold text-[#082B73] mb-5">
               Quick Links
             </h2>

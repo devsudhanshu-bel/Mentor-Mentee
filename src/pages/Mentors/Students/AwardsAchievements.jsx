@@ -31,6 +31,10 @@ import AdminHeader from "../../../components/layouts/AdminHeader";
 
 import AdminBackButton from "../../../components/Admin/Students/Header/AdminBackButton";
 import AdminStudentTabs from "../../../components/Admin/Students/Header/AdminStudentTabs";
+import MentorSidebar from "../../../components/layouts/MentorSidebar";
+import MentorHeader from "../../../components/layouts/MentorHeader";
+import BackButton from "../../../components/Mentors/Students/Header/BackButton";
+import StudentTabs from "../../../components/Mentors/Students/Header/StudentTabs";
 
 import ActionButtons from "../../../components/Mentors/Students/Header/ActionButtons";
 
@@ -45,7 +49,13 @@ import api from "../../../api/axios";
 // API CONFIGURATION
 // ==========================================================
 
-const API = "/admin/student-profile";
+// Mentor routes use the mentor API; admin routes use the admin student-profile API.
+const getProfileApiRoot = (isAdminRoute) =>
+  isAdminRoute ? "/admin/student-profile" : "/mentor/students";
+
+const isAdminPath = (pathname = "") =>
+  pathname.startsWith("/admin/overview/students/") ||
+  pathname.startsWith("/admin/mentor/");
 
 // ==========================================================
 // STUDENT ID RESOLUTION
@@ -423,6 +433,9 @@ const AwardsAchievements = ({
   studentId: studentIdProp,
 }) => {
   const studentId = useSelectedStudentId(studentIdProp);
+  const location = useLocation();
+  const isAdminRoute = isAdminPath(location.pathname);
+  const API = getProfileApiRoot(isAdminRoute);
 
   const [achievements, setAchievements] = useState([]);
   const [student, setStudent] = useState(null);
@@ -499,7 +512,7 @@ const AwardsAchievements = ({
     } finally {
       setIsLoading(false);
     }
-  }, [studentId]);
+  }, [API, studentId]);
 
   useEffect(() => {
     Promise.resolve().then(loadAchievements);
@@ -669,16 +682,16 @@ const AwardsAchievements = ({
 
   return (
     <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
-      <AdminSidebar />
+      {isAdminRoute ? <AdminSidebar /> : <MentorSidebar />}
 
       <div className="min-h-screen w-full min-w-0 lg:ml-[290px] lg:w-[calc(100%-290px)]">
-        <AdminHeader />
+        {isAdminRoute ? <AdminHeader /> : <MentorHeader />}
 
         <main className="w-full min-w-0 space-y-4 p-3 sm:space-y-5 sm:p-4 md:p-6 lg:p-6">
           {/* PAGE ACTIONS */}
 
           <div className="flex min-w-0 flex-col items-stretch justify-between gap-2 min-[420px]:flex-row min-[420px]:items-center sm:gap-3">
-            <AdminBackButton />
+            {isAdminRoute ? <AdminBackButton /> : <BackButton />}
             <ActionButtons />
           </div>
 
@@ -746,7 +759,7 @@ const AwardsAchievements = ({
             />
 
             <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
-              <AdminStudentTabs />
+              {isAdminRoute ? <AdminStudentTabs /> : <StudentTabs />}
 
               {/* PAGE TITLE */}
 

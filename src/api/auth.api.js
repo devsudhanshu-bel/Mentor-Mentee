@@ -1,10 +1,13 @@
 import api from "./axios";
 
+import authStorage from "../utils/storage";
 // ==========================================================
 // LOGIN
 // ==========================================================
 
-export const login = async (identifier, password) => {
+// remember=true keeps the session after the browser closes ("Remember me");
+// remember=false stores it for this browser session only.
+export const login = async (identifier, password, remember = false) => {
   const response = await api.post("/auth/login", {
     identifier,
     password,
@@ -16,13 +19,15 @@ export const login = async (identifier, password) => {
   // STORE AUTHENTICATION
   // ========================================================
 
-  localStorage.setItem("accessToken", token);
+  authStorage.setRemember(remember);
 
-  localStorage.setItem("user", JSON.stringify(user));
+  authStorage.setItem("accessToken", token);
 
-  localStorage.setItem("userRole", user.role);
+  authStorage.setItem("user", JSON.stringify(user));
 
-  localStorage.setItem("isAuthenticated", "true");
+  authStorage.setItem("userRole", user.role);
+
+  authStorage.setItem("isAuthenticated", "true");
 
   return response.data;
 };
@@ -46,7 +51,7 @@ export const changePassword = async ({ currentPassword, newPassword }) => {
   //
   // ========================================================
 
-  const storedUser = localStorage.getItem("user");
+  const storedUser = authStorage.getItem("user");
 
   if (storedUser) {
     try {
@@ -57,7 +62,7 @@ export const changePassword = async ({ currentPassword, newPassword }) => {
         mustChangePassword: false,
       };
 
-      localStorage.setItem("user", JSON.stringify(updatedUser));
+      authStorage.setItem("user", JSON.stringify(updatedUser));
     } catch {
       // Ignore malformed local storage.
     }
@@ -71,13 +76,13 @@ export const changePassword = async ({ currentPassword, newPassword }) => {
 // ==========================================================
 
 export const logout = () => {
-  localStorage.removeItem("accessToken");
+  authStorage.removeItem("accessToken");
 
-  localStorage.removeItem("user");
+  authStorage.removeItem("user");
 
-  localStorage.removeItem("userRole");
+  authStorage.removeItem("userRole");
 
-  localStorage.removeItem("isAuthenticated");
+  authStorage.removeItem("isAuthenticated");
 };
 
 

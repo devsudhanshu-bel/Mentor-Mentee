@@ -1,14 +1,15 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { CalendarDays, CheckCircle2, XCircle, ClipboardList, RefreshCw } from "lucide-react";
 
+import authStorage from "../../utils/storage";
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000/api"
 ).replace(/\/+$/, "");
 
 const getToken = () =>
-  localStorage.getItem("accessToken") ||
-  localStorage.getItem("token") ||
-  localStorage.getItem("access_token");
+  authStorage.getItem("accessToken") ||
+  authStorage.getItem("token") ||
+  authStorage.getItem("access_token");
 
 const unwrap = (payload) => {
   let value = payload;

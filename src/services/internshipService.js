@@ -1,3 +1,4 @@
+import authStorage from "../utils/storage";
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000/api"
@@ -8,9 +9,9 @@ const BASE_PATH = `${API_BASE_URL}/mentee/internships`;
 const getToken = () => {
   // Match the key used by your existing login implementation.
   return (
-    localStorage.getItem("token") ||
-    localStorage.getItem("accessToken") ||
-    localStorage.getItem("access_token")
+    authStorage.getItem("token") ||
+    authStorage.getItem("accessToken") ||
+    authStorage.getItem("access_token")
   );
 };
 

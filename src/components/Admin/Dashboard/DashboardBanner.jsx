@@ -4,10 +4,11 @@ import { ShieldCheck } from "lucide-react";
 import banner from "../../../assets/banner.png";
 import { getAdminProfile } from "../../../api/profile.api";
 
+import authStorage from "../../../utils/storage";
 const DashboardBanner = () => {
   const [adminName, setAdminName] = useState(() => {
     try {
-      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      const user = JSON.parse(authStorage.getItem("user") || "{}");
 
       return (
         user?.fullName ||

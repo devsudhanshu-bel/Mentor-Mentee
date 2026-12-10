@@ -62,8 +62,9 @@ const ProfileHeader = () => {
 
       const response = await getPersonalProfile();
 
-      // Supports both Axios-wrapped and directly returned profile data.
-      const payload = response?.data?.data ?? response?.data ?? null;
+      // Supports Axios-wrapped, nested data, and directly returned profile objects.
+      const payload =
+        response?.data?.data ?? response?.data ?? response ?? null;
 
       setUser(payload);
     } catch (error) {
@@ -74,9 +75,7 @@ const ProfileHeader = () => {
           "Failed to load your profile information."
       );
     } finally {
-      if (showLoading) {
-        setLoading(false);
-      }
+      setLoading(false);
     }
   }, []);
 
@@ -88,15 +87,14 @@ const ProfileHeader = () => {
     loadProfile(true);
 
     const handleProfileUpdated = (event) => {
-      const updatedImage = event?.detail?.profileImage;
+      const detail = event?.detail;
 
-      // Update the avatar immediately when the event contains an image URL.
-      if (updatedImage !== undefined) {
-        setUser((previous) =>
-          previous
-            ? { ...previous, profileImage: updatedImage || null }
-            : previous
-        );
+      if (detail && typeof detail === "object") {
+        setUser((previous) => ({
+          ...(previous || {}),
+          ...detail,
+        }));
+        setLoading(false);
       }
 
       // Re-fetch to synchronize all profile information with the backend.
@@ -288,7 +286,11 @@ const ProfileHeader = () => {
   const phone = user?.phoneNumber || "Not Available";
   const cgpa = user?.currentCGPA ?? "—";
   const mentor = user?.currentMentor || "Not Assigned";
-  const academicStanding = user?.academicStanding || "Not Available";
+  const rawStanding = user?.academicStanding;
+  const academicStanding =
+    rawStanding && String(rawStanding).trim().toLowerCase() !== "null"
+      ? String(rawStanding).trim()
+      : "Not Available";
 
   /* ========================================================
      RENDER
@@ -299,7 +301,7 @@ const ProfileHeader = () => {
       <div className="grid w-full min-w-0 grid-cols-12 gap-6 items-center">
         {/* LEFT: STUDENT INFORMATION */}
 
-        <div className="col-span-12 xl:col-span-8 flex items-center gap-5">
+        <div className="col-span-12 xl:col-span-8 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
           {/* PROFILE IMAGE */}
 
           <div className="relative shrink-0">
@@ -370,21 +372,23 @@ const ProfileHeader = () => {
               />
             </div>
 
-            <p className="mt-2 text-[13px] text-slate-600">
-              Reg. No.
-              <span className="font-semibold text-slate-800">
-                {" "}
-                {registerNumber}
+            <div className="mt-2 flex flex-col gap-1 text-[13px] text-slate-600 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
+              <span>
+                Reg. No.{" "}
+                <span className="font-semibold text-slate-800">
+                  {registerNumber}
+                </span>
               </span>
 
-              <span className="mx-3 text-slate-300">|</span>
+              <span className="hidden text-slate-300 sm:inline">|</span>
 
-              Adm. No.
-              <span className="font-semibold text-slate-800">
-                {" "}
-                {admissionNumber}
+              <span>
+                Adm. No.{" "}
+                <span className="font-semibold text-slate-800">
+                  {admissionNumber}
+                </span>
               </span>
-            </p>
+            </div>
 
             {/* PROGRAMME AND SEMESTER */}
 

@@ -20,7 +20,11 @@ const Login = () => {
     try {
       setLoading(true);
 
-      const response = await login(data.email, data.password);
+      const response = await login(
+        data.email,
+        data.password,
+        Boolean(data.rememberMe)
+      );
 
       const { user } = response.data;
 
@@ -35,7 +39,7 @@ const Login = () => {
 
         case "ADMIN":
         case "SYSTEM_ADMIN":
-          navigate("/admin/dashboard");
+          navigate("/admin/dashboard", { replace: true });
           break;
 
         // --------------------------------------------------
@@ -44,9 +48,9 @@ const Login = () => {
 
         case "MENTOR":
           if (user.mustChangePassword) {
-            navigate("/change-password");
+            navigate("/change-password", { replace: true });
           } else {
-            navigate("/mentor/dashboard");
+            navigate("/mentor/dashboard", { replace: true });
           }
           break;
 
@@ -56,9 +60,9 @@ const Login = () => {
 
         case "STUDENT":
           if (user.mustChangePassword) {
-            navigate("/change-password");
+            navigate("/change-password", { replace: true });
           } else {
-            navigate("/student/dashboard");
+            navigate("/student/dashboard", { replace: true });
           }
           break;
 
@@ -67,7 +71,7 @@ const Login = () => {
         // --------------------------------------------------
 
         default:
-          navigate("/");
+          navigate("/", { replace: true });
       }
     } catch (error) {
       console.error("Login error:", error);

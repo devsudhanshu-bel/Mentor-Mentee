@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { X, Upload, FileText, LoaderCircle } from "lucide-react";
 import { getAssignmentContext, bulkAssignStudentsFromPdf } from "../../../api/assignment.api";
 
+import authStorage from "../../../utils/storage";
 const BulkAssignModal = ({ termId, onClose, onComplete }) => {
   const [mentors, setMentors] = useState([]);
   const [loadingMentors, setLoadingMentors] = useState(true);
@@ -25,7 +26,7 @@ const BulkAssignModal = ({ termId, onClose, onComplete }) => {
   }, [termId]);
 
   const adminId = useMemo(() => {
-    try { const u = JSON.parse(localStorage.getItem("user") || "null"); return u?.id || u?.userId || u?.userAccountId || ""; } catch { return ""; }
+    try { const u = JSON.parse(authStorage.getItem("user") || "null"); return u?.id || u?.userId || u?.userAccountId || ""; } catch { return ""; }
   }, []);
 
   const handleUpload = async (mentor) => {
