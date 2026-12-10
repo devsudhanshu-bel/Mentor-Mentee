@@ -361,23 +361,48 @@ class DashboardService {
     // --------------------------------------------------
 
     // Mentor activity cards: mentors (active) who have assigned at least one
-    // project, and mentors with no COMPLETED meeting yet.
-    const [projectMentorRows, meetingMentorRows] = await Promise.all([
+    // project, and mentors who held no meeting this week / last week.
+    // Weeks run Monday 00:00 to Sunday 23:59, India time (UTC+5:30). A
+    // meeting counts as held when its start time has passed and it was not
+    // cancelled (same rule as the Mentors page status).
+    const IST_OFFSET_MS = 330 * 60 * 1000;
+    const now = new Date();
+    const istNow = new Date(now.getTime() + IST_OFFSET_MS);
+    const daysSinceMonday = (istNow.getUTCDay() + 6) % 7;
+    const thisWeekStart = new Date(
+      Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate() - daysSinceMonday) -
+        IST_OFFSET_MS,
+    );
+    const lastWeekStart = new Date(thisWeekStart.getTime() - 7 * 86400000);
+
+    const heldMentorIds = (from, to) =>
+      hodPrisma.mentor_meetings.findMany({
+        where: {
+          startAt: { gte: from, lt: to },
+          status: { notIn: ["CANCELLED", "CANCELED"] },
+          teachers: { isActive: true },
+        },
+        select: { mentorTeacherId: true },
+        distinct: ["mentorTeacherId"],
+      });
+
+    const [projectMentorRows, heldThisWeek, heldLastWeek] = await Promise.all([
       hodPrisma.mentor_projects.findMany({
         where: { teachers: { isActive: true } },
         select: { mentorId: true },
         distinct: ["mentorId"],
       }),
-      hodPrisma.mentor_meetings.findMany({
-        where: { status: "COMPLETED", teachers: { isActive: true } },
-        select: { mentorTeacherId: true },
-        distinct: ["mentorTeacherId"],
-      }),
+      heldMentorIds(thisWeekStart, now),
+      heldMentorIds(lastWeekStart, thisWeekStart),
     ]);
 
     const mentorsWithProjects = projectMentorRows.length;
-    const mentorsWithoutMeetings = Math.max(
-      statistics.totalMentors - meetingMentorRows.length,
+    const mentorsWithoutMeetingsThisWeek = Math.max(
+      statistics.totalMentors - heldThisWeek.length,
+      0,
+    );
+    const mentorsWithoutMeetingsLastWeek = Math.max(
+      statistics.totalMentors - heldLastWeek.length,
       0,
     );
 
@@ -393,7 +418,10 @@ class DashboardService {
 
       kpis: {
         mentorsWithProjects,
-        mentorsWithoutMeetings,
+        mentorsWithoutMeetingsThisWeek,
+        mentorsWithoutMeetingsLastWeek,
+        weekStart: thisWeekStart,
+        lastWeekStart,
         totalMentors: statistics.totalMentors,
         totalStudents: statistics.totalStudents,
         assignedStudents: statistics.assignedStudents,
