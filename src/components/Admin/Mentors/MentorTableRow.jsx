@@ -43,6 +43,16 @@ const MentorTableRow = ({ mentor }) => {
 
   const workload = mentor?.workload;
 
+  // Status is based on the latest completed meeting: Active for the meeting
+  // day plus 2 days, then Inactive.
+  const days = mentor?.daysSinceLastMeeting;
+  const lastMeetingText =
+    days === null || days === undefined
+      ? "No meetings yet"
+      : days === 0
+        ? "Last meeting: today"
+        : `Last meeting: ${days} day${days === 1 ? "" : "s"} ago`;
+
   return (
     <tr className="border-b border-slate-100 transition hover:bg-slate-50">
       {/* ==================================================
@@ -173,6 +183,13 @@ const MentorTableRow = ({ mentor }) => {
             `}
           >
             {status}
+          </span>
+
+          <span
+            className="text-[9px] text-slate-500"
+            title={mentor?.lastMeetingAt ? new Date(mentor.lastMeetingAt).toLocaleString() : undefined}
+          >
+            {lastMeetingText}
           </span>
 
           {workload && (

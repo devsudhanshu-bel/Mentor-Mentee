@@ -26,7 +26,7 @@ const MentorKPICards = ({ counts = {} }) => {
       <MentorStatCard
         title="Active Mentors"
         value={activeMentors}
-        subtitle="Currently mentoring"
+        subtitle="Meeting in the last 2 days"
         icon={UserCheck}
         iconColor="text-emerald-600"
         iconBg="bg-emerald-50"
