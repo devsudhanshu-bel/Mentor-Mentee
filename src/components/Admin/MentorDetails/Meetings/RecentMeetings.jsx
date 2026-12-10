@@ -279,6 +279,61 @@ const StatusBadge = ({ status }) => (
 );
 
 // ==========================================================
+// COMPACT ROW (one line per meeting, used in the grouped list)
+// ==========================================================
+
+const MONTH_LABEL = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric" });
+
+const RecentMeetingRow = ({ meeting, onViewDetails }) => {
+  const date = getMeetingDate(meeting);
+  const status = getStatus(meeting);
+  const location = getLocation(meeting);
+
+  return (
+    <li className="flex items-center gap-3 px-4 py-3 transition hover:bg-gray-50">
+      <div className="flex w-11 shrink-0 flex-col items-center rounded-lg bg-gray-50 py-1">
+        <span className="text-[10px] font-semibold uppercase text-gray-500">
+          {date ? date.toLocaleDateString("en-IN", { weekday: "short" }) : "—"}
+        </span>
+        <span className="text-base font-bold leading-5 text-gray-900">
+          {date ? date.getDate() : "—"}
+        </span>
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold text-gray-900">
+          {getTitle(meeting)}
+        </p>
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500">
+          <span className="inline-flex items-center gap-1">
+            <Users size={12} /> {getStudentName(meeting)}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Clock3 size={12} /> {formatTimeRange(meeting)}
+          </span>
+          {location && (
+            <span className="inline-flex min-w-0 items-center gap-1">
+              <MapPin size={12} /> <span className="truncate">{location}</span>
+            </span>
+          )}
+        </p>
+      </div>
+
+      <StatusBadge status={status} />
+
+      <button
+        type="button"
+        onClick={() => onViewDetails(meeting)}
+        aria-label="View meeting details"
+        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-50"
+      >
+        <Eye size={13} /> Details
+      </button>
+    </li>
+  );
+};
+
+// ==========================================================
 // EMPTY STATE
 // ==========================================================
 
@@ -1078,7 +1133,22 @@ const RecentMeetings = ({
     [historyMeetings]
   );
 
-  const displayedMeetings = filteredMeetings.slice(0, 3);
+  const LIST_LIMIT = 10;
+
+  const displayedMeetings = filteredMeetings.slice(0, LIST_LIMIT);
+
+  // Group the visible meetings by month, latest first.
+  const monthGroups = useMemo(() => {
+    const groups = [];
+    displayedMeetings.forEach((meeting) => {
+      const date = getMeetingDate(meeting);
+      const label = date ? MONTH_LABEL.format(date) : "Date not set";
+      const last = groups[groups.length - 1];
+      if (last && last.label === label) last.items.push(meeting);
+      else groups.push({ label, items: [meeting] });
+    });
+    return groups;
+  }, [displayedMeetings]);
 
   const filterOptions = [
     { value: "ALL", label: "All", count: counts.all },
@@ -1279,25 +1349,26 @@ const RecentMeetings = ({
           />
         </div>
       ) : (
-        <div className="space-y-3">
-          {displayedMeetings.map((meeting, index) => (
-            <RecentMeetingCard
-              key={
-                meeting?.id ??
-                meeting?.meetingId ??
-                `${getMeetingDate(meeting)?.getTime() ?? "meeting"}-${index}`
-              }
-              meeting={meeting}
-              onViewDetails={handleViewDetails}
-              onEditMeeting={onEditMeeting}
-              onRescheduleMeeting={onRescheduleMeeting}
-              onDuplicateMeeting={onDuplicateMeeting}
-              onCancelMeeting={onCancelMeeting}
-              onEditSeries={onEditSeries}
-              onSkipOccurrence={onSkipOccurrence}
-              onPauseSeries={onPauseSeries}
-              onDeleteSeries={onDeleteSeries}
-            />
+        <div className="space-y-4">
+          {monthGroups.map((group) => (
+            <div key={group.label}>
+              <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                {group.label} · {group.items.length}
+              </p>
+              <ul className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+                {group.items.map((meeting, index) => (
+                  <RecentMeetingRow
+                    key={
+                      meeting?.id ??
+                      meeting?.meetingId ??
+                      `${getMeetingDate(meeting)?.getTime() ?? "meeting"}-${index}`
+                    }
+                    meeting={meeting}
+                    onViewDetails={handleViewDetails}
+                  />
+                ))}
+              </ul>
+            </div>
           ))}
 
           <div className="flex flex-col items-center gap-3 pt-2">
@@ -1306,7 +1377,7 @@ const RecentMeetings = ({
               {filteredMeetings.length} matching meetings
             </p>
 
-            {filteredMeetings.length > 3 && (
+            {filteredMeetings.length > LIST_LIMIT && (
               <button
                 type="button"
                 onClick={() => setShowAllMeetings(true)}

@@ -811,8 +811,9 @@ const UpcomingMeetings = ({
         </div>
       </div>
 
-      {/* Week navigation */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-gray-50/70 p-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* Filters: week picker, search and date in one box (like Recent) */}
+      <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
+      <div className="flex flex-col gap-3 border-b border-gray-100 pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
             Selected week
@@ -864,8 +865,8 @@ const UpcomingMeetings = ({
         </div>
       </div>
 
-      {/* Main search and date filters */}
-      <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
+      {/* Search and date */}
+      <div className="space-y-3">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div className="relative">
             <Search
@@ -914,6 +915,7 @@ const UpcomingMeetings = ({
             </button>
           </div>
         )}
+      </div>
       </div>
 
       {/* Error */}

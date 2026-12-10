@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useMemo } from "react";
 import { CalendarDays, Clock3, RefreshCw } from "lucide-react";
 
 import UpcomingMeetings from "./Meetings/UpcomingMeetings";
@@ -55,6 +55,25 @@ const MeetingsTab = ({
   onDeleteSeries,
 }) => {
   const safeMeetings = Array.isArray(meetings) ? meetings : [];
+
+  // Summary counts for the strip at the top of the tab.
+  const summary = useMemo(() => {
+    const now = Date.now();
+    const status = (m) => String(m?.status ?? "").trim().toUpperCase();
+    const time = (m) => {
+      const t = new Date(m?.startAt ?? m?.startTime ?? m?.scheduledAt ?? m?.date ?? "").getTime();
+      return Number.isNaN(t) ? null : t;
+    };
+    const cancelled = (m) => ["CANCELLED", "CANCELED"].includes(status(m));
+    const completed = (m) => ["COMPLETED", "CONDUCTED", "FINISHED"].includes(status(m));
+    return {
+      total: safeMeetings.length,
+      upcoming: safeMeetings.filter((m) => !cancelled(m) && !completed(m) && time(m) !== null && time(m) > now).length,
+      completed: safeMeetings.filter(completed).length,
+      notMarked: safeMeetings.filter((m) => !cancelled(m) && !completed(m) && time(m) !== null && time(m) <= now).length,
+      cancelled: safeMeetings.filter(cancelled).length,
+    };
+  }, [safeMeetings]);
 
   return (
     <div className="space-y-6">
@@ -126,6 +145,24 @@ const MeetingsTab = ({
             </button>
           )}
         </div>
+      )}
+
+      {/* Summary strip */}
+      {!loading && (
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {[
+            { label: "Total meetings", value: summary.total, tone: "text-slate-900" },
+            { label: "Upcoming", value: summary.upcoming, tone: "text-blue-700" },
+            { label: "Completed", value: summary.completed, tone: "text-emerald-700" },
+            { label: "Held, not marked complete", value: summary.notMarked, tone: "text-amber-700" },
+            { label: "Cancelled", value: summary.cancelled, tone: "text-red-700" },
+          ].map((item) => (
+            <div key={item.label} className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+              <p className="text-xs font-medium text-slate-500">{item.label}</p>
+              <p className={`mt-1 text-2xl font-bold ${item.tone}`}>{item.value}</p>
+            </div>
+          ))}
+        </section>
       )}
 
       {/* Two-column layout. The single Refresh above covers both columns,
