@@ -84,7 +84,7 @@ const InternshipStats = ({ internships = [] }) => {
           <div className="min-w-0">
             <p className="text-xs font-medium text-slate-500">{label}</p>
             <p className="mt-1 text-2xl font-bold text-slate-900">{value}</p>
-            <p className="mt-1 truncate text-xs text-slate-400">{hint}</p>
+            <p className="mt-1 line-clamp-2 text-xs leading-snug text-slate-400">{hint}</p>
           </div>
         </article>
       ))}

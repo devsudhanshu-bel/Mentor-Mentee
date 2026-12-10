@@ -159,7 +159,7 @@ const AttendanceStatistics = ({ attendanceData }) => {
         className="
           grid
           grid-cols-1
-          min-[400px]:grid-cols-3
+          sm:grid-cols-3
           gap-2
           sm:gap-3
           flex-1

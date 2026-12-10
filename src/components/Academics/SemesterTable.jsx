@@ -116,6 +116,32 @@ const numberToWords = (number) => {
 };
 
 // =========================================================
+// COURSE TITLE + CATEGORY PARSER
+// =========================================================
+
+const splitCourseTitleAndCategory = (rawName, rawType) => {
+  const text = String(rawName ?? "").trim();
+  const explicitType = String(rawType ?? "").trim();
+
+  if (!text) {
+    return { title: "-", category: explicitType };
+  }
+
+  const match = text.match(
+    /^([A-Z0-9\s&/():-]+?)((?:Theory|Practical|Lab|Laboratory|Project|Seminar|Core|Elective)\b.*)$/
+  );
+
+  if (match && match[1].trim().length >= 3) {
+    return {
+      title: match[1].trim(),
+      category: match[2].trim() || explicitType,
+    };
+  }
+
+  return { title: text, category: explicitType };
+};
+
+// =========================================================
 // COMPONENT
 // =========================================================
 
@@ -686,7 +712,25 @@ const SemesterTable = ({ semesterNumber = 1 }) => {
                     ================================================= */}
 
                   <td className="border border-slate-200 px-3 py-3">
-                    {displayValue(subject.courseName || subject.name)}
+                    {(() => {
+                      const { title, category } = splitCourseTitleAndCategory(
+                        subject.courseName || subject.name,
+                        subject.subjectType || subject.category
+                      );
+
+                      return (
+                        <div className="flex flex-col items-start gap-1">
+                          <span className="font-medium text-slate-800">
+                            {title}
+                          </span>
+                          {category && (
+                            <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                              {category}
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </td>
 
                   {/* CREDITS — EDITABLE */}

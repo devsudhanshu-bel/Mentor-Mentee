@@ -217,7 +217,7 @@ const ParentGuardianCard = () => {
 
       {/* ================= Parent Cards ================= */}
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
 
         {/* ================= Father Details ================= */}
 
@@ -238,7 +238,7 @@ const ParentGuardianCard = () => {
 
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
                         {/* ================= Father Name ================= */}
 
             <div>
@@ -374,7 +374,7 @@ const ParentGuardianCard = () => {
 
             {/* ================= Work Address ================= */}
 
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
 
               <label className="block text-[11px] font-medium text-slate-600 mb-1">
                 Work Address
@@ -423,7 +423,7 @@ const ParentGuardianCard = () => {
 
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
 
             {/* Full Name */}
 
@@ -541,7 +541,7 @@ const ParentGuardianCard = () => {
 
             {/* Address */}
 
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
 
               <label className="block text-[11px] font-medium text-slate-600 mb-1">
                 Address
@@ -623,7 +623,7 @@ const ParentGuardianCard = () => {
 
         </div>
 
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
 
           {/* Guardian Name */}
 

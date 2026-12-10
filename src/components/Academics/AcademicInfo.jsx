@@ -97,7 +97,7 @@ const AcademicInfo = ({
           SEMESTER TABS
           ===================================================== */}
 
-      <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="flex overflow-x-auto rounded-xl border border-slate-200 bg-white scrollbar-thin">
         {semesters.map((semester) => {
           const semesterNumber = getSemesterNumber(semester);
 
@@ -121,7 +121,11 @@ const AcademicInfo = ({
               onClick={() => handleSemesterClick(semesterNumber)}
               className={`
                   relative
-                  flex-1
+                  shrink-0
+                  whitespace-nowrap
+                  px-4
+                  lg:flex-1
+                  lg:px-2
                   py-3
                   text-[13px]
                   font-medium
@@ -141,12 +145,12 @@ const AcademicInfo = ({
                   ${semesterNumber !== 8 ? "border-r border-slate-200" : ""}
                 `}
             >
-              <span className="flex items-center justify-center gap-1.5">
+              <span className="flex items-center justify-center gap-1.5 whitespace-nowrap">
                 {/* SAVED SEMESTER */}
                 {hasRecord && (
                   <CheckCircle2
                     size={13}
-                    className={isActive ? "text-white" : "text-green-500"}
+                    className={`shrink-0 ${isActive ? "text-white" : "text-green-500"}`}
                   />
                 )}
 

@@ -91,6 +91,12 @@ const PersonalInformationCard = () => {
       if (response.data.data) {
         setProfileData(response.data.data);
 
+        window.dispatchEvent(
+          new CustomEvent("student-profile-updated", {
+            detail: response.data.data,
+          })
+        );
+
         setProfileExists(true);
 
         setIsEditing(false);
@@ -177,7 +183,7 @@ const PersonalInformationCard = () => {
 
           {/* Form */}
 
-          <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
             {/* ================= Full Name ================= */}
 
             <div>
@@ -424,7 +430,7 @@ const PersonalInformationCard = () => {
             </div>
             {/* ================= Department ================= */}
 
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
               <label className="block text-[11px] font-medium text-slate-600 mb-1">
                 Department
               </label>
@@ -440,7 +446,7 @@ const PersonalInformationCard = () => {
 
             {/* ================= Permanent Address ================= */}
 
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
               <label className="block text-[11px] font-medium text-slate-600 mb-1">
                 Permanent Address
               </label>
@@ -468,7 +474,7 @@ const PersonalInformationCard = () => {
 
             {/* ================= Footer ================= */}
 
-            <div className="col-span-2 flex items-center justify-between mt-2">
+            <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 mt-2">
               {/* Same Address */}
 
               <label className="flex items-center gap-2 text-[13px] text-slate-700">

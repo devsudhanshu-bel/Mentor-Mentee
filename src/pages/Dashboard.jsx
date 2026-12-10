@@ -71,26 +71,28 @@ const Dashboard = () => {
         <Header />
 
         <main className="
+          flex
+          flex-col
           flex-1
           min-w-0
           w-full
 
-          space-y-3
+          gap-3
           px-3
           py-3
 
-          sm:space-y-4
+          sm:gap-4
           sm:px-5
           sm:py-4
 
-          lg:space-y-4
+          lg:gap-4
           lg:px-5
           lg:py-5
 
           xl:px-6
           xl:py-5
 
-          2xl:space-y-5
+          2xl:gap-5
           2xl:px-8
           2xl:py-6
         ">
@@ -114,16 +116,20 @@ const Dashboard = () => {
           )}
 
           {/* Welcome Banner */}
-          <DashboardBanner studentName={studentName} />
+          <div className="order-1">
+            <DashboardBanner studentName={studentName} />
+          </div>
 
           {/* KPI Cards */}
-          <KPICards
-            dashboardData={dashboardData}
-            loading={loading}
-          />
+          <div className="order-3 xl:order-2">
+            <KPICards
+              dashboardData={dashboardData}
+              loading={loading}
+            />
+          </div>
 
           {/* Row 2 */}
-          <div className="w-full min-w-0 xl:grid xl:grid-cols-12 xl:gap-4">
+          <div className="order-4 xl:order-3 flex flex-col gap-3 sm:gap-4 w-full min-w-0 xl:grid xl:grid-cols-12 xl:gap-4">
             <div className="col-span-12 xl:col-span-5">
               <CGPATrend
                 dashboardData={dashboardData}
@@ -143,13 +149,13 @@ const Dashboard = () => {
             </div>
           </div>
 
-          {/* Row 3 */}
-          <div className="w-full min-w-0 xl:grid xl:grid-cols-12 xl:gap-4">
-            <div className="col-span-12 lg:col-span-6 xl:col-span-4">
+          {/* Row 3 (Announcements appear right under banner on mobile) */}
+          <div className="contents xl:order-4 xl:grid xl:grid-cols-12 xl:gap-4">
+            <div className="order-2 xl:order-none col-span-12 lg:col-span-6 xl:col-span-4">
               <AnnouncementCards compact />
             </div>
 
-            <div className="col-span-12 xl:col-span-8">
+            <div className="order-5 xl:order-none col-span-12 xl:col-span-8">
               <QuickLinks />
             </div>
           </div>

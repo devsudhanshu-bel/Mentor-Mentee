@@ -67,132 +67,83 @@ const DocumentTable = ({
         </div>
       </div>
 
-      {/* TABLE */}
+      {/* CONTENT */}
 
-      <div className="w-full min-w-0 overflow-x-auto rounded-lg">
+      {loading ? (
+        <div className="flex w-full items-center justify-center gap-2 py-12 text-center text-sm text-slate-500">
+          <Loader2 size={18} className="animate-spin" />
+          Loading documents...
+        </div>
+      ) : displayedDocuments.length === 0 ? (
+        <div className="flex w-full flex-col items-center justify-center py-12 text-center">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
+            <FileText size={22} className="text-slate-400" />
+          </div>
 
-        <table className="w-full min-w-[700px]">
+          <p className="text-sm font-medium text-slate-700">
+            {selectedCategory === "ALL"
+              ? "No documents found"
+              : "No documents found in this category"}
+          </p>
 
-          <thead>
+          <p className="mt-1 text-xs text-slate-400">
+            {selectedCategory === "ALL"
+              ? "Upload your first document to get started."
+              : "Try selecting another category."}
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* MOBILE STACKED CARDS */}
+          <div className="space-y-3 md:hidden">
+            {displayedDocuments.map((document) => (
+              <DocumentRow
+                key={document.id}
+                document={document}
+                onDelete={onDelete}
+                onView={onView}
+                asCard
+              />
+            ))}
+          </div>
 
-            <tr className="bg-slate-50 border border-slate-200 text-left text-xs text-slate-500">
+          {/* DESKTOP TABLE */}
+          <div className="hidden w-full min-w-0 overflow-x-auto rounded-lg md:block">
+            <table className="w-full min-w-[700px]">
+              <thead>
+                <tr className="border border-slate-200 bg-slate-50 text-left text-xs text-slate-500">
+                  <th className="whitespace-nowrap px-3 py-3 font-medium">
+                    Document Name
+                  </th>
+                  <th className="whitespace-nowrap px-3 py-3 font-medium">
+                    Category
+                  </th>
+                  <th className="whitespace-nowrap px-3 py-3 font-medium">
+                    Type
+                  </th>
+                  <th className="whitespace-nowrap px-3 py-3 font-medium">
+                    Uploaded On
+                  </th>
+                  <th className="whitespace-nowrap px-3 py-3 font-medium">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
 
-              <th className="px-3 py-3 font-medium whitespace-nowrap">
-                Document Name
-              </th>
-
-              <th className="px-3 py-3 font-medium whitespace-nowrap">
-                Category
-              </th>
-
-              <th className="px-3 py-3 font-medium whitespace-nowrap">
-                Type
-              </th>
-
-              <th className="px-3 py-3 font-medium whitespace-nowrap">
-                Uploaded On
-              </th>
-
-              <th className="px-3 py-3 font-medium whitespace-nowrap">
-                Actions
-              </th>
-
-            </tr>
-
-          </thead>
-
-          <tbody>
-
-            {/* LOADING */}
-
-            {loading ? (
-
-              <tr>
-
-                <td
-                  colSpan="5"
-                  className="py-12 text-center"
-                >
-
-                  <div className="flex items-center justify-center gap-2 text-sm text-slate-500">
-
-                    <Loader2
-                      size={18}
-                      className="animate-spin"
-                    />
-
-                    Loading documents...
-
-                  </div>
-
-                </td>
-
-              </tr>
-
-            ) : displayedDocuments.length === 0 ? (
-
-              /* EMPTY */
-
-              <tr>
-
-                <td
-                  colSpan="5"
-                  className="py-12 text-center"
-                >
-
-                  <div className="flex flex-col items-center justify-center">
-
-                    <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mb-3">
-
-                      <FileText
-                        size={22}
-                        className="text-slate-400"
-                      />
-
-                    </div>
-
-                    <p className="text-sm font-medium text-slate-700">
-
-                      {selectedCategory === "ALL"
-                        ? "No documents found"
-                        : "No documents found in this category"}
-
-                    </p>
-
-                    <p className="text-xs text-slate-400 mt-1">
-
-                      {selectedCategory === "ALL"
-                        ? "Upload your first document to get started."
-                        : "Try selecting another category."}
-
-                    </p>
-
-                  </div>
-
-                </td>
-
-              </tr>
-
-            ) : (
-
-              displayedDocuments.map((document) => (
-
-                <DocumentRow
-                  key={document.id}
-                  document={document}
-                  onDelete={onDelete}
-                  onView={onView}
-                />
-
-              ))
-
-            )}
-
-          </tbody>
-
-        </table>
-
-      </div>
+              <tbody>
+                {displayedDocuments.map((document) => (
+                  <DocumentRow
+                    key={document.id}
+                    document={document}
+                    onDelete={onDelete}
+                    onView={onView}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
 
       {/* COUNT */}
 

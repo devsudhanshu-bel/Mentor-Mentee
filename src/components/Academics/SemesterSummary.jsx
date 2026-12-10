@@ -134,24 +134,26 @@ const SemesterSummary = ({ semesterData = null }) => {
       {/* =====================================================
           SGPA
          ===================================================== */}
-      <div className="mb-2 rounded-xl border border-blue-100 bg-blue-50/70 p-2.5">
-        <p className="text-[10px] uppercase text-slate-500">SGPA</p>
+      <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-blue-100 bg-blue-50/70 px-3 py-2">
+        <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+          SGPA
+        </p>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-baseline gap-1">
           <span className="text-[18px] font-bold leading-none text-[#0B63F6]">
             {summary.sgpa !== null ? summary.sgpa.toFixed(2) : "-"}
           </span>
 
-          <span className="mb-[2px] text-[11px] text-slate-500">/ 4</span>
+          <span className="text-[11px] text-slate-500">/ 4</span>
         </div>
       </div>
 
       {/* =====================================================
           Details
          ===================================================== */}
-      <div className="space-y-0">
+      <div className="grid grid-cols-2 gap-2 text-xs">
         {/* Total Credits */}
-        <div className="flex justify-between">
+        <div className="flex items-center justify-between gap-1 rounded-lg bg-slate-50 px-2.5 py-1.5">
           <span className="text-slate-500">Total Credits</span>
 
           <span className="font-semibold text-[#0B3B8F]">
@@ -160,7 +162,7 @@ const SemesterSummary = ({ semesterData = null }) => {
         </div>
 
         {/* Credits Earned */}
-        <div className="flex justify-between">
+        <div className="flex items-center justify-between gap-1 rounded-lg bg-slate-50 px-2.5 py-1.5">
           <span className="text-slate-500">Credits Earned</span>
 
           <span className="font-semibold text-[#0B3B8F]">
@@ -169,8 +171,8 @@ const SemesterSummary = ({ semesterData = null }) => {
         </div>
 
         {/* Credits Registered */}
-        <div className="flex justify-between">
-          <span className="text-slate-500">Credits Registered</span>
+        <div className="flex items-center justify-between gap-1 rounded-lg bg-slate-50 px-2.5 py-1.5">
+          <span className="text-slate-500">Registered</span>
 
           <span className="font-semibold text-[#0B3B8F]">
             {displayValue(summary.creditsRegistered)}
@@ -178,7 +180,7 @@ const SemesterSummary = ({ semesterData = null }) => {
         </div>
 
         {/* Backlogs */}
-        <div className="flex justify-between">
+        <div className="flex items-center justify-between gap-1 rounded-lg bg-slate-50 px-2.5 py-1.5">
           <span className="text-slate-500">Backlogs</span>
 
           <span

@@ -8,6 +8,7 @@ import {
 
 import logo from "../../assets/logo.png";
 import studentProjectsApi from "../../api/studentProjects.api";
+import FontSizeSettings from "../common/FontSizeSettings";
 
 import {
   LayoutDashboard,
@@ -151,6 +152,17 @@ const Sidebar = () => {
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    const handleOpen = () => setMobileOpen(true);
+    const handleToggle = () => setMobileOpen((prev) => !prev);
+    window.addEventListener("open-student-mobile-sidebar", handleOpen);
+    window.addEventListener("toggle-student-mobile-sidebar", handleToggle);
+    return () => {
+      window.removeEventListener("open-student-mobile-sidebar", handleOpen);
+      window.removeEventListener("toggle-student-mobile-sidebar", handleToggle);
+    };
+  }, []);
 
   // ========================================================
   // ESCAPE KEY AND BODY SCROLL
@@ -375,6 +387,11 @@ const Sidebar = () => {
       border-t border-gray-100
       bg-white p-3
     ">
+      <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 lg:hidden">
+        <span className="whitespace-nowrap text-xs font-medium text-slate-600">Font size</span>
+        <FontSizeSettings compact />
+      </div>
+
       <div className="
         rounded-2xl
         border border-gray-200
@@ -465,34 +482,6 @@ const Sidebar = () => {
 
   return (
     <>
-      {/* ==================================================
-          MOBILE HAMBURGER
-      ================================================== */}
-
-      <button
-        type="button"
-        onClick={() => setMobileOpen(true)}
-        aria-label="Open navigation menu"
-        aria-expanded={mobileOpen}
-        aria-controls="student-mobile-sidebar"
-        className="
-          fixed left-4 top-4 z-[60]
-          flex h-11 w-11
-          items-center justify-center
-          rounded-xl
-          border border-slate-200
-          bg-white
-          text-slate-700
-          shadow-md
-          transition-all duration-200
-          hover:bg-blue-50 hover:text-blue-600
-          active:scale-95
-          lg:hidden
-        "
-      >
-        <Menu size={23} />
-      </button>
-
       {/* ==================================================
           MOBILE OVERLAY
       ================================================== */}

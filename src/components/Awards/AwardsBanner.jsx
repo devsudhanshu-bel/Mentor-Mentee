@@ -7,7 +7,7 @@ const AwardsBanner = () => {
       <img
         src={banner}
         alt="Awards & Achievements Banner"
-        className="h-40 w-full rounded-xl object-cover lg:h-44"
+        className="h-auto max-h-[220px] w-full rounded-xl object-cover lg:max-h-[260px] lg:rounded-2xl"
       />
     </div>
   );

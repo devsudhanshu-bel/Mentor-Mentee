@@ -397,7 +397,7 @@ const Academics = () => {
 
           <section className="grid w-full min-w-0 grid-cols-1 items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">
 
-            <div className="h-[215px] min-w-0">
+            <div className="min-w-0 md:h-[215px]">
               <SemesterSummary semesterData={selectedSemesterData} />
             </div>
 

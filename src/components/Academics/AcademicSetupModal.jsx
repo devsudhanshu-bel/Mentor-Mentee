@@ -35,10 +35,10 @@ const AcademicSetupModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/50 px-3 py-4 backdrop-blur-sm sm:px-5 sm:py-6">
-      <div className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl sm:rounded-3xl">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/50 px-3 py-3 backdrop-blur-sm sm:px-5 sm:py-6">
+      <div className="my-auto flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:rounded-3xl">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-6 sm:py-5">
           <div className="flex min-w-0 items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 sm:h-12 sm:w-12">
               <GraduationCap size={23} className="text-[#0B63F6]" />
@@ -65,7 +65,7 @@ const AcademicSetupModal = ({
         </div>
 
         {/* Current semester information */}
-        <div className="mx-4 mt-4 rounded-xl border border-blue-100 bg-blue-50/80 px-4 py-3 sm:mx-6 sm:mt-5 sm:rounded-2xl sm:px-5 sm:py-4">
+        <div className="mx-4 mt-3 shrink-0 rounded-xl border border-blue-100 bg-blue-50/80 px-3.5 py-2.5 sm:mx-6 sm:mt-5 sm:rounded-2xl sm:px-5 sm:py-4">
           <p className="text-[11px] font-medium text-blue-600">
             Current Semester
           </p>
@@ -81,12 +81,12 @@ const AcademicSetupModal = ({
         </div>
 
         {/* Semester selection */}
-        <div className="px-4 py-5 sm:px-6 sm:py-6">
-          <h3 className="text-sm font-semibold text-slate-700">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-6 sm:py-6">
+          <h3 className="mb-2 text-sm font-semibold text-slate-700">
             Select a semester to enter
           </h3>
 
-          <div className="mb-3">
+          <div className="mb-1 grid grid-cols-2 gap-2 sm:gap-3">
             {previousSemesters.map((semesterNumber) => {
               const selected = selectedSemester === semesterNumber;
 
@@ -94,13 +94,13 @@ const AcademicSetupModal = ({
                 <button
                   key={semesterNumber}
                   onClick={() => setSelectedSemester(semesterNumber)}
-                  className={`rounded-xl border px-4 py-4 text-left transition ${
+                  className={`rounded-xl border px-3 py-2.5 text-left transition sm:px-4 sm:py-4 ${
                     selected
                       ? "border-blue-500 bg-blue-50 ring-1 ring-blue-500"
                       : "border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50"
                   }`}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span
                       className={`text-sm font-semibold ${
                         selected ? "text-[#0B63F6]" : "text-slate-700"
@@ -110,7 +110,7 @@ const AcademicSetupModal = ({
                     </span>
 
                     {selected && (
-                      <CheckCircle2 size={17} className="text-[#0B63F6]" />
+                      <CheckCircle2 size={17} className="shrink-0 text-[#0B63F6]" />
                     )}
                   </div>
 
@@ -123,13 +123,13 @@ const AcademicSetupModal = ({
 
             {/* Current semester */}
             {currentSemester <= 8 && (
-              <div className="cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 opacity-70">
-                <div className="flex items-center justify-between">
+              <div className="cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 opacity-70 sm:px-4 sm:py-4">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-slate-500">
                     Semester {ROMAN[currentSemester - 1]}
                   </span>
 
-                  <Lock size={16} className="text-slate-400" />
+                  <Lock size={16} className="shrink-0 text-slate-400" />
                 </div>
 
                 <p className="mt-1 text-[10px] text-slate-400">
@@ -141,7 +141,7 @@ const AcademicSetupModal = ({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-4">
           <p className="text-center text-[10px] leading-relaxed text-slate-400 sm:max-w-[55%] sm:text-left sm:text-xs">
             You can add your previous semester records one by one.
           </p>
