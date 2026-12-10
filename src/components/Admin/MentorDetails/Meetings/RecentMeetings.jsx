@@ -1081,7 +1081,9 @@ const RecentMeetings = ({
         const status = getStatus(meeting);
 
         return (
-          (isTerminalStatus(status) || (date && date < now)) &&
+          // Only finished meetings (completed, cancelled, missed...).
+          // Scheduled ones stay under Upcoming even if their date has passed.
+          isTerminalStatus(status) &&
           status !== "IN_PROGRESS"
         );
       })

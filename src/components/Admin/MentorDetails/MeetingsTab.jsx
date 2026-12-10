@@ -58,7 +58,6 @@ const MeetingsTab = ({
 
   // Summary counts for the strip at the top of the tab.
   const summary = useMemo(() => {
-    const now = Date.now();
     const status = (m) => String(m?.status ?? "").trim().toUpperCase();
     const time = (m) => {
       const t = new Date(m?.startAt ?? m?.startTime ?? m?.scheduledAt ?? m?.date ?? "").getTime();
@@ -66,11 +65,12 @@ const MeetingsTab = ({
     };
     const cancelled = (m) => ["CANCELLED", "CANCELED"].includes(status(m));
     const completed = (m) => ["COMPLETED", "CONDUCTED", "FINISHED"].includes(status(m));
+    const missed = (m) => ["SKIPPED", "MISSED", "NO_SHOW", "REJECTED", "DECLINED"].includes(status(m));
     return {
       total: safeMeetings.length,
-      upcoming: safeMeetings.filter((m) => !cancelled(m) && !completed(m) && time(m) !== null && time(m) > now).length,
+      // Upcoming = every meeting still scheduled, same as the Upcoming list.
+      upcoming: safeMeetings.filter((m) => !cancelled(m) && !completed(m) && !missed(m) && status(m) !== "IN_PROGRESS" && time(m) !== null).length,
       completed: safeMeetings.filter(completed).length,
-      notMarked: safeMeetings.filter((m) => !cancelled(m) && !completed(m) && time(m) !== null && time(m) <= now).length,
       cancelled: safeMeetings.filter(cancelled).length,
     };
   }, [safeMeetings]);
@@ -149,12 +149,11 @@ const MeetingsTab = ({
 
       {/* Summary strip */}
       {!loading && (
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
             { label: "Total meetings", value: summary.total, tone: "text-slate-900" },
             { label: "Upcoming", value: summary.upcoming, tone: "text-blue-700" },
             { label: "Completed", value: summary.completed, tone: "text-emerald-700" },
-            { label: "Held, not marked complete", value: summary.notMarked, tone: "text-amber-700" },
             { label: "Cancelled", value: summary.cancelled, tone: "text-red-700" },
           ].map((item) => (
             <div key={item.label} className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">

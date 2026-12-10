@@ -682,7 +682,6 @@ const UpcomingMeetings = ({
 
         return (
           date &&
-          date >= now &&
           !isTerminalStatus(status) &&
           status !== "IN_PROGRESS"
         );
@@ -702,9 +701,11 @@ const UpcomingMeetings = ({
     return allUpcomingMeetings.filter((meeting) => {
       const date = getMeetingDate(meeting);
 
-      return date >= weekRange.start && date <= weekRange.end;
+      // This week also shows scheduled meetings whose date has passed
+      // (not yet marked completed/cancelled), so nothing scheduled is lost.
+      return (weekOffset === 0 || date >= weekRange.start) && date <= weekRange.end;
     });
-  }, [allUpcomingMeetings, weekRange]);
+  }, [allUpcomingMeetings, weekRange, weekOffset]);
 
   // --------------------------------------------------------
   // MAIN VIEW SEARCH AND DATE FILTERS
