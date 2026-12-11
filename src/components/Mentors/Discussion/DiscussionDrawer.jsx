@@ -13,11 +13,17 @@ import {
   LoaderCircle,
 } from "lucide-react";
 
+import { io } from "socket.io-client";
+
 import api from "../../../api/axios";
 import defaultProfile from "../../../assets/profile.jpg";
 import StudentList from "./StudentList";
 
 import authStorage from "../../../utils/storage";
+
+const SOCKET_URL =
+  import.meta.env.VITE_SOCKET_URL ||
+  (import.meta.env.DEV ? "http://localhost:5000" : window.location.origin);
 
 /* =========================================================
    HELPERS
@@ -197,6 +203,11 @@ const DiscussionDrawer = ({
   const conversationInFlightRef = useRef(false);
   const messageRequestRef = useRef(0);
 
+  // Live updates (Socket.IO) for the open conversation.
+  const socketRef = useRef(null);
+  const joinedConversationRef = useRef(null);
+  const selectedConversationIdRef = useRef(null);
+
   const currentUserId = getCurrentUserId();
 
   const selectedConversation =
@@ -205,6 +216,10 @@ const DiscussionDrawer = ({
         String(conversation.id) ===
         String(selectedConversationId)
     ) || null;
+
+  // A past (transferred) mentee: history stays readable, sending is blocked
+  // by the server, so hide the message box.
+  const isReadOnly = selectedConversation?.readOnly === true;
 
   /* =======================================================
      REPORT TOTAL UNREAD COUNT TO PARENT
@@ -429,6 +444,124 @@ const DiscussionDrawer = ({
   ]);
 
   /* =======================================================
+     LIVE UPDATES (SOCKET.IO) WHILE THE DRAWER IS OPEN
+  ======================================================= */
+
+  useEffect(() => {
+    selectedConversationIdRef.current = selectedConversationId;
+  }, [selectedConversationId]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const token = authStorage.getAccessToken();
+    if (!token) return undefined;
+
+    const socket = io(SOCKET_URL, {
+      auth: { token },
+      transports: ["websocket", "polling"],
+      reconnection: true,
+      reconnectionDelay: 1000,
+    });
+
+    socketRef.current = socket;
+    let hasConnected = false;
+
+    const joinSelectedConversation = () => {
+      const conversationId = selectedConversationIdRef.current;
+
+      if (conversationId != null) {
+        socket.emit("chat:join", { conversationId });
+        joinedConversationRef.current = conversationId;
+
+        // After a reconnect, catch up on messages missed meanwhile.
+        if (hasConnected) loadMessages(conversationId);
+      }
+
+      hasConnected = true;
+    };
+
+    const handleIncomingMessage = (incoming) => {
+      if (incoming?.conversationId == null) return;
+
+      const isOpenConversation =
+        String(incoming.conversationId) ===
+        String(selectedConversationIdRef.current);
+
+      const isOwnMessage =
+        currentUserId != null &&
+        String(incoming.senderId) === String(currentUserId);
+
+      if (isOpenConversation) {
+        setMessages((previous) =>
+          previous.some((item) => String(item.id) === String(incoming.id))
+            ? previous
+            : [...previous, incoming]
+        );
+
+        if (!isOwnMessage) {
+          api
+            .patch(`/chat/conversations/${incoming.conversationId}/read`)
+            .catch(() => {});
+        }
+      }
+
+      setConversations((previous) =>
+        previous.map((conversation) =>
+          String(conversation.id) === String(incoming.conversationId)
+            ? {
+              ...conversation,
+              lastMessage: incoming,
+              updatedAt: incoming.createdAt,
+              unreadCount:
+                isOpenConversation || isOwnMessage
+                  ? 0
+                  : (Number(conversation.unreadCount) || 0) + 1,
+            }
+            : conversation
+        )
+      );
+    };
+
+    socket.on("connect", joinSelectedConversation);
+    socket.on("chat:message", handleIncomingMessage);
+
+    return () => {
+      if (joinedConversationRef.current != null) {
+        socket.emit("chat:leave", {
+          conversationId: joinedConversationRef.current,
+        });
+      }
+
+      socket.off("connect", joinSelectedConversation);
+      socket.off("chat:message", handleIncomingMessage);
+      socket.disconnect();
+
+      socketRef.current = null;
+      joinedConversationRef.current = null;
+    };
+  }, [isOpen, currentUserId, loadMessages]);
+
+  // Switch rooms when the mentor opens a different conversation.
+  useEffect(() => {
+    const socket = socketRef.current;
+
+    if (!socket?.connected || selectedConversationId == null) return;
+
+    const previousId = joinedConversationRef.current;
+
+    if (
+      previousId != null &&
+      String(previousId) !== String(selectedConversationId)
+    ) {
+      socket.emit("chat:leave", { conversationId: previousId });
+    }
+
+    socket.emit("chat:join", { conversationId: selectedConversationId });
+    joinedConversationRef.current = selectedConversationId;
+  }, [selectedConversationId]);
+
+  /* =======================================================
      SCROLL TO LATEST MESSAGE
   ======================================================= */
 
@@ -495,10 +628,14 @@ const DiscussionDrawer = ({
         String(selectedConversationId) ===
         String(conversationId)
       ) {
-        setMessages((previous) => [
-          ...previous,
-          savedMessage,
-        ]);
+        // The live (socket) copy may already have arrived.
+        setMessages((previous) =>
+          previous.some(
+            (item) => String(item.id) === String(savedMessage.id)
+          )
+            ? previous
+            : [...previous, savedMessage]
+        );
       }
 
       setConversations((previous) =>
@@ -786,7 +923,12 @@ const DiscussionDrawer = ({
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Message Composer */}
+              {/* Message Composer (hidden for past mentees) */}
+              {isReadOnly ? (
+                <p className="shrink-0 border-t border-slate-200 bg-slate-50 p-3 text-center text-sm text-slate-500">
+                  This student is no longer assigned to you. The conversation is read-only.
+                </p>
+              ) : (
               <form
                 onSubmit={handleSend}
                 className="shrink-0 border-t border-slate-200 bg-white p-3"
@@ -828,6 +970,7 @@ const DiscussionDrawer = ({
                   </button>
                 </div>
               </form>
+              )}
             </>
           )}
         </div>
