@@ -1,9 +1,13 @@
 
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import SearchableSelect from "../../common/SearchableSelect";
+import { getMentors } from "../../../api/mentor.api";
 import { CalendarDays, Clock3, RefreshCw } from "lucide-react";
 
 import UpcomingMeetings from "./Meetings/UpcomingMeetings";
 import RecentMeetings from "./Meetings/RecentMeetings";
+import { MentorSwitchContext } from "./Meetings/MentorSwitch";
 
 // ==========================================================
 // LOADING SKELETON
@@ -37,6 +41,7 @@ const MeetingSectionSkeleton = ({ rows = 3 }) => (
 // ==========================================================
 
 const MeetingsTab = ({
+  mentorId,
   meetings = [],
   loading = false,
   error = "",
@@ -56,7 +61,54 @@ const MeetingsTab = ({
 }) => {
   const safeMeetings = Array.isArray(meetings) ? meetings : [];
 
+  // Teacher dropdown: mentors who have completed at least one meeting.
+  const navigate = useNavigate();
+  const [mentorOptions, setMentorOptions] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    getMentors()
+      .then((result) => {
+        if (!alive) return;
+        const list = Array.isArray(result?.mentors) ? result.mentors : [];
+        setMentorOptions(
+          list
+            .filter((m) => Number(m?.meetings ?? 0) > 0 || m?.id === mentorId)
+            .map((m) => ({
+              value: m.id,
+              label: m.fullName || m.name || m.displayName || "Mentor",
+              count: Number(m?.meetings ?? 0),
+            }))
+            .sort((a, b) => a.label.localeCompare(b.label))
+        );
+      })
+      .catch(() => alive && setMentorOptions([]));
+    return () => {
+      alive = false;
+    };
+  }, [mentorId]);
+  const mentorCtx = useMemo(() => ({ mentorId, mentorOptions }), [mentorId, mentorOptions]);
+
+  // Summary counts for the strip at the top of the tab.
+  const summary = useMemo(() => {
+    const status = (m) => String(m?.status ?? "").trim().toUpperCase();
+    const time = (m) => {
+      const t = new Date(m?.startAt ?? m?.startTime ?? m?.scheduledAt ?? m?.date ?? "").getTime();
+      return Number.isNaN(t) ? null : t;
+    };
+    const cancelled = (m) => ["CANCELLED", "CANCELED"].includes(status(m));
+    const completed = (m) => ["COMPLETED", "CONDUCTED", "FINISHED"].includes(status(m));
+    const missed = (m) => ["SKIPPED", "MISSED", "NO_SHOW", "REJECTED", "DECLINED"].includes(status(m));
+    return {
+      total: safeMeetings.length,
+      // Upcoming = every meeting still scheduled, same as the Upcoming list.
+      upcoming: safeMeetings.filter((m) => !cancelled(m) && !completed(m) && !missed(m) && status(m) !== "IN_PROGRESS" && time(m) !== null).length,
+      completed: safeMeetings.filter(completed).length,
+      cancelled: safeMeetings.filter(cancelled).length,
+    };
+  }, [safeMeetings]);
+
   return (
+    <MentorSwitchContext.Provider value={mentorCtx}>
     <div className="space-y-6">
       {/* Header */}
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -77,6 +129,17 @@ const MeetingsTab = ({
           </p>
         </div>
 
+        <div className="flex flex-col gap-3 self-start sm:flex-row sm:items-center sm:self-center">
+          {mentorOptions.length > 0 && (
+            <SearchableSelect
+              value={mentorId ?? ""}
+              onChange={(id) => id && id !== mentorId && navigate(`/admin/mentor/${id}`)}
+              options={mentorOptions}
+              placeholder="Select teacher"
+              ariaLabel="Switch to another teacher with completed meetings"
+              className="w-full sm:w-72"
+            />
+          )}
         <div className="flex items-center gap-3 self-start rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 shadow-sm sm:self-center">
           <Clock3 size={16} className="text-blue-600" />
 
@@ -105,6 +168,7 @@ const MeetingsTab = ({
             </button>
           )}
         </div>
+        </div>
       </section>
 
       {/* Error */}
@@ -128,7 +192,25 @@ const MeetingsTab = ({
         </div>
       )}
 
-      {/* Two-column layout */}
+      {/* Summary strip */}
+      {!loading && (
+        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {[
+            { label: "Total meetings", value: summary.total, tone: "text-slate-900" },
+            { label: "Upcoming", value: summary.upcoming, tone: "text-blue-700" },
+            { label: "Completed", value: summary.completed, tone: "text-emerald-700" },
+            { label: "Cancelled", value: summary.cancelled, tone: "text-red-700" },
+          ].map((item) => (
+            <div key={item.label} className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+              <p className="text-xs font-medium text-slate-500">{item.label}</p>
+              <p className={`mt-1 text-2xl font-bold ${item.tone}`}>{item.value}</p>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {/* Two-column layout. The single Refresh above covers both columns,
+          so the columns get no Refresh buttons of their own. */}
       <section className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
         {/* Upcoming */}
         <div className="min-w-0">
@@ -137,7 +219,6 @@ const MeetingsTab = ({
           ) : (
             <UpcomingMeetings
               meetings={safeMeetings}
-              onRefresh={onRefresh}
               onStartMeeting={onStartMeeting}
               onViewDetails={onViewDetails}
               onEditMeeting={onEditMeeting}
@@ -153,7 +234,6 @@ const MeetingsTab = ({
           ) : (
             <RecentMeetings
               meetings={safeMeetings}
-              onRefresh={onRefresh}
               onStartMeeting={onStartMeeting}
               onViewDetails={onViewDetails}
               onEditMeeting={onEditMeeting}
@@ -169,6 +249,7 @@ const MeetingsTab = ({
         </div>
       </section>
     </div>
+    </MentorSwitchContext.Provider>
   );
 };
 

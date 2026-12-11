@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useContext, useMemo, useState } from "react";
 
 import {
   CalendarClock,
@@ -23,7 +23,13 @@ import {
   PauseCircle,
   Trash2,
   X,
+  Download,
 } from "lucide-react";
+import DateRangePicker, { isInDateRange, formatDateRange } from "../../../common/DateRangePicker";
+import SearchableSelect from "../../../common/SearchableSelect";
+import { MentorSwitchSelect, useReopenableModal, MentorSwitchContext, buildStudentOptions } from "./MentorSwitch";
+import { getMentorDetails } from "../../../../api/mentor.api";
+import { generateCompletedMeetingsReport } from "../../../../utils/generateCompletedMeetingsReport";
 
 // ==========================================================
 // HELPERS
@@ -277,6 +283,171 @@ const StatusBadge = ({ status }) => (
     {getStatusLabel(status)}
   </span>
 );
+
+// ==========================================================
+// COMPACT ROW (one line per meeting, used in the grouped list)
+// ==========================================================
+
+const MONTH_LABEL = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric" });
+
+const RecentMeetingRow = ({ meeting, onViewDetails }) => {
+  const date = getMeetingDate(meeting);
+  const status = getStatus(meeting);
+  const location = getLocation(meeting);
+
+  return (
+    <li className="flex items-center gap-3 px-4 py-3 transition hover:bg-gray-50">
+      <div className="flex w-11 shrink-0 flex-col items-center rounded-lg bg-gray-50 py-1">
+        <span className="text-[10px] font-semibold uppercase text-gray-500">
+          {date ? date.toLocaleDateString("en-IN", { weekday: "short" }) : "—"}
+        </span>
+        <span className="text-base font-bold leading-5 text-gray-900">
+          {date ? date.getDate() : "—"}
+        </span>
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold text-gray-900">
+          {getTitle(meeting)}
+        </p>
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500">
+          <span className="inline-flex items-center gap-1">
+            <Users size={12} /> {getStudentName(meeting)}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Clock3 size={12} /> {formatTimeRange(meeting)}
+          </span>
+          {location && (
+            <span className="inline-flex min-w-0 items-center gap-1">
+              <MapPin size={12} /> <span className="truncate">{location}</span>
+            </span>
+          )}
+        </p>
+      </div>
+
+      <StatusBadge status={status} />
+
+      <button
+        type="button"
+        onClick={() => onViewDetails(meeting)}
+        aria-label="View meeting details"
+        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-50"
+      >
+        <Eye size={13} /> Details
+      </button>
+    </li>
+  );
+};
+
+// ==========================================================
+// CARD (same layout as the Upcoming cards, in green)
+// ==========================================================
+
+const RecentMeetingTile = ({ meeting, onViewDetails }) => {
+  const date = getMeetingDate(meeting);
+  const status = getStatus(meeting);
+  const mode = getMode(meeting);
+  const location = getLocation(meeting);
+  const studentName = getStudentName(meeting);
+  const isOnline = /online|virtual/i.test(String(mode ?? ""));
+
+  return (
+    <article className="group rounded-2xl border border-gray-200 bg-white p-4 transition duration-200 hover:border-emerald-200 hover:shadow-md sm:p-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+        {/* Date block */}
+        <div className="flex shrink-0 items-center gap-3 sm:w-[76px] sm:flex-col sm:items-center sm:justify-center sm:rounded-xl sm:bg-emerald-50 sm:px-3 sm:py-4">
+          <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 sm:h-auto sm:w-auto sm:bg-transparent">
+            {date ? (
+              <>
+                <span className="text-xs font-bold uppercase">
+                  {date.toLocaleDateString("en-IN", { month: "short" })}
+                </span>
+                <span className="text-xl font-extrabold leading-tight">
+                  {date.getDate()}
+                </span>
+              </>
+            ) : (
+              <CalendarDays size={23} />
+            )}
+          </div>
+
+          <div className="min-w-0 sm:text-center">
+            <p className="text-sm font-semibold text-gray-800 sm:text-xs">
+              {date
+                ? date.toLocaleDateString("en-IN", { weekday: "short" })
+                : "Date pending"}
+            </p>
+            <p className="mt-1 text-xs text-gray-500 sm:hidden">
+              {date ? formatDate(date) : "Date not specified"}
+            </p>
+          </div>
+        </div>
+
+        {/* Meeting details */}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge status={status} />
+            {isRecurringMeeting(meeting) && (
+              <span className="rounded-full bg-purple-50 px-2.5 py-1 text-[11px] font-semibold text-purple-700">
+                Recurring
+              </span>
+            )}
+          </div>
+
+          <h3 className="mt-3 break-words text-base font-bold text-gray-900 transition group-hover:text-emerald-700">
+            {getTitle(meeting)}
+          </h3>
+
+          {meeting?.description && (
+            <p className="mt-1 line-clamp-2 text-sm leading-5 text-gray-500">
+              {meeting.description}
+            </p>
+          )}
+
+          <div className="mt-3 flex flex-col gap-2 text-sm text-gray-600">
+            <div className="flex items-center gap-2">
+              <Clock3 size={15} className="shrink-0 text-gray-400" />
+              <span>{formatTimeRange(meeting)}</span>
+            </div>
+
+            {studentName && (
+              <div className="flex items-center gap-2">
+                <Users size={15} className="shrink-0 text-gray-400" />
+                <span className="truncate">{studentName}</span>
+              </div>
+            )}
+
+            {(mode || location) && (
+              <div className="flex items-center gap-2">
+                {isOnline ? (
+                  <Video size={15} className="shrink-0 text-gray-400" />
+                ) : (
+                  <MapPin size={15} className="shrink-0 text-gray-400" />
+                )}
+                <span className="truncate">
+                  {[mode, location && !isUrl(location) ? location : null]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4">
+            <button
+              type="button"
+              onClick={() => onViewDetails(meeting)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+            >
+              <Eye size={14} />
+              Details
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+};
 
 // ==========================================================
 // EMPTY STATE
@@ -790,10 +961,19 @@ const AllMeetingsModal = ({
   onSkipOccurrence,
   onPauseSeries,
   onDeleteSeries,
+  title = "All Recent Meetings",
+  modalKey = "recent",
 }) => {
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("ALL");
+  const [selectedStudent, setSelectedStudent] = useState("");
+
+  // Students who have at least one completed meeting in this list.
+  const studentOptions = useMemo(
+    () => buildStudentOptions(meetings, getStudentName, ["COMPLETED", "CONDUCTED", "FINISHED"], getStatus),
+    [meetings]
+  );
 
   const filteredMeetings = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -804,7 +984,7 @@ const AllMeetingsModal = ({
 
       const matchesDate =
         !selectedDate ||
-        (date && getLocalDateKey(date) === selectedDate);
+        (date && isInDateRange(getLocalDateKey(date), selectedDate));
 
       const matchesFilter = matchesStatusFilter(
         status,
@@ -814,14 +994,54 @@ const AllMeetingsModal = ({
       const matchesSearch =
         !query || getSearchableText(meeting).includes(query);
 
-      return matchesDate && matchesFilter && matchesSearch;
+      const matchesStudent =
+        !selectedStudent || getStudentName(meeting) === selectedStudent;
+
+      return matchesDate && matchesFilter && matchesSearch && matchesStudent;
     });
-  }, [meetings, search, selectedDate, selectedFilter]);
+  }, [meetings, search, selectedDate, selectedFilter, selectedStudent]);
 
   const resetFilters = () => {
     setSearch("");
     setSelectedDate("");
     setSelectedFilter("ALL");
+    setSelectedStudent("");
+  };
+
+  // Export the completed meetings in the current (filtered) list as a PDF.
+  const { mentorId } = useContext(MentorSwitchContext);
+  const [exporting, setExporting] = useState(false);
+  const completedToExport = filteredMeetings.filter((meeting) =>
+    ["COMPLETED", "CONDUCTED", "FINISHED"].includes(getStatus(meeting))
+  );
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      let mentor = {};
+      if (mentorId) {
+        const response = await getMentorDetails(mentorId);
+        const body = response?.data ?? response;
+        const payload = body?.data ?? body;
+        mentor = payload?.mentor ?? payload ?? {};
+      }
+      const filtersLabel = [
+        selectedStudent && `Student: ${selectedStudent}`,
+        selectedDate && `Dates: ${formatDateRange(selectedDate)}`,
+        search.trim() && `Search: "${search.trim()}"`,
+      ]
+        .filter(Boolean)
+        .join(", ");
+      const sorted = [...completedToExport].sort(
+        (a, b) => (getMeetingDate(a)?.getTime() ?? 0) - (getMeetingDate(b)?.getTime() ?? 0)
+      );
+      await generateCompletedMeetingsReport({ mentor, meetings: sorted, filtersLabel });
+    } catch (err) {
+      console.error("Failed to export completed meetings:", err);
+      alert("Unable to generate the PDF. Please try again.");
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
@@ -842,11 +1062,11 @@ const AllMeetingsModal = ({
               id="all-meetings-title"
               className="text-lg font-bold text-slate-900"
             >
-              All Recent Meetings
+              {title}
             </h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              Search, filter by status, or select a particular date.
+              Search, filter by status, or pick a date range.
             </p>
           </div>
 
@@ -862,7 +1082,7 @@ const AllMeetingsModal = ({
 
         <div className="space-y-4 overflow-y-auto p-4 sm:p-5">
           {/* Search and calendar */}
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
             <div className="relative">
               <Search
                 size={17}
@@ -878,23 +1098,19 @@ const AllMeetingsModal = ({
                 className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
               />
             </div>
-
-            <div className="relative">
-              <Calendar
-                size={17}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              <MentorSwitchSelect
+                reopen={modalKey}
+                inputClassName="rounded-xl border-slate-200 py-3"
               />
-
-              <input
-                type="date"
-                value={selectedDate}
-                onChange={(event) =>
-                  setSelectedDate(event.target.value)
-                }
-                aria-label="Filter meetings by date"
-                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              <SearchableSelect
+                value={selectedStudent}
+                onChange={setSelectedStudent}
+                options={studentOptions}
+                placeholder="All students"
+                ariaLabel="Filter by student with completed meetings"
+                inputClassName="rounded-xl border-slate-200 py-3"
               />
-            </div>
+              <DateRangePicker value={selectedDate} onChange={setSelectedDate} direction="past" />
           </div>
 
           {/* Status filters */}
@@ -919,7 +1135,7 @@ const AllMeetingsModal = ({
               </button>
             ))}
 
-            {(search || selectedDate || selectedFilter !== "ALL") && (
+            {(search || selectedDate || selectedStudent || selectedFilter !== "ALL") && (
               <button
                 type="button"
                 onClick={resetFilters}
@@ -935,11 +1151,23 @@ const AllMeetingsModal = ({
               Showing {filteredMeetings.length} of {meetings.length} meetings
             </p>
 
+            <div className="flex flex-wrap items-center gap-2">
             {selectedDate && (
               <span className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
-                Date: {selectedDate}
+                Date: {formatDateRange(selectedDate)}
               </span>
             )}
+              <button
+                type="button"
+                onClick={handleExport}
+                disabled={exporting || completedToExport.length === 0}
+                title={completedToExport.length === 0 ? "No completed meetings to export" : "Download completed meetings as PDF"}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Download size={14} />
+                {exporting ? "Exporting..." : `Export PDF (${completedToExport.length})`}
+              </button>
+            </div>
           </div>
 
           {filteredMeetings.length === 0 ? (
@@ -1012,7 +1240,7 @@ const RecentMeetings = ({
 }) => {
   const [search, setSearch] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("ALL");
-  const [showAllMeetings, setShowAllMeetings] = useState(false);
+  const [showAllMeetings, setShowAllMeetings] = useReopenableModal("recent");
   const [selectedMeeting, setSelectedMeeting] = useState(null);
 
   const historyMeetings = useMemo(() => {
@@ -1026,7 +1254,9 @@ const RecentMeetings = ({
         const status = getStatus(meeting);
 
         return (
-          (isTerminalStatus(status) || (date && date < now)) &&
+          // Only finished meetings (completed, cancelled, missed...).
+          // Scheduled ones stay under Upcoming even if their date has passed.
+          isTerminalStatus(status) &&
           status !== "IN_PROGRESS"
         );
       })
@@ -1078,7 +1308,32 @@ const RecentMeetings = ({
     [historyMeetings]
   );
 
-  const displayedMeetings = filteredMeetings.slice(0, 3);
+  // Same number of cards as the Upcoming column, so both are the same length.
+  const LIST_LIMIT = 3;
+
+  const displayedMeetings = filteredMeetings.slice(0, LIST_LIMIT);
+
+  const completedMeetings = useMemo(
+    () =>
+      historyMeetings.filter((meeting) =>
+        ["COMPLETED", "CONDUCTED", "FINISHED"].includes(getStatus(meeting))
+      ),
+    [historyMeetings]
+  );
+  const [showAllCompleted, setShowAllCompleted] = useReopenableModal("completed");
+
+  // Group the visible meetings by month, latest first.
+  const monthGroups = useMemo(() => {
+    const groups = [];
+    displayedMeetings.forEach((meeting) => {
+      const date = getMeetingDate(meeting);
+      const label = date ? MONTH_LABEL.format(date) : "Date not set";
+      const last = groups[groups.length - 1];
+      if (last && last.label === label) last.items.push(meeting);
+      else groups.push({ label, items: [meeting] });
+    });
+    return groups;
+  }, [displayedMeetings]);
 
   const filterOptions = [
     { value: "ALL", label: "All", count: counts.all },
@@ -1118,9 +1373,9 @@ const RecentMeetings = ({
   return (
     <section className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:min-h-[64px] sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100">
             <History size={21} className="text-gray-700" />
           </div>
 
@@ -1281,7 +1536,7 @@ const RecentMeetings = ({
       ) : (
         <div className="space-y-3">
           {displayedMeetings.map((meeting, index) => (
-            <RecentMeetingCard
+            <RecentMeetingTile
               key={
                 meeting?.id ??
                 meeting?.meetingId ??
@@ -1289,24 +1544,25 @@ const RecentMeetings = ({
               }
               meeting={meeting}
               onViewDetails={handleViewDetails}
-              onEditMeeting={onEditMeeting}
-              onRescheduleMeeting={onRescheduleMeeting}
-              onDuplicateMeeting={onDuplicateMeeting}
-              onCancelMeeting={onCancelMeeting}
-              onEditSeries={onEditSeries}
-              onSkipOccurrence={onSkipOccurrence}
-              onPauseSeries={onPauseSeries}
-              onDeleteSeries={onDeleteSeries}
             />
           ))}
 
-          <div className="flex flex-col items-center gap-3 pt-2">
-            <p className="text-xs text-gray-400">
-              Showing {displayedMeetings.length} of{" "}
-              {filteredMeetings.length} matching meetings
-            </p>
+          <p className="text-center text-xs text-gray-400">
+            Showing {displayedMeetings.length} of{" "}
+            {filteredMeetings.length} matching meetings
+          </p>
 
-            {filteredMeetings.length > 3 && (
+          <div className="flex flex-wrap justify-center gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setShowAllCompleted(true)}
+              className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+            >
+              View All Completed ({completedMeetings.length})
+              <ChevronDown size={16} />
+            </button>
+
+            {filteredMeetings.length > LIST_LIMIT && selectedFilter !== "COMPLETED" && (
               <button
                 type="button"
                 onClick={() => setShowAllMeetings(true)}
@@ -1318,6 +1574,25 @@ const RecentMeetings = ({
             )}
           </div>
         </div>
+      )}
+
+      {/* View All Completed modal */}
+      {showAllCompleted && (
+        <AllMeetingsModal
+          meetings={completedMeetings}
+          title="All Completed Meetings"
+          modalKey="completed"
+          onClose={() => setShowAllCompleted(false)}
+          onViewDetails={handleViewDetails}
+          onEditMeeting={onEditMeeting}
+          onRescheduleMeeting={onRescheduleMeeting}
+          onDuplicateMeeting={onDuplicateMeeting}
+          onCancelMeeting={onCancelMeeting}
+          onEditSeries={onEditSeries}
+          onSkipOccurrence={onSkipOccurrence}
+          onPauseSeries={onPauseSeries}
+          onDeleteSeries={onDeleteSeries}
+        />
       )}
 
       {/* View All modal */}

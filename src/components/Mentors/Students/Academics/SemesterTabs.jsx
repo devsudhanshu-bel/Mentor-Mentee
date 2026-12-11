@@ -1,6 +1,6 @@
 
 import React from "react";
-import { CheckCircle2, LockKeyhole, Plus } from "lucide-react";
+import { CheckCircle2, Circle, LockKeyhole } from "lucide-react";
 
 const SemesterTabs = ({
   selectedSemester,
@@ -60,7 +60,9 @@ const SemesterTabs = ({
                 ) : recorded ? (
                   <CheckCircle2 size={14} className="text-blue-500" />
                 ) : (
-                  <Plus size={14} className="text-blue-500" />
+                  // No record for this semester yet. A neutral marker, not a
+                  // "+" (it is a tab, not an add action).
+                  <Circle size={12} className="text-slate-300" aria-label="No record" />
                 )}
 
                 Semester {["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][number - 1]}

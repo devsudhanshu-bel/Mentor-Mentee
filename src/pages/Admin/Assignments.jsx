@@ -11,6 +11,7 @@ import AssignmentWorkspace from "../../components/Admin/Assignments/AssignmentWo
 import AddStudentModal from "../../components/Admin/Assignments/Students/AddStudentModal";
 
 import { getAssignmentContext } from "../../api/assignment.api";
+import { getFriendlyErrorMessage } from "../../utils/errorMessage";
 
 // ============================================================
 // EMPTY FILTER OPTIONS
@@ -161,9 +162,10 @@ const Assignments = () => {
         console.error("Assignment context error:", err);
 
         setError(
-          err?.response?.data?.message ||
-            err?.message ||
-            "Failed to load assignment data.",
+          getFriendlyErrorMessage(
+            err,
+            "Assignment data could not be loaded. The figures below may be out of date.",
+          ),
         );
       } finally {
         if (!cancelled) {
@@ -380,7 +382,7 @@ const Assignments = () => {
               <button
                 type="button"
                 onClick={() => setShowAddStudentsModal(true)}
-                className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 hover:shadow-md min-[480px]:w-auto sm:px-5"
+                className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 hover:shadow-md min-[480px]:w-auto sm:px-5"
               >
                 <Plus size={18} />
                 Add Students
@@ -392,7 +394,7 @@ const Assignments = () => {
             ================================================== */}
 
             <AssignmentBanner
-              term={selectedTerm}
+              term={selectedTerm || context?.term || null}
               academicYear={selectedAcademicYear}
               filters={filters}
               onTermChangeRequested={(result) => {
@@ -426,8 +428,19 @@ const Assignments = () => {
             ================================================== */}
 
             {error && (
-              <div className="min-w-0 break-words rounded-xl border border-red-200 bg-red-50 px-3 py-3 text-xs text-red-700 sm:px-4 sm:py-3 sm:text-sm">
-                {error}
+              <div
+                role="alert"
+                className="flex min-w-0 flex-wrap items-center justify-between gap-3 break-words rounded-xl border border-red-200 bg-red-50 px-3 py-3 text-xs text-red-700 sm:px-4 sm:py-3 sm:text-sm"
+              >
+                <span className="min-w-0">{error}</span>
+                <button
+                  type="button"
+                  onClick={handleRefresh}
+                  disabled={loading}
+                  className="shrink-0 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                >
+                  {loading ? "Retrying…" : "Retry"}
+                </button>
               </div>
             )}
 

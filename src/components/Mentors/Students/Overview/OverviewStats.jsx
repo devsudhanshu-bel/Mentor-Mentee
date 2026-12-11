@@ -32,8 +32,17 @@ const OverviewStats = ({ statistics = {}, student = {} }) => {
     },
     {
       title: "Internships",
+      // Show completed, but say when others are still in progress so a
+      // pending internship doesn't read as "nothing recorded".
       value: statistics.internships?.completed ?? 0,
-      subtitle: "Completed",
+      subtitle:
+        (statistics.internships?.total ?? 0) >
+        (statistics.internships?.completed ?? 0)
+          ? `Completed · ${
+              statistics.internships.total -
+              (statistics.internships.completed ?? 0)
+            } in progress`
+          : "Completed",
       icon: BriefcaseBusiness,
       color: "bg-orange-100 text-orange-600",
     },

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 
 import {
   Users,
@@ -7,8 +7,10 @@ import {
   UserX,
   CalendarCheck2,
   CalendarClock,
-  TrendingUp,
-  ArrowLeftRight,
+  FolderKanban,
+  CalendarX2,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 import StatCard from "./StatCard";
@@ -25,6 +27,25 @@ const KPICards = ({ kpis = {}, unsupportedMetrics = {} }) => {
   // Meeting metrics are available when the backend explicitly
   // marks them as supported.
   const meetingsAvailable = unsupportedMetrics.meetings === false;
+
+  // Week picker for "Mentors Without Meetings" (index 0 = this week).
+  const weeks = Array.isArray(kpis.mentorsWithoutMeetingsByWeek)
+    ? kpis.mentorsWithoutMeetingsByWeek
+    : [];
+  const [weekIndex, setWeekIndex] = useState(0);
+  const selectedWeek = weeks[Math.min(weekIndex, Math.max(weeks.length - 1, 0))];
+  const formatDay = (value, withMonth) =>
+    new Date(value).toLocaleDateString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "numeric",
+      ...(withMonth ? { month: "short" } : {}),
+    });
+  const weekLabel = selectedWeek
+    ? `${weekIndex === 0 ? "This week" : weekIndex === 1 ? "Last week" : `${weekIndex} weeks ago`} · ${formatDay(
+        selectedWeek.weekStart,
+        true,
+      )} – ${formatDay(new Date(selectedWeek.weekEnd).getTime() - 1, true)}`
+    : "This week";
 
   const stats = [
     {
@@ -90,23 +111,45 @@ const KPICards = ({ kpis = {}, unsupportedMetrics = {} }) => {
     },
 
     {
-      title: "Average Attendance",
+      title: "Mentors with Projects",
       value:
-        kpis.averageAttendance !== null &&
-        kpis.averageAttendance !== undefined
-          ? `${kpis.averageAttendance}%`
+        kpis.mentorsWithProjects !== null && kpis.mentorsWithProjects !== undefined
+          ? `${formatNumber(kpis.mentorsWithProjects)} / ${formatNumber(kpis.totalMentors)}`
           : "—",
-      subtitle: "Across active students",
-      icon: TrendingUp,
+      subtitle: "Have assigned at least one project",
+      icon: FolderKanban,
       iconBg: "bg-green-50",
       iconColor: "text-green-600",
     },
 
     {
-      title: "Pending Transfer Requests",
-      value: "0",
-      subtitle: "Transfer requests awaiting review",
-      icon: ArrowLeftRight,
+      // Weeks run Monday to Sunday (India time). Arrows pick the week.
+      title: "Mentors Without Meetings",
+      value: formatNumber(selectedWeek?.withoutMeetings ?? kpis.mentorsWithoutMeetingsThisWeek),
+      subtitle: weekLabel,
+      footer: weeks.length > 1 && (
+        <div className="mt-1.5 flex items-center gap-1">
+          <button
+            type="button"
+            aria-label="Previous week"
+            disabled={weekIndex >= weeks.length - 1}
+            onClick={() => setWeekIndex((i) => Math.min(i + 1, weeks.length - 1))}
+            className="flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+          >
+            <ChevronLeft size={13} />
+          </button>
+          <button
+            type="button"
+            aria-label="Next week"
+            disabled={weekIndex === 0}
+            onClick={() => setWeekIndex((i) => Math.max(i - 1, 0))}
+            className="flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+          >
+            <ChevronRight size={13} />
+          </button>
+        </div>
+      ),
+      icon: CalendarX2,
       iconBg: "bg-amber-50",
       iconColor: "text-amber-600",
     },

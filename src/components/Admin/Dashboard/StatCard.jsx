@@ -7,6 +7,7 @@ const StatCard = ({
   subtitle,
   iconBg = "bg-blue-50",
   iconColor = "text-blue-600",
+  footer = null,
 }) => {
   return (
     <div
@@ -64,6 +65,8 @@ const StatCard = ({
           <p className="mt-1 break-words text-[10px] leading-snug text-slate-400 sm:text-[11px]">
             {subtitle}
           </p>
+
+          {footer}
         </div>
       </div>
     </div>

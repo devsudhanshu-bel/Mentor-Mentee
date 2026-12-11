@@ -19,6 +19,9 @@ import {
   Calendar,
   X,
 } from "lucide-react";
+import DateRangePicker, { isInDateRange, formatDateRange } from "../../../common/DateRangePicker";
+import SearchableSelect from "../../../common/SearchableSelect";
+import { MentorSwitchSelect, useReopenableModal, buildStudentOptions } from "./MentorSwitch";
 
 // ==========================================================
 // HELPERS
@@ -457,6 +460,8 @@ const AllUpcomingMeetingsModal = ({
 }) => {
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
+  const [selectedStudent, setSelectedStudent] = useState("");
+  const studentOptions = useMemo(() => buildStudentOptions(meetings, getStudentName), [meetings]);
 
   const filteredMeetings = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -466,18 +471,22 @@ const AllUpcomingMeetingsModal = ({
 
       const matchesDate =
         !selectedDate ||
-        (date && getLocalDateKey(date) === selectedDate);
+        (date && isInDateRange(getLocalDateKey(date), selectedDate));
 
       const matchesSearch =
         !query || getSearchableText(meeting).includes(query);
 
-      return matchesDate && matchesSearch;
+      const matchesStudent =
+        !selectedStudent || getStudentName(meeting) === selectedStudent;
+
+      return matchesDate && matchesSearch && matchesStudent;
     });
-  }, [meetings, search, selectedDate]);
+  }, [meetings, search, selectedDate, selectedStudent]);
 
   const clearFilters = () => {
     setSearch("");
     setSelectedDate("");
+    setSelectedStudent("");
   };
 
   return (
@@ -519,7 +528,7 @@ const AllUpcomingMeetingsModal = ({
 
         {/* Filters and meeting list */}
         <div className="space-y-4 overflow-y-auto p-4 sm:p-5">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
             <div className="relative">
               <Search
                 size={17}
@@ -535,24 +544,22 @@ const AllUpcomingMeetingsModal = ({
                 className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
               />
             </div>
-
-            <div className="relative">
-              <Calendar
-                size={17}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              <MentorSwitchSelect
+                reopen={"upcoming"}
+                inputClassName="rounded-xl border-slate-200 py-3"
               />
-
-              <input
-                type="date"
-                value={selectedDate}
-                onChange={(event) => setSelectedDate(event.target.value)}
-                aria-label="Filter meetings by date"
-                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              <SearchableSelect
+                value={selectedStudent}
+                onChange={setSelectedStudent}
+                options={studentOptions}
+                placeholder="All students"
+                ariaLabel="Filter by student"
+                inputClassName="rounded-xl border-slate-200 py-3"
               />
-            </div>
+              <DateRangePicker value={selectedDate} onChange={setSelectedDate} direction="future" />
           </div>
 
-          {(search || selectedDate) && (
+          {(search || selectedDate || selectedStudent) && (
             <div className="flex justify-end">
               <button
                 type="button"
@@ -571,7 +578,7 @@ const AllUpcomingMeetingsModal = ({
 
             {selectedDate && (
               <span className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
-                {selectedDate}
+                {formatDateRange(selectedDate)}
               </span>
             )}
           </div>
@@ -638,7 +645,7 @@ const UpcomingMeetings = ({
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedDate, setSelectedDate] = useState("");
   const [search, setSearch] = useState("");
-  const [showAllMeetings, setShowAllMeetings] = useState(false);
+  const [showAllMeetings, setShowAllMeetings] = useReopenableModal("upcoming");
 
   // --------------------------------------------------------
   // SELECTED WEEK RANGE
@@ -682,7 +689,6 @@ const UpcomingMeetings = ({
 
         return (
           date &&
-          date >= now &&
           !isTerminalStatus(status) &&
           status !== "IN_PROGRESS"
         );
@@ -702,9 +708,11 @@ const UpcomingMeetings = ({
     return allUpcomingMeetings.filter((meeting) => {
       const date = getMeetingDate(meeting);
 
-      return date >= weekRange.start && date <= weekRange.end;
+      // This week also shows scheduled meetings whose date has passed
+      // (not yet marked completed/cancelled), so nothing scheduled is lost.
+      return (weekOffset === 0 || date >= weekRange.start) && date <= weekRange.end;
     });
-  }, [allUpcomingMeetings, weekRange]);
+  }, [allUpcomingMeetings, weekRange, weekOffset]);
 
   // --------------------------------------------------------
   // MAIN VIEW SEARCH AND DATE FILTERS
@@ -721,7 +729,7 @@ const UpcomingMeetings = ({
 
       const matchesDate =
         !selectedDate ||
-        (date && getLocalDateKey(date) === selectedDate);
+        (date && isInDateRange(getLocalDateKey(date), selectedDate));
 
       return matchesSearch && matchesDate;
     });
@@ -771,7 +779,7 @@ const UpcomingMeetings = ({
   return (
     <section className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:min-h-[64px] sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50">
             <CalendarDays size={21} className="text-blue-600" />
@@ -811,8 +819,9 @@ const UpcomingMeetings = ({
         </div>
       </div>
 
-      {/* Week navigation */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-gray-50/70 p-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* Filters: week picker, search and date in one box (like Recent) */}
+      <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
+      <div className="flex flex-col gap-3 border-b border-gray-100 pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
             Selected week
@@ -864,8 +873,8 @@ const UpcomingMeetings = ({
         </div>
       </div>
 
-      {/* Main search and date filters */}
-      <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
+      {/* Search and date */}
+      <div className="space-y-3">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div className="relative">
             <Search
@@ -883,20 +892,7 @@ const UpcomingMeetings = ({
             />
           </div>
 
-          <div className="relative">
-            <Calendar
-              size={17}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-            />
-
-            <input
-              type="date"
-              value={selectedDate}
-              onChange={(event) => setSelectedDate(event.target.value)}
-              aria-label="Select a meeting date"
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3 pl-10 pr-3 text-sm outline-none transition focus:border-blue-300 focus:bg-white focus:ring-2 focus:ring-blue-100"
-            />
-          </div>
+          <DateRangePicker value={selectedDate} onChange={setSelectedDate} direction="future" />
         </div>
 
         {(search || selectedDate) && (
@@ -914,6 +910,7 @@ const UpcomingMeetings = ({
             </button>
           </div>
         )}
+      </div>
       </div>
 
       {/* Error */}

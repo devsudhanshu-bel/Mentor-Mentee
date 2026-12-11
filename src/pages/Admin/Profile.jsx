@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { getFriendlyErrorMessage } from "../../utils/errorMessage";
 
 import AdminSidebar from "../../components/layouts/AdminSidebar";
 import AdminHeader from "../../components/layouts/AdminHeader";
@@ -66,13 +67,8 @@ const extractOverviewResponse = (response) => {
 |--------------------------------------------------------------------------
 */
 
-const getErrorMessage = (error, fallbackMessage) => {
-  return (
-    error?.response?.data?.message ||
-    error?.message ||
-    fallbackMessage
-  );
-};
+const getErrorMessage = (error, fallbackMessage) =>
+  getFriendlyErrorMessage(error, fallbackMessage);
 
 /*
 |--------------------------------------------------------------------------

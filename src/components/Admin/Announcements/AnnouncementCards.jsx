@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { getFriendlyErrorMessage } from "../../../utils/errorMessage";
 import { AlertTriangle, BookOpen, CalendarDays, Megaphone, RefreshCw, Users } from "lucide-react";
 import api from "../../api/axios";
 
@@ -37,7 +38,7 @@ export default function AnnouncementCards() {
       setItems(Array.isArray(payload) ? payload : Array.isArray(payload?.items) ? payload.items : []);
     } catch (err) {
       console.error("Failed to load dashboard announcements:", err);
-      setError(err?.response?.data?.message || "Announcements are temporarily unavailable.");
+      setError(getFriendlyErrorMessage(err, "Announcements are temporarily unavailable."));
     } finally {
       setLoading(false);
     }

@@ -15,7 +15,7 @@ const AdminBackButton = () => {
       className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-200 hover:text-slate-900"
     >
       <ChevronLeft size={18} />
-      <span>{directAdminRoute ? "Back to My Students" : "Back to Mentor"}</span>
+      <span>{directAdminRoute ? "Back to Students" : "Back to Mentor"}</span>
     </button>
   );
 };

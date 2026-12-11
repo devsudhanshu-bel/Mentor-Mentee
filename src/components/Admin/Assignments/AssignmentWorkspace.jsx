@@ -330,10 +330,13 @@ const AssignmentWorkspace = ({
           <div
             className="
               grid
-              grid-cols-[minmax(0,1fr)_56px_minmax(0,1fr)]
+              grid-cols-1
               items-stretch
-              gap-5
-              p-5
+              gap-4
+              p-3
+              sm:p-5
+              lg:grid-cols-[minmax(0,1fr)_56px_minmax(0,1fr)]
+              lg:gap-5
             "
           >
             {/* STUDENTS */}

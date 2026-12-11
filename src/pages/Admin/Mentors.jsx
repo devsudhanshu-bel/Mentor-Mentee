@@ -11,6 +11,7 @@ import MentorTableFilters from "../../components/Admin/Mentors/MentorTableFilter
 import MentorTable from "../../components/Admin/Mentors/MentorTable";
 
 import { getMentors } from "../../api/mentor.api";
+import { generateMentorsReport } from "../../utils/generateMentorsReport";
 
 const Mentors = () => {
   // ========================================================
@@ -70,7 +71,8 @@ const Mentors = () => {
       const result = await getMentors({
         search,
         departmentId,
-        status,
+        // "Most meetings conducted" is a sort, not a status filter.
+        status: status === "MOST_MEETINGS" ? "" : status,
         workload,
       });
 
@@ -121,11 +123,23 @@ const Mentors = () => {
 
   const safePage = Math.min(currentPage, totalPages);
 
+  // Sort by meetings conducted (highest first) across all mentors when that
+  // option is picked in the Status dropdown.
+  const orderedMentors = useMemo(
+    () =>
+      status === "MOST_MEETINGS"
+        ? [...mentors].sort(
+            (a, b) => (Number(b.meetings) || 0) - (Number(a.meetings) || 0),
+          )
+        : mentors,
+    [mentors, status],
+  );
+
   const paginatedMentors = useMemo(() => {
     const start = (safePage - 1) * rowsPerPage;
 
-    return mentors.slice(start, start + rowsPerPage);
-  }, [mentors, safePage, rowsPerPage]);
+    return orderedMentors.slice(start, start + rowsPerPage);
+  }, [orderedMentors, safePage, rowsPerPage]);
 
   // ========================================================
   // RENDER
@@ -252,6 +266,23 @@ const Mentors = () => {
             workload={workload}
             setWorkload={setWorkload}
             departments={departments}
+            exportDisabled={loading || mentors.length === 0}
+            onExport={() =>
+              generateMentorsReport(orderedMentors, {
+                filtersLabel: [
+                  search && `search "${search}"`,
+                  departmentId &&
+                    `department ${departments.find((d) => d.id === departmentId)?.name || departmentId}`,
+                  status &&
+                    (status === "MOST_MEETINGS"
+                      ? "sorted by meetings conducted"
+                      : `status ${status}`),
+                  workload && `workload ${workload}`,
+                ]
+                  .filter(Boolean)
+                  .join(", "),
+              })
+            }
           />
 
           {/* ==================================================

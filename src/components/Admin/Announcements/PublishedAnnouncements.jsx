@@ -1,5 +1,6 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { getFriendlyErrorMessage } from "../../../utils/errorMessage";
 import {
   List,
   Search,
@@ -156,9 +157,10 @@ const PublishedAnnouncements = ({ announcements = [] }) => {
       console.error("Failed to load announcements:", err);
 
       setError(
-        err?.response?.data?.message ||
-          err?.message ||
-          "Unable to load announcements."
+        getFriendlyErrorMessage(
+          err,
+          "Announcements could not be loaded right now. Please try again."
+        )
       );
     } finally {
       setLoading(false);
