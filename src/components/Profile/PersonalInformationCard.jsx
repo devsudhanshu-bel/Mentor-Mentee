@@ -192,13 +192,12 @@ const PersonalInformationCard = () => {
               </label>
 
               <input
-                type="text"
-                name="fullName"
-                value={profileData.fullName || ""}
-                onChange={handleChange}
-                disabled={profileExists && !isEditing}
-                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50 disabled:text-slate-600"
-              />
+  type="text"
+  name="fullName"
+  value={profileData.fullName || ""}
+  readOnly
+  className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none bg-slate-100 text-slate-500 cursor-not-allowed"
+/>
             </div>
 
             {/* ================= Register Number ================= */}
@@ -209,13 +208,12 @@ const PersonalInformationCard = () => {
               </label>
 
               <input
-                type="text"
-                name="registerNumber"
-                value={profileData.registerNumber || ""}
-                onChange={handleChange}
-                disabled={profileExists && !isEditing}
-                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none disabled:bg-slate-50"
-              />
+  type="text"
+  name="registerNumber"
+  value={profileData.registerNumber || ""}
+  readOnly
+  className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none bg-slate-100 text-slate-500 cursor-not-allowed"
+/>
             </div>
 
             {/* ================= Date Of Birth ================= */}
