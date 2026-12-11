@@ -10,11 +10,18 @@ const StudentsPerMentor = ({ mentors = [] }) => {
     ...visibleMentors.map((mentor) => mentor.students || 0),
   );
 
+  const axisTicks = [
+    0,
+    Math.round(maxStudents / 3),
+    Math.round((maxStudents * 2) / 3),
+    maxStudents,
+  ];
+
   return (
-    <div className="flex h-[420px] min-w-0 flex-col rounded-3xl border border-slate-200 bg-white p-3 shadow-sm sm:p-6">
+    <div className="flex h-[420px] min-w-0 flex-col rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
       {/* ================= Header ================= */}
 
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-2 sm:mb-8">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2 sm:mb-7">
         <h2 className="text-[16px] font-semibold text-slate-800 sm:text-lg">
           Students per Mentor
         </h2>
@@ -39,17 +46,17 @@ const StudentsPerMentor = ({ mentors = [] }) => {
           visibleMentors.map((mentor) => (
             <div
               key={mentor.id}
-              className="grid grid-cols-[150px_1fr_38px] items-center gap-5"
+              className="grid grid-cols-[minmax(88px,112px)_minmax(0,1fr)_32px] items-center gap-3 sm:grid-cols-[140px_minmax(0,1fr)_36px] sm:gap-4"
             >
               <p
-                className="text-[13px] font-medium text-slate-700 truncate"
+                className="min-w-0 truncate text-[13px] font-medium text-slate-700"
                 title={mentor.name}
               >
                 {mentor.name}
               </p>
 
-              <div className="relative">
-                <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div className="min-w-0">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
                     className="h-full rounded-full bg-blue-600 transition-all duration-500"
                     style={{
@@ -62,7 +69,7 @@ const StudentsPerMentor = ({ mentors = [] }) => {
                 </div>
               </div>
 
-              <span className="text-sm font-bold text-slate-700 text-right">
+              <span className="text-right text-sm font-bold tabular-nums text-slate-700">
                 {mentor.students}
               </span>
             </div>
@@ -72,16 +79,17 @@ const StudentsPerMentor = ({ mentors = [] }) => {
 
       {/* ================= Axis ================= */}
 
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_32px] gap-2 sm:mt-8 sm:grid-cols-[150px_minmax(0,1fr)_38px] sm:gap-5">
-        <div className="col-start-2 flex min-w-0 justify-between text-[11px] text-slate-400">
-          <span>0</span>
-          <span>{Math.round(maxStudents / 3)}</span>
-          <span>{Math.round((maxStudents * 2) / 3)}</span>
-          <span>{maxStudents}</span>
+      <div className="mt-5 grid grid-cols-[minmax(88px,112px)_minmax(0,1fr)_32px] items-start gap-x-3 gap-y-2 border-t border-slate-100 pt-3 sm:mt-6 sm:grid-cols-[140px_minmax(0,1fr)_36px] sm:gap-x-4">
+        <div className="col-start-2 flex min-w-0 items-center justify-between text-[11px] font-medium tabular-nums text-slate-400">
+          {axisTicks.map((tick, index) => (
+            <span key={`${tick}-${index}`} className="leading-none">
+              {tick}
+            </span>
+          ))}
         </div>
 
-        <div className="col-start-2 mt-1 flex justify-center">
-          <span className="whitespace-nowrap text-[11px] font-medium text-slate-500">
+        <div className="col-start-2 flex justify-center">
+          <span className="text-center text-[11px] font-medium text-slate-500">
             Number of Students
           </span>
         </div>

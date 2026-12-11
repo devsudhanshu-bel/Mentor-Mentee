@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   Search,
   Menu,
-  Bell,
   ChevronDown,
   UserRound,
   LogOut,
@@ -607,22 +606,8 @@ const MentorHeader = () => {
         )}
       </div>
 
-      {/* NOTIFICATIONS AND PROFILE */}
-      <div className="ml-1 flex shrink-0 items-center gap-2 sm:ml-4 sm:gap-4">
-        <button
-          type="button"
-          aria-label="Notifications"
-          title="Notifications"
-          onClick={() => {
-            // Notification functionality will be connected separately.
-          }}
-          className="relative flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 hover:text-blue-600 sm:h-11 sm:w-11"
-        >
-          <Bell size={20} />
-        </button>
-
-        <div className="hidden h-10 w-px bg-slate-200 sm:block" />
-
+      {/* PROFILE */}
+      <div className="ml-2 flex shrink-0 items-center sm:ml-4">
         <div className="relative">
           <button
             type="button"
