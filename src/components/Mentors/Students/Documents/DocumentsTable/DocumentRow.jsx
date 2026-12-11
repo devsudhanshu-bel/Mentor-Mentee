@@ -297,7 +297,7 @@ const DocumentRow = ({
           {(isOpening || isDownloading) && (
             <LoaderCircle
               size={14}
-              className="animate-spin text-blue-600"
+              className="animate-spin text-accent"
             />
           )}
 

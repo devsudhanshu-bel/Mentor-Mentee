@@ -91,7 +91,7 @@ const StudentDocumentsTable = ({
   ];
 
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <section className="overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-sm">
       {/* HEADER */}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
@@ -112,7 +112,7 @@ const StudentDocumentsTable = ({
             aria-expanded={showSearch}
             className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[10px] font-medium transition ${
               showSearch || searchTerm
-                ? "border-blue-200 bg-blue-50 text-blue-700"
+                ? "border-blue-200 bg-blue-50 text-accent"
                 : "border-slate-200 text-slate-600 hover:bg-slate-50"
             }`}
           >
@@ -126,7 +126,7 @@ const StudentDocumentsTable = ({
             aria-expanded={showFilters}
             className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[10px] font-medium transition ${
               showFilters || hasFilters
-                ? "border-blue-200 bg-blue-50 text-blue-700"
+                ? "border-blue-200 bg-blue-50 text-accent"
                 : "border-slate-200 text-slate-600 hover:bg-slate-50"
             }`}
           >
@@ -194,7 +194,7 @@ const StudentDocumentsTable = ({
               onChange={(event) =>
                 onCategoryChange?.(event.target.value)
               }
-              className="w-full rounded-md border border-slate-200 bg-white px-2.5 py-2 text-[11px] text-slate-700 outline-none focus:border-blue-300"
+              className="w-full rounded-md border border-slate-200 bg-surface px-2.5 py-2 text-[11px] text-slate-700 outline-none focus:border-blue-300"
             >
               <option value="">All categories</option>
 
@@ -231,7 +231,7 @@ const StudentDocumentsTable = ({
               onChange={(event) =>
                 onFileTypeChange?.(event.target.value)
               }
-              className="w-full rounded-md border border-slate-200 bg-white px-2.5 py-2 text-[11px] text-slate-700 outline-none focus:border-blue-300"
+              className="w-full rounded-md border border-slate-200 bg-surface px-2.5 py-2 text-[11px] text-slate-700 outline-none focus:border-blue-300"
             >
               <option value="">All file types</option>
 
@@ -315,7 +315,7 @@ const StudentDocumentsTable = ({
                     <button
                       type="button"
                       onClick={clearFilters}
-                      className="mt-3 text-[10px] font-semibold text-blue-600 hover:underline"
+                      className="mt-3 text-[10px] font-semibold text-accent hover:underline"
                     >
                       Clear filters
                     </button>

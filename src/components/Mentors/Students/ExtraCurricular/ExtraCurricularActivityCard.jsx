@@ -214,7 +214,7 @@ const ExtraCurricularActivityCard = ({
   // ==========================================================
 
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+    <article className="rounded-xl border border-slate-200 bg-surface p-4 shadow-sm transition-shadow hover:shadow-md">
 
       {/* ACTIVITY HEADER */}
 
@@ -225,7 +225,7 @@ const ExtraCurricularActivityCard = ({
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50">
             <FileText
               size={21}
-              className="text-blue-600"
+              className="text-accent"
             />
           </div>
 
@@ -301,7 +301,7 @@ const ExtraCurricularActivityCard = ({
             type="button"
             onClick={handleOpenDocument}
             disabled={isOpening}
-            className="inline-flex items-center gap-1 text-blue-600 transition hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-1 text-accent transition hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isOpening ? (
               <LoaderCircle

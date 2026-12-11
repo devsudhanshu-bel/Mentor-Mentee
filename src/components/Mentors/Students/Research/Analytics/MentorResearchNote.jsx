@@ -7,7 +7,7 @@ import {
 
 const MentorResearchNote = () => {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-surface shadow-sm">
       {/* ================= Header ================= */}
 
       <div className="flex items-center justify-between border-b border-slate-100 p-5">
@@ -38,7 +38,7 @@ const MentorResearchNote = () => {
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100">
             <UserRound
               size={18}
-              className="text-blue-600"
+              className="text-accent"
             />
           </div>
 

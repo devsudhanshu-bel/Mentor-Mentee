@@ -1,20 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, LayoutGrid, List } from "lucide-react";
 
 import MentorSidebar from "../../../components/layouts/MentorSidebar";
 import MentorHeader from "../../../components/layouts/MentorHeader";
 
 // Mentor Dashboard components
-import WelcomeBanner from "../../../components/Mentors/Dashboard/WelcomeBanner";
-import TodaysSchedule from "../../../components/Mentors/Dashboard/TodaysSchedule";
-import UpcomingDeadlines from "../../../components/Mentors/Dashboard/UpcomingDeadlines";
-import MentoringAttendancePanel from "../../../components/Mentors/Dashboard/MentoringAttendancePanel";
-import MentorAnnouncementsCard from "../../../components/Mentors/Dashboard/MentorAnnouncementsCard";
 
 // Students components
 import StudentFilters from "../../../components/Mentors/Students/List/StudentFilters";
 import StudentGridHeader from "../../../components/Mentors/Students/List/StudentGridHeader";
 import StudentCard from "../../../components/Mentors/Students/List/StudentCard";
+import StudentTable from "../../../components/Mentors/Students/List/StudentTable";
 
 import api from "../../../api/axios";
 
@@ -43,6 +39,22 @@ const Students = () => {
   // ==========================================================
 
   const [sortBy, setSortBy] = useState("name-asc");
+  // Grid or table view, remembered between visits.
+  const [view, setView] = useState(() => {
+    try {
+      return localStorage.getItem("mentorStudentsView") || "grid";
+    } catch {
+      return "grid";
+    }
+  });
+  const changeView = (next) => {
+    setView(next);
+    try {
+      localStorage.setItem("mentorStudentsView", next);
+    } catch {
+      /* ignore */
+    }
+  };
   const [currentPage, setCurrentPage] = useState(1);
 
   // ==========================================================
@@ -221,52 +233,35 @@ const Students = () => {
   // ==========================================================
 
   return (
-    <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
+    <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-bg">
       {/* Sidebar */}
 
       <MentorSidebar />
 
       {/* Main Content */}
 
-      <div className="ml-0 min-h-screen min-w-0 w-full lg:ml-[290px] lg:w-[calc(100%-290px)]">
+      <div className="ml-0 min-h-screen min-w-0 w-full lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">
         <MentorHeader />
 
-        <main className="w-full min-w-0 space-y-4 p-3 sm:p-4 md:p-5 lg:p-6">
-          {/* Dashboard Welcome Banner */}
-
-          <WelcomeBanner />
-
-          {/* Today's Schedule and Upcoming Deadlines */}
-
-          <section className="grid min-w-0 grid-cols-1 items-stretch gap-4 xl:grid-cols-2">
-            <TodaysSchedule />
-            <UpcomingDeadlines />
-          </section>
-
-          {/* Mentor announcements and attendance share the desktop row. */}
-
-          <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 xl:grid-cols-2">
-            <MentorAnnouncementsCard />
-            <MentoringAttendancePanel />
-          </div>
-
-          {/* My Students */}
+        <main className="mx-auto w-full min-w-0 max-w-[1400px] space-y-5 p-4 sm:p-6 lg:p-8">
+          {/* My Students (dashboard widgets now live on /mentor/dashboard) */}
 
           <section id="my-students" className="min-w-0 space-y-4">
             {/* Students Heading */}
 
             <div className="flex min-w-0 flex-col justify-between gap-2 sm:flex-row sm:items-center">
               <div>
-                <h2 className="text-xl font-bold text-slate-800">
-                  My Students
-                </h2>
-
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="text-sm text-fg-muted">
                   Manage and track the progress of your assigned mentees.
                 </p>
               </div>
 
-              <span className="inline-flex w-fit items-center rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
+              <div className="flex items-center gap-2">
+              <div className="inline-flex rounded-lg border border-line bg-surface p-0.5" role="group" aria-label="View">
+                <button type="button" aria-pressed={view === "grid"} title="Grid view" aria-label="Grid view" onClick={() => changeView("grid")} className={`rounded-md p-1.5 ${view === "grid" ? "bg-accent-soft text-accent" : "text-fg-subtle hover:text-fg"}`}><LayoutGrid size={16} /></button>
+                <button type="button" aria-pressed={view === "table"} title="Table view" aria-label="Table view" onClick={() => changeView("table")} className={`rounded-md p-1.5 ${view === "table" ? "bg-accent-soft text-accent" : "text-fg-subtle hover:text-fg"}`}><List size={16} /></button>
+              </div>
+              <span className="inline-flex w-fit items-center rounded-full bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent">
                 {loading
                   ? "Loading students..."
                   : `${filteredStudents.length} ${filteredStudents.length === 1
@@ -274,6 +269,7 @@ const Students = () => {
                     : "students"
                   } shown`}
               </span>
+              </div>
             </div>
 
             {/* Student Filters */}
@@ -301,7 +297,7 @@ const Students = () => {
             {/* Loading State */}
 
             {loading && (
-              <section className="flex min-h-[250px] min-w-0 items-center justify-center rounded-2xl border border-slate-200 bg-white px-3 sm:px-5">
+              <section className="flex min-h-[250px] min-w-0 items-center justify-center rounded-2xl border border-slate-200 bg-surface px-3 sm:px-5">
                 <div className="text-center">
                   <div className="mx-auto mb-3 h-9 w-9 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
 
@@ -319,7 +315,7 @@ const Students = () => {
             {/* Error State */}
 
             {!loading && error && (
-              <section className="flex min-h-[250px] min-w-0 items-center justify-center rounded-2xl border border-red-100 bg-white px-4 sm:px-5">
+              <section className="flex min-h-[250px] min-w-0 items-center justify-center rounded-2xl border border-red-100 bg-surface px-4 sm:px-5">
                 <div className="text-center">
                   <h3 className="text-base font-semibold text-red-600">
                     Unable to load students
@@ -345,7 +341,7 @@ const Students = () => {
             {!loading &&
               !error &&
               filteredStudents.length === 0 && (
-                <section className="flex min-h-[250px] min-w-0 items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 sm:px-5">
+                <section className="flex min-h-[250px] min-w-0 items-center justify-center rounded-2xl border border-slate-200 bg-surface px-4 sm:px-5">
                   <div className="text-center">
                     <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100">
                       <svg
@@ -383,7 +379,7 @@ const Students = () => {
                       <button
                         type="button"
                         onClick={handleResetFilters}
-                        className="mt-4 rounded-lg border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50"
+                        className="mt-4 rounded-lg border border-blue-200 px-4 py-2 text-sm font-semibold text-accent transition hover:bg-blue-50"
                       >
                         Reset Filters
                       </button>
@@ -397,6 +393,9 @@ const Students = () => {
             {!loading &&
               !error &&
               filteredStudents.length > 0 && (
+                view === "table" ? (
+                  <StudentTable students={currentStudents} />
+                ) : (
                 <section className="grid min-w-0 grid-cols-1 items-stretch gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
                   {currentStudents.map((student) => (
                     <StudentCard
@@ -405,6 +404,7 @@ const Students = () => {
                     />
                   ))}
                 </section>
+                )
               )}
 
             {/* Pagination */}
@@ -414,7 +414,7 @@ const Students = () => {
               filteredStudents.length > 0 && (
                 <nav
                   aria-label="Student pagination"
-                  className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                  className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-surface px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5"
                 >
                   <p className="text-[12px] text-slate-500">
                     Showing{" "}
@@ -426,7 +426,7 @@ const Students = () => {
                       {lastItem}
                     </span>{" "}
                     of{" "}
-                    <span className="font-semibold text-blue-600">
+                    <span className="font-semibold text-accent">
                       {filteredStudents.length}
                     </span>{" "}
                     students

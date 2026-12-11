@@ -16,7 +16,7 @@ import MeetingDateBadge from "./MeetingDateBadge";
 // =========================================================
 
 const badgeColors = {
-  "In Person": "bg-blue-50 text-blue-600",
+  "In Person": "bg-blue-50 text-accent",
   Recurring: "bg-emerald-50 text-emerald-600",
   Online: "bg-violet-50 text-violet-600",
 };
@@ -137,7 +137,7 @@ const MeetingListItem = ({
   // -------------------------------------------------------
 
   return (
-    <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3 transition-all duration-300 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4">
+    <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-slate-200 bg-surface px-3 py-3 transition-all duration-300 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4">
       {/* LEFT SECTION */}
       <div className="flex min-w-0 flex-1 items-start gap-2 sm:gap-3">
         <MeetingDateBadge
@@ -166,7 +166,7 @@ const MeetingListItem = ({
 
           {/* TIME AND TYPE */}
           <div className="mb-1 flex flex-wrap items-center gap-2">
-            <p className="break-words text-[11px] font-semibold text-blue-600 sm:text-[12px]">
+            <p className="break-words text-[11px] font-semibold text-accent sm:text-[12px]">
               {meeting?.time || "Time not specified"}
             </p>
 
@@ -236,7 +236,7 @@ const MeetingListItem = ({
           type="button"
           onClick={() => invokeAction(onStartMeeting)}
           disabled={isTerminal}
-          className="min-w-0 flex-1 cursor-pointer whitespace-normal rounded-lg border border-blue-300 px-3 py-2 text-[11px] font-medium text-blue-600 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none sm:whitespace-nowrap sm:py-1.5 sm:text-[12px]"
+          className="min-w-0 flex-1 cursor-pointer whitespace-normal rounded-lg border border-blue-300 px-3 py-2 text-[11px] font-medium text-accent transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none sm:whitespace-nowrap sm:py-1.5 sm:text-[12px]"
         >
           {isTerminal
             ? isCompleted
@@ -269,7 +269,7 @@ const MeetingListItem = ({
           {menuOpen && (
             <div
               role="menu"
-              className="absolute right-0 top-11 z-50 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
+              className="absolute right-0 top-11 z-50 w-56 rounded-xl border border-slate-200 bg-surface p-2 shadow-xl"
             >
               {/* VIEW DETAILS */}
               <button

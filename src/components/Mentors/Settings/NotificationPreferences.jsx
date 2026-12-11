@@ -8,7 +8,7 @@ const Toggle = ({ enabled = false }) => {
       }`}
     >
       <span
-        className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition ${
+        className={`absolute top-0.5 h-4 w-4 rounded-full bg-surface transition ${
           enabled ? "left-[18px]" : "left-0.5"
         }`}
       />
@@ -18,11 +18,11 @@ const Toggle = ({ enabled = false }) => {
 
 const NotificationPreferences = () => {
   return (
-    <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+    <section className="min-w-0 rounded-xl border border-slate-200 bg-surface p-3 shadow-sm sm:p-4">
       {/* Header */}
       <div className="mb-4 min-w-0">
         <div className="flex items-center gap-2">
-          <Bell size={17} className="shrink-0 text-blue-600" />
+          <Bell size={17} className="shrink-0 text-accent" />
 
           <h2 className="text-[15px] font-semibold text-slate-800">
             Notification Preferences

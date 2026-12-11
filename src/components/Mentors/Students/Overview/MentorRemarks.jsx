@@ -2,14 +2,14 @@ import { User } from "lucide-react";
 
 const MentorRemarks = () => {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm h-[320px]">
+    <div className="rounded-xl border border-slate-200 bg-surface p-4 shadow-sm h-[320px]">
       {/* ================= Header ================= */}
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-[14px] font-semibold text-slate-800">
           Mentor Remarks
         </h3>
 
-        <button className="text-[11px] font-medium text-blue-600 transition hover:text-blue-700">
+        <button className="text-[11px] font-medium text-accent transition hover:text-accent">
           View All
         </button>
       </div>

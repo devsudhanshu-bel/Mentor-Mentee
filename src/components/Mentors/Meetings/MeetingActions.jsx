@@ -20,7 +20,7 @@ const MeetingActions = ({
         description="Schedule a one-on-one meeting at a specific date and time."
         buttonText="Schedule Meeting"
         iconBg="bg-blue-50"
-        iconColor="text-blue-600"
+        iconColor="text-accent"
         buttonColor="bg-blue-600"
         onClick={onScheduleMeeting}
       />

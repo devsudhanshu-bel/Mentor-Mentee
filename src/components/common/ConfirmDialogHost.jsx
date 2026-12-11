@@ -34,7 +34,7 @@ const ConfirmDialogHost = () => {
 
   return (
     <div
-      className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/40 p-4"
+      className="fixed inset-0 z-[10000] flex items-center justify-center bg-ink/40 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) close(false);
       }}
@@ -44,7 +44,7 @@ const ConfirmDialogHost = () => {
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-message"
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-2xl bg-surface p-6 shadow-xl"
       >
         <h2
           id="confirm-dialog-title"

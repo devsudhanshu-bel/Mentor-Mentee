@@ -27,7 +27,7 @@ const SemesterTabs = ({
     });
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-surface shadow-sm">
       <div className="grid min-w-[720px] grid-cols-8">
         {availableSemesters.map((number) => {
           const selected = selectedSemester === number;
@@ -48,7 +48,7 @@ const SemesterTabs = ({
                   ? "bg-[#0B63F6] text-white"
                   : locked
                     ? "cursor-not-allowed bg-slate-50 text-slate-400"
-                    : "text-slate-600 hover:bg-blue-50 hover:text-blue-700",
+                    : "text-slate-600 hover:bg-blue-50 hover:text-accent",
               ].join(" ")}
             >
               <span className="flex items-center gap-1.5">

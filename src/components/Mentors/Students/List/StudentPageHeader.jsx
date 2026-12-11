@@ -2,7 +2,7 @@ import StudentsBanner from "../../../../assets/my-students.webp";
 
 const StudentPageHeader = () => {
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <section className="overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-sm">
       <img
         src={StudentsBanner}
         alt="My Students Banner"

@@ -1,7 +1,7 @@
 
 const typeStyles = {
   "Research Paper": "bg-violet-100 text-violet-700",
-  Conference: "bg-blue-100 text-blue-700",
+  Conference: "bg-blue-100 text-accent",
   Project: "bg-orange-100 text-orange-700",
   Patent: "bg-green-100 text-green-700",
 };

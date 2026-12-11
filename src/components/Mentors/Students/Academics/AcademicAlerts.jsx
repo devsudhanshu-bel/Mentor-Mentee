@@ -25,7 +25,7 @@ const alerts = [
     title: "Assignment Due",
     description: "Mini Project report due in 3 days.",
     icon: Clock3,
-    color: "bg-blue-100 text-blue-600",
+    color: "bg-blue-100 text-accent",
   },
   {
     id: 4,
@@ -38,7 +38,7 @@ const alerts = [
 
 const AcademicAlerts = () => {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+    <div className="rounded-xl border border-slate-200 bg-surface p-3 shadow-sm">
       {/* Header */}
       <div className="mb-3">
         <h3 className="text-[13px] font-semibold text-slate-800">
@@ -79,7 +79,7 @@ const AcademicAlerts = () => {
         })}
       </div>
 
-      <button className="mt-3 w-full rounded-lg border border-slate-200 py-2 text-[11px] font-medium text-blue-600 transition hover:bg-slate-50">
+      <button className="mt-3 w-full rounded-lg border border-slate-200 py-2 text-[11px] font-medium text-accent transition hover:bg-slate-50">
         View All Alerts
       </button>
     </div>

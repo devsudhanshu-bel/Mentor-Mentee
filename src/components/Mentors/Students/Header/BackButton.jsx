@@ -7,7 +7,7 @@ const BackButton = () => {
   return (
     <button
       onClick={() => navigate("/mentor/students")}
-      className="flex items-center gap-1.5 text-[13px] font-medium text-slate-600 transition hover:text-blue-600"
+      className="flex items-center gap-1.5 text-[13px] font-medium text-slate-600 transition hover:text-accent"
     >
       <ChevronLeft size={16} />
       Back to My Students

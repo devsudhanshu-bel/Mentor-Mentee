@@ -175,7 +175,7 @@ const Overview = () => {
 
       {/* ================= Main Content ================= */}
 
-      <div className="ml-0 min-h-screen w-full min-w-0 lg:ml-[290px] lg:w-[calc(100%-290px)]">
+      <div className="ml-0 min-h-screen w-full min-w-0 lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">
         {isAdminRoute ? <AdminHeader /> : <MentorHeader />}
 
         <main className="w-full min-w-0 space-y-4 p-3 sm:space-y-5 sm:p-4 md:p-5 lg:p-6">
@@ -205,7 +205,7 @@ const Overview = () => {
 
           {loading && (
             <div
-              className="rounded-xl border border-slate-200 bg-white p-6"
+              className="rounded-xl border border-slate-200 bg-surface p-6"
               role="status"
             >
               <div className="flex items-center gap-3">

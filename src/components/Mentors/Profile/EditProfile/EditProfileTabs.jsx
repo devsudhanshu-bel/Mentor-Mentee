@@ -33,7 +33,7 @@ const EditProfileTabs = ({
   setActiveTab,
 }) => {
   return (
-    <div className="border-b border-slate-200 bg-white px-3 sm:px-5 lg:px-7">
+    <div className="border-b border-slate-200 bg-surface px-3 sm:px-5 lg:px-7">
       <div className="flex gap-2 overflow-x-auto py-3 sm:py-4">
         {tabItems.map((tab) => {
           const Icon = tab.icon;
@@ -52,7 +52,7 @@ const EditProfileTabs = ({
                 ${
                   active
                     ? "bg-blue-600 text-white shadow-lg"
-                    : "border border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                    : "border border-slate-200 bg-surface text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-accent"
                 }
               `}
             >

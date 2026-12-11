@@ -333,7 +333,7 @@ const RecurringMeetingModal = ({
   if (!open) return null;
 
   const inputClass =
-    "h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-[13px] text-slate-800 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:bg-slate-100";
+    "h-10 w-full rounded-lg border border-slate-300 bg-surface px-3 text-[13px] text-slate-800 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:bg-slate-100";
 
   const labelClass =
     "mb-1 block text-[12px] font-medium text-slate-700";
@@ -346,10 +346,10 @@ const RecurringMeetingModal = ({
             handleClose();
           }
         }}
-        className="fixed inset-0 z-[9998] bg-black/40 backdrop-blur-[2px]"
+        className="fixed inset-0 z-[9998] bg-ink/40 backdrop-blur-[2px]"
       />
 
-      <div className="fixed left-1/2 top-1/2 z-[9999] flex max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl sm:max-h-[90vh] sm:w-[calc(100%-2rem)] sm:rounded-2xl">
+      <div className="fixed left-1/2 top-1/2 z-[9999] flex max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-2xl sm:max-h-[90vh] sm:w-[calc(100%-2rem)] sm:rounded-2xl">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-3 py-3 sm:items-center sm:px-5 sm:py-4">
           <div>
@@ -752,7 +752,7 @@ const RecurringMeetingModal = ({
           </div>
 
           {/* Footer */}
-          <div className="flex flex-col-reverse gap-2 border-t border-slate-200 bg-white px-3 py-3 sm:flex-row sm:items-center sm:justify-end sm:gap-3 sm:px-5 sm:py-4">
+          <div className="flex flex-col-reverse gap-2 border-t border-slate-200 bg-surface px-3 py-3 sm:flex-row sm:items-center sm:justify-end sm:gap-3 sm:px-5 sm:py-4">
             <button
               type="button"
               onClick={handleClose}

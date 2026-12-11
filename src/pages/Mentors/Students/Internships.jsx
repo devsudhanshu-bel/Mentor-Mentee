@@ -220,7 +220,7 @@ const statusClass = (status) => {
   }
 
   if (status === "ONGOING") {
-    return "bg-blue-50 text-blue-700";
+    return "bg-blue-50 text-accent";
   }
 
   if (status?.startsWith("PENDING")) {
@@ -478,7 +478,7 @@ const Internships = () => {
       id: "total",
       icon: BriefcaseBusiness,
       iconBg: "bg-blue-100",
-      iconColor: "text-blue-600",
+      iconColor: "text-accent",
       title: "Total Internships",
       value: internships.length,
       subtitle: "All records",
@@ -611,7 +611,7 @@ const Internships = () => {
     <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
       {isAdminRoute ? <AdminSidebar /> : <MentorSidebar />}
 
-      <div className="min-h-screen min-w-0 w-full lg:ml-[290px] lg:w-[calc(100%-290px)]">
+      <div className="min-h-screen min-w-0 w-full lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">
         {isAdminRoute ? <AdminHeader /> : <MentorHeader />}
 
         <main className="min-w-0 space-y-4 p-3 sm:p-4 md:p-5 lg:p-6">
@@ -623,7 +623,7 @@ const Internships = () => {
                 type="button"
                 onClick={refresh}
                 disabled={loading || refreshing}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-surface px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
               >
                 <RefreshCw
                   size={16}
@@ -688,7 +688,7 @@ const Internships = () => {
             </aside>
 
             <div className="min-w-0 space-y-4">
-              <div className="min-w-0 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <div className="min-w-0 overflow-x-auto rounded-2xl border border-slate-200 bg-surface shadow-sm">
                 {isAdminRoute ? <AdminStudentTabs /> : <StudentTabs />}
               </div>
 
@@ -810,7 +810,7 @@ function InternshipDocumentLink({ document: file }) {
       <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
         <FileText
           size={17}
-          className="shrink-0 text-blue-600"
+          className="shrink-0 text-accent"
         />
 
         <div className="min-w-0 flex-1">
@@ -828,7 +828,7 @@ function InternshipDocumentLink({ document: file }) {
           onClick={handleOpen}
           disabled={opening || downloading}
           title="Open document"
-          className="rounded-lg p-2 text-slate-500 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-50"
+          className="rounded-lg p-2 text-slate-500 hover:bg-blue-50 hover:text-accent disabled:opacity-50"
         >
           {opening ? (
             <RefreshCw size={16} className="animate-spin" />
@@ -842,7 +842,7 @@ function InternshipDocumentLink({ document: file }) {
           onClick={handleDownload}
           disabled={opening || downloading}
           title="Download document"
-          className="rounded-lg p-2 text-slate-500 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-50"
+          className="rounded-lg p-2 text-slate-500 hover:bg-blue-50 hover:text-accent disabled:opacity-50"
         >
           {downloading ? (
             <RefreshCw size={16} className="animate-spin" />
@@ -871,7 +871,7 @@ function InternshipDocumentLink({ document: file }) {
 function CurrentInternshipPanel({ internship, onReview }) {
   if (!internship) {
     return (
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 text-center shadow-sm">
+      <section className="rounded-2xl border border-slate-200 bg-surface p-5 sm:p-8 text-center shadow-sm">
         <Building2
           size={30}
           className="mx-auto text-slate-400"
@@ -892,7 +892,7 @@ function CurrentInternshipPanel({ internship, onReview }) {
   const documents = internship.internship_documents || [];
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-sm">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
         <div>
           <h2 className="font-semibold text-slate-900">
@@ -919,7 +919,7 @@ function CurrentInternshipPanel({ internship, onReview }) {
             {internship.internshipTitle || "Internship"}
           </h3>
 
-          <p className="mt-1 font-medium text-blue-700">
+          <p className="mt-1 font-medium text-accent">
             {internship.companyName || "Company not specified"}
           </p>
 
@@ -1042,14 +1042,14 @@ function ReviewQueue({
   const completion = stage === "completion";
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-sm">
       <header className="flex items-start justify-between gap-3 border-b border-slate-100 p-4">
         <div className="flex items-start gap-3">
           <div
             className={`rounded-xl p-2.5 ${
               completion
                 ? "bg-violet-50 text-violet-600"
-                : "bg-blue-50 text-blue-600"
+                : "bg-blue-50 text-accent"
             }`}
           >
             {completion ? (
@@ -1107,7 +1107,7 @@ function ReviewQueue({
               className="rounded-xl border border-slate-200 p-3"
             >
               <div className="flex items-start gap-3">
-                <div className="rounded-lg bg-blue-50 p-2 text-blue-600">
+                <div className="rounded-lg bg-blue-50 p-2 text-accent">
                   <FileText size={18} />
                 </div>
 
@@ -1132,7 +1132,7 @@ function ReviewQueue({
               <button
                 type="button"
                 onClick={() => onReview(item, stage)}
-                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-accent"
               >
                 <Eye size={15} />
                 Review Submission
@@ -1151,7 +1151,7 @@ function ReviewQueue({
 
 function PreviousInternshipsPanel({ internships, loading }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-sm">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5">
         <div>
           <h2 className="font-semibold text-slate-900">
@@ -1204,7 +1204,7 @@ function PreviousInternshipsPanel({ internships, loading }) {
                   {item.internshipTitle || "Internship"}
                 </h3>
 
-                <p className="mt-1 text-sm font-medium text-blue-700">
+                <p className="mt-1 text-sm font-medium text-accent">
                   {item.companyName || "Company not specified"}
                 </p>
 
@@ -1272,16 +1272,16 @@ function ReviewModal({
   const isDocumentError = missingDocuments.length > 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-2 sm:p-4 md:p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink/50 p-2 sm:p-4 md:p-6">
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="internship-review-title"
-        className="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-3xl min-w-0 flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:max-h-[92vh]"
+        className="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-3xl min-w-0 flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl sm:max-h-[92vh]"
       >
         <header className="flex items-start justify-between gap-3 border-b border-slate-100 p-3 sm:gap-4 sm:p-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
+            <p className="text-xs font-semibold uppercase tracking-wider text-accent">
               {isCompletion
                 ? "Completion verification"
                 : "Initial verification"}

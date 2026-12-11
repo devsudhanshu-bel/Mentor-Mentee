@@ -54,7 +54,7 @@ const AwardsAchievementsVerificationModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[110] flex items-center justify-center bg-ink/50 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
         if (
           event.target === event.currentTarget &&
@@ -68,7 +68,7 @@ const AwardsAchievementsVerificationModal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="awards-review-title"
-        className="w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl"
+        className="w-full max-w-xl overflow-hidden rounded-2xl bg-surface shadow-2xl"
       >
         {/* HEADER */}
         <div className="flex items-start justify-between border-b border-slate-100 p-5">

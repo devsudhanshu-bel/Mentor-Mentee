@@ -414,21 +414,21 @@ const UpcomingMeetings = ({
   // =======================================================
 
   return (
-    <div className="h-full min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+    <div className="h-full min-w-0 rounded-2xl border border-slate-200 bg-surface p-3 shadow-sm sm:p-4">
 
       {/* Header */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4 sm:flex-nowrap sm:gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <CalendarDays
             size={18}
-            className="shrink-0 text-blue-600"
+            className="shrink-0 text-accent"
           />
 
           <h2 className="min-w-0 break-words text-[14px] font-semibold text-slate-800 sm:text-[16px]">
             Upcoming Meetings
           </h2>
 
-          <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
+          <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-accent">
             {selectedWeekMeetings.length}
           </span>
         </div>
@@ -439,7 +439,7 @@ const UpcomingMeetings = ({
           disabled={refreshing || !onRefresh}
           aria-label="Refresh upcoming meetings"
           title="Refresh meetings"
-          className="shrink-0 rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+          className="shrink-0 rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RefreshCw
             size={15}
@@ -456,7 +456,7 @@ const UpcomingMeetings = ({
             onClick={handlePreviousWeek}
             aria-label="Show previous week"
             title="Previous week"
-            className="shrink-0 rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 sm:p-2"
+            className="shrink-0 rounded-lg border border-slate-200 bg-surface p-1.5 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent sm:p-2"
           >
             <ChevronLeft size={17} />
           </button>
@@ -479,7 +479,7 @@ const UpcomingMeetings = ({
             onClick={handleNextWeek}
             aria-label="Show next week"
             title="Next week"
-            className="shrink-0 rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 sm:p-2"
+            className="shrink-0 rounded-lg border border-slate-200 bg-surface p-1.5 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent sm:p-2"
           >
             <ChevronRight size={17} />
           </button>
@@ -489,7 +489,7 @@ const UpcomingMeetings = ({
           <button
             type="button"
             onClick={handleCurrentWeek}
-            className="mt-2 flex w-full items-center justify-center gap-1.5 text-[11px] font-semibold text-blue-600 transition hover:text-blue-700"
+            className="mt-2 flex w-full items-center justify-center gap-1.5 text-[11px] font-semibold text-accent transition hover:text-accent"
           >
             <CalendarCheck2 size={13} />
             Return to This Week
@@ -547,7 +547,7 @@ const UpcomingMeetings = ({
               return (
                 <div
                   key={`group-${group.groupId}`}
-                  className="rounded-xl border border-slate-200 bg-white p-4"
+                  className="rounded-xl border border-slate-200 bg-surface p-4"
                 >
                   <div className="flex items-start gap-3">
                     <div className="w-12 shrink-0 rounded-lg border border-slate-200 bg-slate-50 p-2 text-center">
@@ -580,7 +580,7 @@ const UpcomingMeetings = ({
                       </p>
                     </div>
 
-                    <span className="shrink-0 rounded-full bg-blue-50 px-2 py-1 text-[11px] font-semibold text-blue-700">
+                    <span className="shrink-0 rounded-full bg-blue-50 px-2 py-1 text-[11px] font-semibold text-accent">
                       {started ? "In Progress" : "Scheduled"}
                     </span>
                   </div>
@@ -683,7 +683,7 @@ const UpcomingMeetings = ({
             <button
               type="button"
               onClick={handleCurrentWeek}
-              className="mt-3 text-xs font-semibold text-blue-600 hover:text-blue-700"
+              className="mt-3 text-xs font-semibold text-accent hover:text-accent"
             >
               Return to This Week
             </button>
@@ -696,7 +696,7 @@ const UpcomingMeetings = ({
         <button
           type="button"
           onClick={() => setShowAll((current) => !current)}
-          className="mt-4 flex w-full cursor-pointer items-center justify-center gap-1 text-[12px] font-semibold text-blue-600 transition hover:text-blue-700"
+          className="mt-4 flex w-full cursor-pointer items-center justify-center gap-1 text-[12px] font-semibold text-accent transition hover:text-accent"
         >
           {showAll
             ? "Show Less"

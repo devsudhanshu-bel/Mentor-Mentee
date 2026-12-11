@@ -29,14 +29,14 @@ const subjects = [
 
 const SubjectPerformance = () => {
   return (
-    <div className="col-span-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm h-[258px]">
+    <div className="col-span-4 rounded-xl border border-slate-200 bg-surface p-4 shadow-sm h-[258px]">
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-[14px] font-semibold text-slate-800">
           Subject Performance
         </h3>
 
-        <button className="text-[11px] font-medium text-blue-600 hover:text-blue-700">
+        <button className="text-[11px] font-medium text-accent hover:text-accent">
           View Details
         </button>
       </div>
@@ -57,7 +57,7 @@ const SubjectPerformance = () => {
               <span
                 className={`text-[11px] font-semibold ${
                   item.grade === "A+"
-                    ? "text-blue-600"
+                    ? "text-accent"
                     : item.grade === "A"
                     ? "text-slate-700"
                     : "text-amber-600"

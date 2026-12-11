@@ -2,12 +2,12 @@ import { User, Camera } from "lucide-react";
 
 const ProfileInformation = () => {
   return (
-    <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
+    <section className="min-w-0 rounded-xl border border-slate-200 bg-surface p-3 shadow-sm sm:p-5">
       {/* Header */}
       <div className="mb-5 flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <User size={18} className="shrink-0 text-blue-600" />
+            <User size={18} className="shrink-0 text-accent" />
             <h2 className="text-[16px] font-semibold text-slate-800">
               Profile Information
             </h2>
@@ -18,7 +18,7 @@ const ProfileInformation = () => {
           </p>
         </div>
 
-        <button className="flex h-9 w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-blue-600 px-4 text-[13px] font-medium text-blue-600 transition hover:bg-blue-50 sm:w-auto">
+        <button className="flex h-9 w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-blue-600 px-4 text-[13px] font-medium text-accent transition hover:bg-blue-50 sm:w-auto">
           <Camera size={15} />
           Change Photo
         </button>

@@ -150,7 +150,7 @@ const WorkspaceRightPanel = ({
   const statusClass = {
     SCHEDULED: "bg-indigo-100 text-indigo-700",
     IN_PROGRESS: "bg-emerald-100 text-emerald-700",
-    COMPLETED: "bg-blue-100 text-blue-700",
+    COMPLETED: "bg-blue-100 text-accent",
     CANCELLED: "bg-red-100 text-red-700",
     CANCELED: "bg-red-100 text-red-700",
     NO_SHOW: "bg-amber-100 text-amber-700",
@@ -159,10 +159,10 @@ const WorkspaceRightPanel = ({
   return (
     <aside className="min-w-0 overflow-y-auto border-t border-slate-200 bg-slate-50 p-3 sm:p-4 lg:border-l lg:border-t-0">
       {/* Student Information */}
-      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-surface p-3 shadow-sm sm:p-4">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 sm:h-12 sm:w-12">
-            <User size={20} className="text-blue-600" />
+            <User size={20} className="text-accent" />
           </div>
 
           <div className="min-w-0">
@@ -180,7 +180,7 @@ const WorkspaceRightPanel = ({
       </section>
 
       {/* Meeting Information */}
-      <section className="mt-3 min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:mt-4 sm:p-4">
+      <section className="mt-3 min-w-0 rounded-xl border border-slate-200 bg-surface p-3 shadow-sm sm:mt-4 sm:p-4">
         <h3 className="mb-3 text-[14px] font-semibold text-slate-700 sm:mb-4 sm:text-[15px]">
           Meeting Information
         </h3>
@@ -224,7 +224,7 @@ const WorkspaceRightPanel = ({
       </section>
 
       {/* Workspace Overview */}
-      <section className="mt-3 min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:mt-4 sm:p-4">
+      <section className="mt-3 min-w-0 rounded-xl border border-slate-200 bg-surface p-3 shadow-sm sm:mt-4 sm:p-4">
         <h3 className="mb-3 text-[14px] font-semibold text-slate-700 sm:mb-4 sm:text-[15px]">
           Workspace Overview
         </h3>
@@ -258,7 +258,7 @@ const WorkspaceRightPanel = ({
       </section>
 
       {/* Meeting Status */}
-      <section className="mt-3 min-w-0 rounded-xl border border-slate-200 bg-white p-3 sm:mt-4 sm:p-4">
+      <section className="mt-3 min-w-0 rounded-xl border border-slate-200 bg-surface p-3 sm:mt-4 sm:p-4">
         <h3 className="text-sm font-semibold text-slate-700">
           Meeting Status
         </h3>
@@ -310,7 +310,7 @@ const WorkspaceRightPanel = ({
           type="button"
           onClick={onEndMeeting}
           disabled={saving || ending || isTerminal}
-          className="flex w-full items-center justify-center rounded-xl border border-red-300 bg-white px-4 py-3 text-[13px] font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex w-full items-center justify-center rounded-xl border border-red-300 bg-surface px-4 py-3 text-[13px] font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {ending
             ? "Ending Meeting..."
@@ -330,7 +330,7 @@ const WorkspaceRightPanel = ({
 function InfoRow({ icon, label, value, isLink = false }) {
   return (
     <div className="flex min-w-0 items-start gap-3">
-      <div className="mt-0.5 shrink-0 text-blue-600">
+      <div className="mt-0.5 shrink-0 text-accent">
         {icon}
       </div>
 
@@ -344,7 +344,7 @@ function InfoRow({ icon, label, value, isLink = false }) {
             href={value}
             target="_blank"
             rel="noreferrer"
-            className="mt-1 block break-all text-[13px] font-medium text-blue-600 hover:underline"
+            className="mt-1 block break-all text-[13px] font-medium text-accent hover:underline"
           >
             Open meeting link
           </a>

@@ -302,7 +302,7 @@ function AchievementPreviewModal({ achievement, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-2 backdrop-blur-sm sm:p-4 md:p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/60 p-2 backdrop-blur-sm sm:p-4 md:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -313,7 +313,7 @@ function AchievementPreviewModal({ achievement, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label="Achievement document preview"
-        className="flex max-h-[94dvh] w-full min-w-0 max-w-5xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl sm:rounded-2xl"
+        className="flex max-h-[94dvh] w-full min-w-0 max-w-5xl flex-col overflow-hidden rounded-xl bg-surface shadow-2xl sm:rounded-2xl"
       >
         <header className="flex items-start justify-between gap-2 border-b border-slate-100 p-3 sm:gap-4 sm:p-5">
           <div className="min-w-0">
@@ -401,7 +401,7 @@ function AchievementPreviewModal({ achievement, onClose }) {
             <iframe
               title={achievement.title}
               src={blobUrl}
-              className="h-[70dvh] min-h-[280px] w-full bg-white"
+              className="h-[70dvh] min-h-[280px] w-full bg-surface"
             />
           ) : (
             <div className="p-8 text-center">
@@ -684,7 +684,7 @@ const AwardsAchievements = ({
     <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
       {isAdminRoute ? <AdminSidebar /> : <MentorSidebar />}
 
-      <div className="min-h-screen w-full min-w-0 lg:ml-[290px] lg:w-[calc(100%-290px)]">
+      <div className="min-h-screen w-full min-w-0 lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">
         {isAdminRoute ? <AdminHeader /> : <MentorHeader />}
 
         <main className="w-full min-w-0 space-y-4 p-3 sm:space-y-5 sm:p-4 md:p-6 lg:p-6">
@@ -780,7 +780,7 @@ const AwardsAchievements = ({
                   type="button"
                   onClick={loadAchievements}
                   disabled={isLoading || !studentId}
-                  className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 sm:w-auto"
+                  className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-surface px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 sm:w-auto"
                 >
                   <RotateCcw
                     size={16}
@@ -814,7 +814,7 @@ const AwardsAchievements = ({
               {/* ACHIEVEMENTS LIST */}
 
               {isLoading ? (
-                <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white p-8">
+                <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-surface p-8">
                   <LoaderCircle
                     size={32}
                     className="animate-spin text-violet-600"

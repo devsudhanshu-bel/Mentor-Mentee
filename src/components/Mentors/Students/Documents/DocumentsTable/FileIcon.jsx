@@ -18,13 +18,13 @@ const fileConfig = {
   DOC: {
     icon: FileText,
     bg: "bg-blue-100",
-    color: "text-blue-600",
+    color: "text-accent",
   },
 
   DOCX: {
     icon: FileText,
     bg: "bg-blue-100",
-    color: "text-blue-600",
+    color: "text-accent",
   },
 
   XLS: {

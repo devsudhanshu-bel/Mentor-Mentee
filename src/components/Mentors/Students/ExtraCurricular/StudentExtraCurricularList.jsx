@@ -18,7 +18,7 @@ const StudentExtraCurricularList = ({
   const isEmpty = activities.length === 0;
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <section className="rounded-xl border border-slate-200 bg-surface p-4 shadow-sm">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -69,7 +69,7 @@ const StudentExtraCurricularList = ({
             onChange={(event) =>
               onStatusFilterChange(event.target.value)
             }
-            className="w-full appearance-none rounded-lg border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-xs outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+            className="w-full appearance-none rounded-lg border border-slate-200 bg-surface py-2.5 pl-9 pr-3 text-xs outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
           >
             <option value="ALL">All statuses</option>
             <option value="NOT_REVIEWED">Pending Review</option>

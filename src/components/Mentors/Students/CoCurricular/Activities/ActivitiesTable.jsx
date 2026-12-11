@@ -52,7 +52,7 @@ const activities = [
 
 const ActivitiesTable = () => {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm h-[505px]">
+    <div className="rounded-2xl border border-slate-200 bg-surface shadow-sm h-[505px]">
       {/* ================= Header ================= */}
 
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">

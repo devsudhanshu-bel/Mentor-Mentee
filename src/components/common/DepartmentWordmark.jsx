@@ -11,12 +11,12 @@ const DepartmentWordmark = ({ className = "" }) => (
     className={`flex min-w-0 flex-col leading-none ${className}`}
     aria-label="Department of Artificial Intelligence and Data Science Engineering"
   >
-    <span className="text-[9px] font-semibold uppercase tracking-[0.22em] text-amber-700">
+    <span className="text-[9px] font-semibold uppercase tracking-[0.22em] text-gold">
       Department of
     </span>
 
     <span
-      className="mt-1.5 text-[15px] font-bold leading-[1.15] tracking-[0.005em] text-[#13294b]"
+      className="mt-1.5 text-[15px] font-bold leading-[1.15] tracking-[0.005em] text-navy"
       style={{ fontFamily: '"Playfair Display Variable", Georgia, "Times New Roman", serif' }}
     >
       AI &amp; Data Science

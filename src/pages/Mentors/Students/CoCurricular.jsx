@@ -364,7 +364,7 @@ const CoCurricular = ({ studentId: studentIdProp }) => {
         subtitle: "All submissions",
         icon: Trophy,
         iconBg: "bg-blue-100",
-        iconColor: "text-blue-600",
+        iconColor: "text-accent",
       },
       {
         id: "approved",
@@ -496,7 +496,7 @@ const CoCurricular = ({ studentId: studentIdProp }) => {
     <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
       {isAdminRoute ? <AdminSidebar /> : <MentorSidebar />}
 
-      <div className="min-h-screen w-full min-w-0 lg:ml-[290px] lg:w-[calc(100%-290px)]">
+      <div className="min-h-screen w-full min-w-0 lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">
         {isAdminRoute ? <AdminHeader /> : <MentorHeader />}
 
         <main className="w-full min-w-0 space-y-4 p-3 sm:space-y-5 sm:p-4 md:p-6">
@@ -590,7 +590,7 @@ const CoCurricular = ({ studentId: studentIdProp }) => {
                   type="button"
                   onClick={loadActivities}
                   disabled={isLoading || !studentId}
-                  className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 sm:w-auto"
+                  className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-surface px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 sm:w-auto"
                 >
                   <RotateCcw
                     size={16}
@@ -617,10 +617,10 @@ const CoCurricular = ({ studentId: studentIdProp }) => {
               {/* ACTIVITIES LIST */}
 
               {isLoading ? (
-                <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white p-8">
+                <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-surface p-8">
                   <LoaderCircle
                     size={32}
-                    className="animate-spin text-blue-600"
+                    className="animate-spin text-accent"
                   />
 
                   <p className="text-sm font-medium text-slate-600">
@@ -792,7 +792,7 @@ function ActivityPreviewModal({ activity, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-2 backdrop-blur-sm sm:p-4 md:p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/60 p-2 backdrop-blur-sm sm:p-4 md:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -803,7 +803,7 @@ function ActivityPreviewModal({ activity, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label="Activity document preview"
-        className="flex max-h-[calc(100dvh-1rem)] w-full min-w-0 max-w-5xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl sm:max-h-[94dvh] sm:rounded-2xl"
+        className="flex max-h-[calc(100dvh-1rem)] w-full min-w-0 max-w-5xl flex-col overflow-hidden rounded-xl bg-surface shadow-2xl sm:max-h-[94dvh] sm:rounded-2xl"
       >
         {/* HEADER */}
 
@@ -873,7 +873,7 @@ function ActivityPreviewModal({ activity, onClose }) {
             <div className="flex min-h-[300px] flex-col items-center justify-center gap-3">
               <LoaderCircle
                 size={32}
-                className="animate-spin text-blue-600"
+                className="animate-spin text-accent"
               />
 
               <p className="text-sm font-medium text-slate-600">
@@ -904,7 +904,7 @@ function ActivityPreviewModal({ activity, onClose }) {
             <iframe
               title={activity.title}
               src={blobUrl}
-              className="h-[65vh] w-full bg-white"
+              className="h-[65vh] w-full bg-surface"
             />
           ) : blobUrl ? (
             <div className="flex min-h-[300px] flex-col items-center justify-center gap-4 p-8 text-center">
@@ -936,7 +936,7 @@ function ActivityPreviewModal({ activity, onClose }) {
                 <button
                   type="button"
                   onClick={handleDownload}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-surface px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   <Download size={16} />
                   Download

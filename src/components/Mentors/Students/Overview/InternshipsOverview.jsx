@@ -40,7 +40,7 @@ const InternshipsOverview = ({ internships = [] }) => {
         : "Duration not available";
 
   return (
-    <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-surface p-4 shadow-sm">
       {/* ================= Header ================= */}
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-[14px] font-semibold text-slate-800">
@@ -50,7 +50,7 @@ const InternshipsOverview = ({ internships = [] }) => {
         <button
           type="button"
           onClick={handleViewAll}
-          className="text-[11px] font-medium text-blue-600 transition hover:text-blue-700"
+          className="text-[11px] font-medium text-accent transition hover:text-accent"
         >
           View All
         </button>
@@ -83,7 +83,7 @@ const InternshipsOverview = ({ internships = [] }) => {
             </div>
 
             {internship.status && (
-              <span className="mt-2 inline-block rounded-full bg-blue-50 px-2 py-1 text-[10px] font-medium text-blue-700">
+              <span className="mt-2 inline-block rounded-full bg-blue-50 px-2 py-1 text-[10px] font-medium text-accent">
                 {internship.status.replaceAll("_", " ")}
               </span>
             )}
@@ -101,7 +101,7 @@ const InternshipsOverview = ({ internships = [] }) => {
       <button
         type="button"
         onClick={handleViewAll}
-        className="mt-4 flex items-center gap-1 text-[11px] font-medium text-blue-600 transition hover:text-blue-700"
+        className="mt-4 flex items-center gap-1 text-[11px] font-medium text-accent transition hover:text-accent"
       >
         View Internship Details
         <ChevronRight size={14} />

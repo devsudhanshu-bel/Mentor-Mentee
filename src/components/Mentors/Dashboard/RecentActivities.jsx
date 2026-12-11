@@ -11,7 +11,7 @@ const activities = [
     title: "Mentoring session completed",
     student: "Aarav Sharma",
     time: "15 min ago",
-    color: "text-blue-600",
+    color: "text-accent",
     bg: "bg-blue-50",
   },
   {
@@ -42,14 +42,14 @@ const activities = [
 
 const RecentActivities = () => {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm">
       {/* Header */}
       <div className="mb-5 flex items-center justify-between">
         <h2 className="text-[16px] font-semibold text-slate-800">
           Recent Activities
         </h2>
 
-        <button className="text-xs font-medium text-blue-600 hover:text-blue-700 transition">
+        <button className="text-xs font-medium text-accent hover:text-accent transition">
           View All
         </button>
       </div>

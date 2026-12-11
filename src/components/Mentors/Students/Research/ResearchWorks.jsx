@@ -28,7 +28,7 @@ const researchData = [
 
 const ResearchWorks = () => {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm h-[465px]">
+    <div className="rounded-2xl border border-slate-200 bg-surface shadow-sm h-[465px]">
       {/* ================= Header ================= */}
 
       <div className="flex items-center justify-between border-b border-slate-100 p-5">
@@ -42,7 +42,7 @@ const ResearchWorks = () => {
           </p>
         </div>
 
-        <span className="rounded-full bg-blue-50 px-3 py-1 text-[11px] font-semibold text-blue-700">
+        <span className="rounded-full bg-blue-50 px-3 py-1 text-[11px] font-semibold text-accent">
           {researchData.length} Records
         </span>
       </div>
@@ -61,7 +61,7 @@ const ResearchWorks = () => {
           <input
             type="text"
             placeholder="Search research..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-[12px] outline-none transition focus:border-blue-500 focus:bg-white"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-[12px] outline-none transition focus:border-blue-500 focus:bg-surface"
           />
         </div>
 

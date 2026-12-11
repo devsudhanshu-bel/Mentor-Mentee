@@ -131,8 +131,8 @@ const WelcomeBanner = ({ mentorName = "" }) => {
       <div className="
         absolute inset-0
         bg-gradient-to-r
-        from-white/90
-        via-white/40
+        from-surface/90
+        via-surface/40
         to-transparent
       " />
 

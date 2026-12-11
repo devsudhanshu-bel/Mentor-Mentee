@@ -51,7 +51,7 @@ const getStatusClasses = (status) => {
   }
 
   if (normalized === "IN_PROGRESS") {
-    return "bg-blue-50 text-blue-700";
+    return "bg-blue-50 text-accent";
   }
 
   return "bg-slate-100 text-slate-600";
@@ -401,7 +401,7 @@ const RecentMeetingItem = ({
   };
 
   return (
-    <div className="flex min-w-0 flex-col items-stretch gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3 transition-all duration-300 hover:border-slate-300 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-4">
+    <div className="flex min-w-0 flex-col items-stretch gap-3 rounded-xl border border-slate-200 bg-surface px-3 py-3 transition-all duration-300 hover:border-slate-300 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-4">
       {/* LEFT: DATE AND MEETING DETAILS */}
       <div className="flex min-w-0 flex-1 items-start gap-2.5 sm:gap-3">
         <MeetingDateBadge
@@ -500,7 +500,7 @@ const RecentMeetingItem = ({
         <button
           type="button"
           onClick={handleView}
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-blue-300 px-3 py-2 text-[12px] font-medium text-blue-600 transition-colors hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-200 sm:w-auto sm:py-1.5"
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-blue-300 px-3 py-2 text-[12px] font-medium text-accent transition-colors hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-200 sm:w-auto sm:py-1.5"
           aria-label={`View notes for ${title}`}
         >
           <FileText size={13} aria-hidden="true" />

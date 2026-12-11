@@ -51,16 +51,16 @@ const dayStyle = (day) => {
   if (halfDay.includes(day))
     return "bg-yellow-100 text-yellow-700";
 
-  return "bg-white text-slate-600";
+  return "bg-surface text-slate-600";
 };
 
 const AttendanceCalendar = () => {
   return (
-    <div className="h-[450px] rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="h-[450px] rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm">
       {/* ================= Header ================= */}
 
       <div className="mb-5 flex items-center justify-between">
-        <h2 className="text-[13px] font-semibold text-blue-600">
+        <h2 className="text-[13px] font-semibold text-accent">
           Attendance Calendar (May 2025)
         </h2>
 
@@ -69,7 +69,7 @@ const AttendanceCalendar = () => {
             <ChevronLeft size={15} />
           </button>
 
-          <button className="rounded-lg border border-slate-200 px-3 py-1.5 text-[11px] font-medium text-blue-600 hover:bg-blue-50">
+          <button className="rounded-lg border border-slate-200 px-3 py-1.5 text-[11px] font-medium text-accent hover:bg-blue-50">
             Today
           </button>
 
@@ -128,7 +128,7 @@ const AttendanceCalendar = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded border border-slate-300 bg-white"></span>
+          <span className="h-3 w-3 rounded border border-slate-300 bg-surface"></span>
           Not Held
         </div>
       </div>

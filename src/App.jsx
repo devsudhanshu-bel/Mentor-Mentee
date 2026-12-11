@@ -17,6 +17,7 @@ import PublicOnlyRoute from "./routes/PublicOnlyRoute";
 /* ========================= COMMON ROUTE ========================= */
 
 import ScrollToTop from "./components/common/ScrollToTop";
+import ThemeController from "./components/common/ThemeController";
 import FontSizeSettings from "./components/common/FontSizeSettings";
 
 /* ========================= STUDENT ========================= */
@@ -40,6 +41,8 @@ const StudentProjects = lazy(() => import("./pages/StudentProjects"));
 /* ========================= MENTOR ========================= */
 
 const MentorStudents = lazy(() => import("./pages/Mentors/Students/Students"));
+const MentorDashboard = lazy(() => import("./pages/Mentors/Dashboard"));
+const MentorDiscussions = lazy(() => import("./pages/Mentors/Discussions"));
 const MentorMeetings = lazy(() => import("./pages/Mentors/Meetings"));
 const MentorProfile = lazy(() => import("./pages/Mentors/Profile"));
 const MentorProjects = lazy(() => import("./pages/Mentors/Projects/Projects"));
@@ -98,6 +101,7 @@ function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <ThemeController />
       <FontSizeSettings initializerOnly />
 
       <Suspense fallback={<PageFallback />}>
@@ -172,10 +176,8 @@ function App() {
         {/* ========================= MENTOR ROUTES ========================= */}
 
         <Route element={<ProtectedRoute allowedRoles={["MENTOR"]} />}>
-          <Route
-            path="/mentor/dashboard"
-            element={<Navigate to="/mentor/students" replace />}
-          />
+          <Route path="/mentor/dashboard" element={<MentorDashboard />} />
+          <Route path="/mentor/discussions" element={<MentorDiscussions />} />
 
           {/* Mentor Students */}
 

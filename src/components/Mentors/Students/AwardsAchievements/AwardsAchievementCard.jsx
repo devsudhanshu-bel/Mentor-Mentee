@@ -249,7 +249,7 @@ const AwardsAchievementCard = ({
             {/* MENTOR FEEDBACK */}
 
             {achievement.mentorRemark && (
-              <div className="mt-2 rounded-md border border-slate-200 bg-white p-2.5">
+              <div className="mt-2 rounded-md border border-slate-200 bg-surface p-2.5">
 
                 <p className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-700">
                   <MessageSquare size={12} />
@@ -281,7 +281,7 @@ const AwardsAchievementCard = ({
               disabled={isOpening}
               aria-label={`Open file for ${achievement.title}`}
               title="Open file in new tab"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition hover:border-purple-200 hover:bg-purple-50 hover:text-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-surface text-slate-500 transition hover:border-purple-200 hover:bg-purple-50 hover:text-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isOpening ? (
                 <LoaderCircle
@@ -299,7 +299,7 @@ const AwardsAchievementCard = ({
           <button
             type="button"
             onClick={() => onView(achievement)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-purple-200 hover:bg-purple-50 hover:text-purple-700"
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-surface px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-purple-200 hover:bg-purple-50 hover:text-purple-700"
           >
             <Eye size={14} />
             View

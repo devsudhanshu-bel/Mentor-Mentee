@@ -19,7 +19,7 @@ const data = [
 
 const CGPATrend = () => {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm h-[400px]">
+    <div className="rounded-xl border border-slate-200 bg-surface p-3 shadow-sm h-[400px]">
       {/* Header */}
       <div className="mb-2 flex items-center justify-between">
         <h3 className="text-[13px] font-semibold text-slate-800">

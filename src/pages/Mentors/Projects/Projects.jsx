@@ -132,7 +132,7 @@ export default function MentorProjects() {
   return (
     <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-50">
       <MentorSidebar />
-      <div className="ml-0 min-h-screen w-full min-w-0 overflow-x-clip lg:ml-[290px] lg:w-[calc(100%-290px)]">
+      <div className="ml-0 min-h-screen w-full min-w-0 overflow-x-clip lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">
         <MentorHeader />
         <main className="mx-auto box-border w-full min-w-0 max-w-7xl overflow-x-clip px-3 py-4 sm:px-5 sm:py-5 md:p-8">
           <div className="mb-6 flex min-w-0 flex-col gap-4 sm:mb-7 sm:flex-row sm:items-center sm:justify-between">
@@ -140,7 +140,7 @@ export default function MentorProjects() {
               <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Projects</h1>
               <p className="mt-2 text-sm text-slate-500">Assign projects and track progress for your currently assigned students.</p>
             </div>
-            <div className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm sm:w-auto sm:px-5">
+            <div className="w-full rounded-2xl border border-slate-200 bg-surface px-4 py-3 shadow-sm sm:w-auto sm:px-5">
               <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Assigned students</p>
               <p className="mt-1 text-2xl font-bold text-slate-900">{students.length}</p>
             </div>
@@ -154,7 +154,7 @@ export default function MentorProjects() {
             </div>
           )}
 
-          <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-sm">
             <div className="flex min-w-0 flex-col gap-4 border-b border-slate-100 p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between">
               <div><h2 className="font-semibold text-slate-900">Your students</h2><p className="mt-1 text-sm text-slate-500">Projects can only be assigned to students linked to your active mentorship.</p></div>
               <div className="flex w-full min-w-0 flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
@@ -166,7 +166,7 @@ export default function MentorProjects() {
                   value={projectFilter}
                   onChange={(event) => setProjectFilter(event.target.value)}
                   disabled={projectStatusLoading}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 disabled:cursor-wait disabled:bg-slate-50 sm:w-48"
+                  className="w-full rounded-xl border border-slate-200 bg-surface px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 disabled:cursor-wait disabled:bg-slate-50 sm:w-48"
                 >
                   <option value="ALL">All students</option>
                   <option value="ASSIGNED">Project assigned</option>
@@ -191,9 +191,9 @@ export default function MentorProjects() {
         </main>
       </div>
 
-      {selectedStudent && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) setSelectedStudent(null); }}><section role="dialog" aria-modal="true" aria-labelledby="assign-project-title" className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"><div className="mb-5 flex items-start justify-between"><div><p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">Assign to student</p><h2 id="assign-project-title" className="mt-1 text-xl font-bold text-slate-900">{selectedStudent.name}</h2><p className="mt-1 text-sm text-slate-500">Enter the project details below.</p></div><button disabled={saving} onClick={() => setSelectedStudent(null)} aria-label="Close dialog" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"><X size={19} /></button></div>
+      {selectedStudent && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) setSelectedStudent(null); }}><section role="dialog" aria-modal="true" aria-labelledby="assign-project-title" className="w-full max-w-lg rounded-2xl bg-surface p-6 shadow-2xl"><div className="mb-5 flex items-start justify-between"><div><p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">Assign to student</p><h2 id="assign-project-title" className="mt-1 text-xl font-bold text-slate-900">{selectedStudent.name}</h2><p className="mt-1 text-sm text-slate-500">Enter the project details below.</p></div><button disabled={saving} onClick={() => setSelectedStudent(null)} aria-label="Close dialog" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"><X size={19} /></button></div>
         <form onSubmit={submitProject} className="space-y-4"><div><label htmlFor="project-title" className="mb-1.5 block text-sm font-medium text-slate-700">Project title <span className="text-red-500">*</span></label><input id="project-title" required maxLength={180} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="e.g. Smart Campus Monitoring System" className="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" /></div>
-          <div><label htmlFor="project-type" className="mb-1.5 block text-sm font-medium text-slate-700">Project type <span className="text-red-500">*</span></label><select id="project-type" required value={form.projectType} onChange={(event) => setForm({ ...form, projectType: event.target.value })} className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"><option>Academic</option><option>Research</option><option>Industry</option><option>Capstone</option><option>Personal</option><option>Other</option></select></div>
+          <div><label htmlFor="project-type" className="mb-1.5 block text-sm font-medium text-slate-700">Project type <span className="text-red-500">*</span></label><select id="project-type" required value={form.projectType} onChange={(event) => setForm({ ...form, projectType: event.target.value })} className="w-full rounded-xl border border-slate-200 bg-surface px-3.5 py-3 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"><option>Academic</option><option>Research</option><option>Industry</option><option>Capstone</option><option>Personal</option><option>Other</option></select></div>
           <div><label htmlFor="project-description" className="mb-1.5 block text-sm font-medium text-slate-700">Project description <span className="font-normal text-slate-400">(optional)</span></label><textarea id="project-description" rows={4} maxLength={5000} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} placeholder="Explain the requirements, expected deliverables, or instructions..." className="w-full resize-y rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" /></div>
           <div><label htmlFor="project-deadline" className="mb-1.5 block text-sm font-medium text-slate-700">Deadline <span className="font-normal text-slate-400">(optional)</span></label><div className="relative"><CalendarDays className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={17} /><input id="project-deadline" type="date" value={form.deadline} onChange={(event) => setForm({ ...form, deadline: event.target.value })} className="w-full rounded-xl border border-slate-200 py-3 pl-10 pr-3 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" /></div></div>
           {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}

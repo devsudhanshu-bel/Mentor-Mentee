@@ -28,7 +28,7 @@ const cards = [
     description: "Currently assigned mentees",
     icon: GraduationCap,
     bg: "bg-blue-50",
-    color: "text-blue-600",
+    color: "text-accent",
   },
   {
     key: "meetingsToday",
@@ -225,7 +225,7 @@ const KPICards = () => {
           disabled={loading}
           aria-label="Refresh mentoring overview"
           title="Refresh statistics"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-surface text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RefreshCw
             size={14}
@@ -271,7 +271,7 @@ const KPICards = () => {
           return (
             <article
               key={card.key}
-              className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
+              className="min-w-0 rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
             >
               {/* Icon and title */}
               <div className="flex items-center gap-3">

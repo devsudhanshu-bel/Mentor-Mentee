@@ -17,7 +17,7 @@ import FollowUpTab from "./FollowUpTab";
 import EndMeetingModal from "./EndMeetingModal";
 
 import meetingsService from "../../../services/meetingsService";
-import { confirmDialog } from "../../../utils/notify";
+import { confirmDialog, notifyError, notifySuccess } from "../../../utils/notify";
 
 // =========================================================
 // HELPERS
@@ -1156,16 +1156,42 @@ const MeetingWorkspaceModal = ({
     if (timerWarning) setError(timerWarning);
   }, [timerWarning]);
 
+    // Focus-mode keyboard shortcuts (visual layer only; uses the existing
+  // save handler, timer logic untouched): Ctrl+S save notes,
+  // Alt+N / Alt+D / Alt+F / Alt+U switch tabs.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        if (!workspaceReady) return;
+        saveNotes()
+          .then(() => notifySuccess("Notes saved"))
+          .catch((error) => notifyError(error?.message || "Unable to save notes."));
+        return;
+      }
+      if (event.altKey) {
+        const tab = { n: "notes", d: "discussion", f: "feedback", u: "followup" }[event.key.toLowerCase()];
+        if (tab) {
+          event.preventDefault();
+          setActiveTab(tab);
+        }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, workspaceReady, saveNotes]);
+
   if (!open) return null;
 
   return (
     <>
       <div
         onClick={handleSafeClose}
-        className="fixed inset-0 z-[9998] bg-black/40 backdrop-blur-[2px]"
+        className="fixed inset-0 z-[9998] bg-ink/40 backdrop-blur-[2px]"
       />
 
-      <div className="fixed inset-1 z-[9999] flex min-h-0 flex-col overflow-hidden rounded-xl bg-white shadow-2xl sm:inset-3 sm:rounded-2xl md:inset-6">
+      <div className="fixed inset-0 z-[9999] flex min-h-0 flex-col overflow-hidden bg-surface">
         <WorkspaceHeader
           meeting={meeting}
           duration={duration}
@@ -1264,7 +1290,7 @@ const MeetingWorkspaceModal = ({
                           status === "COMPLETED"
                             ? "text-emerald-700"
                             : current
-                              ? "text-blue-700"
+                              ? "text-accent"
                               : "text-slate-500"
                         }`}>
                           {status === "COMPLETED"
@@ -1315,7 +1341,7 @@ const MeetingWorkspaceModal = ({
           />
           )}
 
-          <main className="min-h-0 min-w-0 overflow-x-hidden overflow-y-auto bg-white p-3 sm:p-4 md:p-6">
+          <main className="min-h-0 min-w-0 overflow-x-hidden overflow-y-auto bg-surface p-3 sm:p-4 md:p-6">
             {error && (
               <div
                 role="alert"

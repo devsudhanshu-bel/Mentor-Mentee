@@ -58,7 +58,7 @@ const StudentExtraCurricularProfile = ({ student, mentor }) => {
 
 
   return (
-    <aside className="h-fit overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <aside className="h-fit overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-sm">
       {/* PROFILE HEADER */}
       <div className="flex flex-col items-center border-b border-slate-100 px-4 py-4 text-center">
         {profileImage ? (
@@ -76,7 +76,7 @@ const StudentExtraCurricularProfile = ({ student, mentor }) => {
         ) : null}
 
         <div
-          className={`flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-lg font-semibold text-blue-700 ${
+          className={`flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-lg font-semibold text-accent ${
             profileImage ? "hidden" : ""
           }`}
         >
@@ -91,7 +91,7 @@ const StudentExtraCurricularProfile = ({ student, mentor }) => {
           Student Extra Curricular Profile
         </p>
 
-        <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-semibold text-blue-700">
+        <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-semibold text-accent">
           <UserRound size={11} />
           Mentee
         </span>
@@ -138,7 +138,7 @@ const StudentExtraCurricularProfile = ({ student, mentor }) => {
             <InfoRow
               icon={FileText}
               label="Submission Category"
-              color="bg-blue-50 text-blue-600"
+              color="bg-blue-50 text-accent"
             >
               Extra Curricular Activities
             </InfoRow>
@@ -174,7 +174,7 @@ const StudentExtraCurricularProfile = ({ student, mentor }) => {
         <div className="flex items-start gap-2 text-[11px] leading-4 text-slate-500">
           <Trophy
             size={13}
-            className="mt-0.5 shrink-0 text-blue-600"
+            className="mt-0.5 shrink-0 text-accent"
           />
 
           <span>

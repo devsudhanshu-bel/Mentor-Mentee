@@ -33,7 +33,7 @@ const ListPagination = ({
   };
 
   const arrowClass =
-    "flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40";
+    "flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-surface text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
@@ -69,7 +69,7 @@ const ListPagination = ({
                 className={`h-9 min-w-9 rounded-lg border px-2 text-sm font-medium transition ${
                   item === page
                     ? "border-blue-600 bg-blue-600 text-white"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                    : "border-slate-200 bg-surface text-slate-700 hover:bg-slate-100"
                 }`}
               >
                 {item}

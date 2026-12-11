@@ -19,7 +19,7 @@ const EndMeetingModal = ({
   return (
     <>
       <div
-        className="fixed inset-0 z-[10010] bg-slate-950/50 backdrop-blur-sm"
+        className="fixed inset-0 z-[10010] bg-ink/50 backdrop-blur-sm"
         onClick={loading ? undefined : onCancel}
       />
 
@@ -28,7 +28,7 @@ const EndMeetingModal = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby="end-meeting-title"
-          className="my-auto w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl"
+          className="my-auto w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-2xl sm:rounded-2xl"
           onClick={(event) => event.stopPropagation()}
         >
           <div className="flex items-start justify-between gap-2 border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
@@ -100,7 +100,7 @@ const EndMeetingModal = ({
               type="button"
               onClick={onCancel}
               disabled={loading}
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:text-sm"
+              className="w-full rounded-lg border border-slate-300 bg-surface px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:text-sm"
             >
               Continue Meeting
             </button>
@@ -113,7 +113,7 @@ const EndMeetingModal = ({
             >
               {loading ? (
                 <>
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-surface/40 border-t-white" />
                   Ending Meeting...
                 </>
               ) : (

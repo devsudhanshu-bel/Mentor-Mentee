@@ -55,7 +55,7 @@ const DateRangePicker = ({
         onClick={() => setOpen((o) => !o)}
         aria-label={ariaLabel}
         aria-expanded={open}
-        className="flex w-full items-center gap-2 rounded-xl border border-slate-200 bg-white py-3 pl-3 pr-9 text-left text-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+        className="flex w-full items-center gap-2 rounded-xl border border-slate-200 bg-surface py-3 pl-3 pr-9 text-left text-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
       >
         <Calendar size={17} className="shrink-0 text-slate-400" />
         <span className={value ? "truncate text-slate-800" : "truncate text-slate-400"}>
@@ -75,7 +75,7 @@ const DateRangePicker = ({
       )}
 
       {open && (
-        <div className="absolute right-0 z-30 mt-2 w-[min(320px,90vw)] space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
+        <div className="absolute right-0 z-30 mt-2 w-[min(320px,90vw)] space-y-4 rounded-2xl border border-slate-200 bg-surface p-4 shadow-xl">
           {/* Quick presets */}
           <div className="flex flex-wrap gap-2">
             {[7, 30, 90].map((n) => (
@@ -83,7 +83,7 @@ const DateRangePicker = ({
                 key={n}
                 type="button"
                 onClick={() => applyDays(n)}
-                className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent"
               >
                 {word} {n} days
               </button>

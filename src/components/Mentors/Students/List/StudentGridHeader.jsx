@@ -16,7 +16,7 @@ const StudentGridHeader = ({
           Total Students:
         </span>
 
-        <span className="text-[13px] font-semibold text-blue-600">
+        <span className="text-[13px] font-semibold text-accent">
           {totalStudents}
         </span>
       </div>
@@ -35,7 +35,7 @@ const StudentGridHeader = ({
           onChange={(event) =>
             onSortChange?.(event.target.value)
           }
-          className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-[12px] text-slate-700 outline-none transition focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+          className="h-9 rounded-lg border border-slate-300 bg-surface px-3 text-[12px] text-slate-700 outline-none transition focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
         >
           <option value="name-asc">
             Name (A - Z)

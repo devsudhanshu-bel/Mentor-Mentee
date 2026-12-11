@@ -1,6 +1,6 @@
 
 const categoryStyles = {
-  Technical: "bg-blue-50 text-blue-700",
+  Technical: "bg-blue-50 text-accent",
   Social: "bg-cyan-50 text-cyan-700",
   Leadership: "bg-emerald-50 text-emerald-700",
   Cultural: "bg-violet-50 text-violet-700",

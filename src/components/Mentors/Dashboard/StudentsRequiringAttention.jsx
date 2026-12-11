@@ -49,7 +49,7 @@ const students = [
 
 const StudentsRequiringAttention = () => {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm">
       {/* Header */}
       <div className="mb-5 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -62,7 +62,7 @@ const StudentsRequiringAttention = () => {
           </h2>
         </div>
 
-        <button className="text-xs font-medium text-blue-600 hover:text-blue-700">
+        <button className="text-xs font-medium text-accent hover:text-accent">
           View All
         </button>
       </div>
@@ -111,7 +111,7 @@ const StudentsRequiringAttention = () => {
       </div>
 
       {/* Footer */}
-      <p className="mt-5 text-[11px] text-blue-600">
+      <p className="mt-5 text-[11px] text-accent">
         Support your mentees and help them grow.
       </p>
     </div>

@@ -2,13 +2,13 @@
 const DocumentStatCard = ({
   icon: Icon,
   iconBg = "bg-blue-100",
-  iconColor = "text-blue-600",
+  iconColor = "text-accent",
   title,
   value = 0,
   subtitle,
 }) => {
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm">
+    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-surface px-3 py-2.5 shadow-sm">
       {Icon && (
         <div
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${iconBg}`}

@@ -358,7 +358,7 @@ const AcademicInformation = ({ studentId: suppliedStudentId }) => {
 
   if (loadingOverview && !academicData) {
     return (
-      <div className="flex min-h-[320px] flex-col items-center justify-center rounded-xl border border-slate-200 bg-white">
+      <div className="flex min-h-[320px] flex-col items-center justify-center rounded-xl border border-slate-200 bg-surface">
         <Loader2 size={30} className="animate-spin text-[#0B63F6]" />
 
         <p className="mt-3 text-sm font-medium text-slate-600">
@@ -374,7 +374,7 @@ const AcademicInformation = ({ studentId: suppliedStudentId }) => {
 
   if (overviewError && !academicData) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
+      <div className="rounded-xl border border-slate-200 bg-surface p-6">
         <div className="flex items-start gap-3">
           <AlertCircle size={22} className="shrink-0 text-red-500" />
 
@@ -431,7 +431,7 @@ const AcademicInformation = ({ studentId: suppliedStudentId }) => {
           onClick={handleRefresh}
           disabled={loadingOverview}
           title="Refresh academic information"
-          className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+          className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-slate-200 bg-surface px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
         >
           <RefreshCw
             size={14}
@@ -455,13 +455,13 @@ const AcademicInformation = ({ studentId: suppliedStudentId }) => {
       />
 
       {semesterError ? (
-        <div className="rounded-xl border border-red-200 bg-white p-5">
+        <div className="rounded-xl border border-red-200 bg-surface p-5">
           <p className="text-sm font-medium text-red-600">{semesterError}</p>
 
           <button
             type="button"
             onClick={handleSemesterRetry}
-            className="mt-3 text-xs font-medium text-blue-600 hover:underline"
+            className="mt-3 text-xs font-medium text-accent hover:underline"
           >
             Retry semester
           </button>

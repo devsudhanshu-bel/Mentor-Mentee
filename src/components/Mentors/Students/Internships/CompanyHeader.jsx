@@ -22,7 +22,7 @@ const CompanyHeader = () => {
           Software Development Intern
         </h2>
 
-        <p className="mt-2 text-[13px] font-medium text-blue-600">
+        <p className="mt-2 text-[13px] font-medium text-accent">
           TechNova Solutions
         </p>
 

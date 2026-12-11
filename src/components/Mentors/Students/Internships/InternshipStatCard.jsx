@@ -8,7 +8,7 @@ const InternshipStatCard = ({
   subtitle,
 }) => {
   return (
-    <div className="h-[132px] rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:shadow-md">
+    <div className="h-[132px] rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm transition-all hover:shadow-md">
       <div className="flex h-full flex-col">
         {/* ================= Icon ================= */}
 

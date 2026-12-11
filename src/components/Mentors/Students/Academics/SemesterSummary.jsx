@@ -78,16 +78,16 @@ const SemesterSummary = ({ semesterData = null }) => {
   ];
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-xl border border-slate-200 bg-surface p-5 shadow-sm">
       <h2 className="mb-5 flex items-center gap-2 text-base font-semibold text-[#0B3B8F]">
-        <ShieldCheck size={18} className="text-blue-600" />
+        <ShieldCheck size={18} className="text-accent" />
         Semester Summary
       </h2>
 
       <div className="mb-5">
         <p className="text-xs text-slate-500">SGPA</p>
 
-        <p className="mt-1 text-2xl font-bold text-blue-600">
+        <p className="mt-1 text-2xl font-bold text-accent">
           {summary.sgpa == null
             ? "—"
             : Number(summary.sgpa).toFixed(2)}

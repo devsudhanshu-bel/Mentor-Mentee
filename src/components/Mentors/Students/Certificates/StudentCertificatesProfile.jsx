@@ -39,7 +39,7 @@ const StudentCertificatesProfile = ({ student, mentor }) => {
 
 
   return (
-    <aside className="h-fit overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <aside className="h-fit overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-sm">
       <div className="flex flex-col items-center border-b border-slate-100 px-4 py-4 text-center">
         {profileImage ? (
           <img
@@ -48,7 +48,7 @@ const StudentCertificatesProfile = ({ student, mentor }) => {
             className="h-16 w-16 rounded-full border-2 border-blue-50 object-cover"
           />
         ) : (
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-lg font-semibold text-blue-700">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-lg font-semibold text-accent">
             {getInitials(studentName)}
           </div>
         )}
@@ -61,7 +61,7 @@ const StudentCertificatesProfile = ({ student, mentor }) => {
           Student Certificate Profile
         </p>
 
-        <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-semibold text-blue-700">
+        <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-semibold text-accent">
           <UserRound size={11} />
           Mentee
         </span>
@@ -95,7 +95,7 @@ const StudentCertificatesProfile = ({ student, mentor }) => {
             <InfoRow
               icon={FileText}
               label="Submission Category"
-              color="bg-blue-50 text-blue-600"
+              color="bg-blue-50 text-accent"
             >
               Certificates
             </InfoRow>
@@ -126,7 +126,7 @@ const StudentCertificatesProfile = ({ student, mentor }) => {
 
       <div className="border-t border-slate-100 bg-slate-50 px-4 py-2.5">
         <div className="flex items-start gap-2 text-[11px] leading-4 text-slate-500">
-          <Award size={13} className="mt-0.5 shrink-0 text-blue-600" />
+          <Award size={13} className="mt-0.5 shrink-0 text-accent" />
           <span>
             Certificates are reviewed by the assigned mentor.
           </span>

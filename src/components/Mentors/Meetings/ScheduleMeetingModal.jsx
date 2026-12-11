@@ -489,16 +489,16 @@ const ScheduleMeetingModal = ({
     <>
       <div
         onClick={handleClose}
-        className="fixed inset-0 z-[9998] bg-black/40 backdrop-blur-[2px]"
+        className="fixed inset-0 z-[9998] bg-ink/40 backdrop-blur-[2px]"
       />
 
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="schedule-meeting-title"
-        className="fixed left-1/2 top-1/2 z-[9999] max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-2xl sm:max-h-[90vh] sm:w-[calc(100%-2rem)] sm:rounded-2xl"
+        className="fixed left-1/2 top-1/2 z-[9999] max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-slate-200 bg-surface shadow-2xl sm:max-h-[90vh] sm:w-[calc(100%-2rem)] sm:rounded-2xl"
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-3 py-3 sm:items-center sm:px-5 sm:py-4">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-slate-200 bg-surface px-3 py-3 sm:items-center sm:px-5 sm:py-4">
           <div>
             <h2
               id="schedule-meeting-title"
@@ -552,7 +552,7 @@ const ScheduleMeetingModal = ({
                 {isAllStudents ? (
                   <Users
                     size={16}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-blue-600"
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-accent"
                   />
                 ) : (
                   <User
@@ -574,7 +574,7 @@ const ScheduleMeetingModal = ({
                     isDuplicate
                   }
                   required
-                  className="h-10 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-100"
+                  className="h-10 w-full rounded-lg border border-slate-300 bg-surface pl-10 pr-3 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-100"
                 >
                   <option value="">
                     {loadingStudents
@@ -728,7 +728,7 @@ const ScheduleMeetingModal = ({
                       aria-pressed={form.mode === value}
                       className={`rounded-lg border px-4 py-2 text-[12px] font-medium transition disabled:opacity-50 ${
                         form.mode === value
-                          ? "border-blue-600 bg-blue-50 text-blue-700"
+                          ? "border-blue-600 bg-blue-50 text-accent"
                           : "border-slate-300 text-slate-600 hover:bg-slate-50"
                       }`}
                     >
@@ -928,7 +928,7 @@ const ScheduleMeetingModal = ({
           </div>
 
           {/* ACTION BUTTONS */}
-          <div className="sticky bottom-0 flex flex-col-reverse gap-2 border-t border-slate-200 bg-white px-3 py-3 sm:flex-row sm:items-center sm:justify-end sm:gap-3 sm:px-5 sm:py-4">
+          <div className="sticky bottom-0 flex flex-col-reverse gap-2 border-t border-slate-200 bg-surface px-3 py-3 sm:flex-row sm:items-center sm:justify-end sm:gap-3 sm:px-5 sm:py-4">
             <button
               type="button"
               onClick={handleClose}

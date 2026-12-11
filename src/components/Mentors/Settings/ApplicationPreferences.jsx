@@ -2,11 +2,11 @@ import { Settings2 } from "lucide-react";
 
 const ApplicationPreferences = () => {
   return (
-    <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+    <section className="min-w-0 rounded-xl border border-slate-200 bg-surface p-3 shadow-sm sm:p-4">
       {/* Header */}
       <div className="mb-4 min-w-0">
         <div className="flex min-w-0 items-center gap-2">
-          <Settings2 size={17} className="shrink-0 text-blue-600" />
+          <Settings2 size={17} className="shrink-0 text-accent" />
 
           <h2 className="break-words text-[15px] font-semibold text-slate-800">
             Application Preferences

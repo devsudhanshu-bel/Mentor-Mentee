@@ -11,6 +11,16 @@ import SocialLinks from "../../components/Mentors/Profile/SocialLinks";
 import AccountPreferences from "../../components/Mentors/Profile/AccountPreferences";
 import MentoringExpertise from "../../components/Mentors/Profile/MentoringExpertise";
 import FontSizeSettings from "../../components/common/FontSizeSettings";
+import { useTheme } from "../../utils/theme";
+
+const PROFILE_SECTIONS = [
+  ["overview", "Overview"],
+  ["professional", "Professional"],
+  ["about", "About"],
+  ["social", "Social links"],
+  ["expertise", "Expertise"],
+  ["preferences", "Preferences"],
+];
 
 import EditProfileModal from "../../components/Mentors/Profile/EditProfile/EditProfileModal";
 
@@ -20,6 +30,7 @@ import {
 } from "../../api/profile.api";
 
 const Profile = () => {
+  const { preference: themePreference, setPreference: setThemePreference } = useTheme();
   const [mentor, setMentor] = useState(null);
 
   const [loading, setLoading] = useState(true);
@@ -163,7 +174,7 @@ const Profile = () => {
 
   return (
     <>
-      <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
+      <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-bg">
 
         {/* ====================================================
             SIDEBAR
@@ -175,7 +186,7 @@ const Profile = () => {
             MAIN CONTENT
         ==================================================== */}
 
-        <div className="ml-0 min-h-screen w-full min-w-0 lg:ml-[290px] lg:w-[calc(100%-290px)]">
+        <div className="ml-0 min-h-screen w-full min-w-0 lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">
 
           {/* ==================================================
               HEADER
@@ -187,153 +198,71 @@ const Profile = () => {
               PAGE CONTENT
           ================================================== */}
 
-          <main className="min-w-0 space-y-3 p-3 sm:p-4 md:p-5 lg:p-6">
+          <main className="mx-auto w-full min-w-0 max-w-[1400px] space-y-5 p-4 sm:p-6 lg:p-8">
             {loading ? (
               <div className="flex min-h-[60vh] items-center justify-center">
                 <p className="text-slate-500">Loading profile...</p>
               </div>
             ) : (
               <>
-
-            {/* ==================================================
-                PAGE HEADER
-            ================================================== */}
-
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-
-              <div>
-
-                <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
-                  Mentor Profile
-                </h1>
-
-                <p className="mt-1 text-sm text-slate-500">
-                  View and manage your professional profile
-                  and preferences.
-                </p>
-
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setIsEditModalOpen(true)
-                }
-                className="w-full rounded-lg border border-blue-600 px-5 py-2 text-sm font-semibold text-blue-600 transition-all duration-300 hover:bg-blue-600 hover:text-white sm:w-auto"
-              >
-                Edit Profile
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-fg-muted">View and manage your professional profile and preferences.</p>
+              <button type="button" onClick={() => setIsEditModalOpen(true)} className="rounded-lg bg-accent-solid px-4 py-2 text-sm font-semibold text-white hover:bg-accent-solid-hover">
+                Edit profile
               </button>
-
             </div>
 
-            {/* Application font-size preference */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
-              <div>
-                <h2 className="text-sm font-semibold text-slate-800">Font Size Settings</h2>
-                <p className="mt-1 text-xs text-slate-500">Choose your preferred text size across the portal.</p>
+            <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
+              {/* Sticky section menu */}
+              <nav aria-label="Profile sections" className="hidden lg:block">
+                <ul className="sticky top-24 space-y-0.5 border-l border-line">
+                  {PROFILE_SECTIONS.map(([id, label]) => (
+                    <li key={id}>
+                      <a href={`#${id}`} className="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-sm text-fg-muted hover:border-accent hover:text-fg">
+                        {label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+
+              <div className="min-w-0 space-y-6">
+                <section id="overview" className="grid min-w-0 scroll-mt-24 grid-cols-1 gap-4 xl:grid-cols-12">
+                  <div className="min-w-0 xl:col-span-5"><MentorProfileCard mentor={mentor} /></div>
+                  <div className="min-w-0 xl:col-span-7"><MentoringOverview mentor={mentor} /></div>
+                </section>
+                <section id="professional" className="scroll-mt-24"><ProfessionalInformation mentor={mentor} onSave={handleProfileSave} /></section>
+                <section id="about" className="scroll-mt-24"><AboutMe mentor={mentor} onSave={handleProfileSave} /></section>
+                <section id="social" className="scroll-mt-24"><SocialLinks mentor={mentor} onSave={handleProfileSave} /></section>
+                <section id="expertise" className="scroll-mt-24"><MentoringExpertise mentor={mentor} /></section>
+
+                <section id="preferences" className="scroll-mt-24 space-y-4 rounded-xl border border-line bg-surface p-5">
+                  <h2 className="text-base font-semibold text-fg">Preferences</h2>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-medium text-fg">Theme</h3>
+                      <p className="text-xs text-fg-muted">Light, dark, or follow your device.</p>
+                    </div>
+                    <div className="inline-flex rounded-lg border border-line p-0.5" role="radiogroup" aria-label="Theme">
+                      {[["light", "Light"], ["dark", "Dark"], ["system", "System"]].map(([value, label]) => (
+                        <button key={value} type="button" role="radio" aria-checked={themePreference === value} onClick={() => setThemePreference(value)}
+                          className={`rounded-md px-3 py-1.5 text-sm font-medium ${themePreference === value ? "bg-accent-soft text-accent" : "text-fg-muted hover:text-fg"}`}>
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                    <div>
+                      <h3 className="text-sm font-medium text-fg">Font size</h3>
+                      <p className="text-xs text-fg-muted">Choose your preferred text size across the portal.</p>
+                    </div>
+                    <FontSizeSettings />
+                  </div>
+                  <div className="border-t border-line pt-4"><AccountPreferences mentor={mentor} /></div>
+                </section>
               </div>
-              <FontSizeSettings />
             </div>
-
-            {/* ==================================================
-                TOP SECTION
-            ================================================== */}
-
-            <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-12">
-
-              {/* =================================================
-                  PROFILE CARD
-              ================================================= */}
-
-              <div className="min-w-0 md:col-span-5">
-
-                <MentorProfileCard
-                  mentor={mentor}
-                />
-
-              </div>
-
-              {/* =================================================
-                  MENTORING OVERVIEW
-              ================================================= */}
-
-              <div className="min-w-0 md:col-span-7">
-
-                <MentoringOverview
-                  mentor={mentor}
-                />
-
-              </div>
-
-            </div>
-
-            {/* ==================================================
-                MIDDLE SECTION
-            ================================================== */}
-
-            <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-12">
-
-              {/* =================================================
-                  PROFESSIONAL INFORMATION
-              ================================================= */}
-
-              <div className="min-w-0 md:col-span-4">
-
-                <ProfessionalInformation
-                  mentor={mentor}
-                  onSave={handleProfileSave}
-                />
-
-              </div>
-
-              {/* =================================================
-                  ABOUT ME
-              ================================================= */}
-
-              <div className="min-w-0 md:col-span-4">
-
-                <AboutMe
-                  mentor={mentor}
-                  onSave={handleProfileSave}
-                />
-
-              </div>
-
-              {/* =================================================
-                  RIGHT SIDE
-              ================================================= */}
-
-              <div className="flex min-w-0 flex-col gap-3 md:col-span-4">
-
-                {/* =================================================
-                    SOCIAL LINKS
-                ================================================= */}
-
-                <SocialLinks
-                  mentor={mentor}
-                  onSave={handleProfileSave}
-                />
-
-                {/* =================================================
-                    ACCOUNT PREFERENCES
-                ================================================= */}
-
-                <AccountPreferences
-                  mentor={mentor}
-                />
-
-              </div>
-
-            </div>
-
-            {/* ==================================================
-                BOTTOM
-            ================================================== */}
-
-            <MentoringExpertise
-              mentor={mentor}
-            />
-
               </>
             )}
           </main>

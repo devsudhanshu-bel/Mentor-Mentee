@@ -77,7 +77,7 @@ const SemesterCourseTable = ({
   };
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <section className="rounded-xl border border-slate-200 bg-surface p-4 shadow-sm">
       {/* Header */}
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>

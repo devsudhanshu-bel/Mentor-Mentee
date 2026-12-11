@@ -5,10 +5,10 @@ import {
 
 const MentorObservations = () => {
   return (
-    <div className="h-[380px] rounded-2xl border border-slate-200 bg-white p-4 shadow-sm flex flex-col">
+    <div className="h-[380px] rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm flex flex-col">
       {/* ================= Header ================= */}
 
-      <h2 className="mb-4 text-[13px] font-semibold text-blue-600">
+      <h2 className="mb-4 text-[13px] font-semibold text-accent">
         Mentor Observations
       </h2>
 
@@ -45,7 +45,7 @@ const MentorObservations = () => {
 
       {/* ================= Button ================= */}
 
-      <button className="flex items-center justify-center gap-2 rounded-lg border border-blue-200 bg-white py-2 text-[11px] font-medium text-blue-600 transition hover:bg-blue-50">
+      <button className="flex items-center justify-center gap-2 rounded-lg border border-blue-200 bg-surface py-2 text-[11px] font-medium text-accent transition hover:bg-blue-50">
         <Plus size={14} />
 
         Add New Observation

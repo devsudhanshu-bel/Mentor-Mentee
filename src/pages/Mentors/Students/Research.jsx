@@ -396,7 +396,7 @@ function ResearchDocumentPreviewContent({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-2 backdrop-blur-sm sm:p-4 md:p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-ink/60 p-2 backdrop-blur-sm sm:p-4 md:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -407,7 +407,7 @@ function ResearchDocumentPreviewContent({
         role="dialog"
         aria-modal="true"
         aria-labelledby="research-preview-title"
-        className="flex max-h-[calc(100dvh-1rem)] min-h-0 w-full max-w-5xl min-w-0 flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:max-h-[92dvh]"
+        className="flex max-h-[calc(100dvh-1rem)] min-h-0 w-full max-w-5xl min-w-0 flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl sm:max-h-[92dvh]"
       >
         <header className="flex items-start justify-between gap-2 border-b border-slate-200 p-3 sm:gap-4 sm:p-5">
           <div className="min-w-0">
@@ -435,10 +435,10 @@ function ResearchDocumentPreviewContent({
 
         <div className="min-h-0 flex-1 overflow-auto bg-slate-100 p-2 sm:p-4 md:p-6">
           {isLoading ? (
-            <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl bg-white">
+            <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl bg-surface">
               <LoaderCircle
                 size={32}
-                className="animate-spin text-blue-600"
+                className="animate-spin text-accent"
               />
 
               <p className="text-sm font-medium text-slate-600">
@@ -448,7 +448,7 @@ function ResearchDocumentPreviewContent({
           ) : error ? (
             <div
               role="alert"
-              className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl bg-white p-8 text-center"
+              className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl bg-surface p-8 text-center"
             >
               <AlertCircle
                 size={42}
@@ -470,13 +470,13 @@ function ResearchDocumentPreviewContent({
               <iframe
                 title={research.title}
                 src={blobUrl}
-                className="h-[60vh] w-full rounded-lg border border-slate-200 bg-white"
+                className="h-[60vh] w-full rounded-lg border border-slate-200 bg-surface"
               />
             ) : (
-              <div className="flex min-h-64 flex-col items-center justify-center gap-4 rounded-xl bg-white p-8 text-center">
+              <div className="flex min-h-64 flex-col items-center justify-center gap-4 rounded-xl bg-surface p-8 text-center">
                 <FileText
                   size={48}
-                  className="text-blue-600"
+                  className="text-accent"
                 />
 
                 <p className="font-medium text-slate-800">
@@ -494,7 +494,7 @@ function ResearchDocumentPreviewContent({
               </div>
             )
           ) : (
-            <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl bg-white p-8 text-center">
+            <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl bg-surface p-8 text-center">
               <FileText
                 size={44}
                 className="text-slate-400"
@@ -603,7 +603,7 @@ function ResearchVerificationModalContent({
 
   return (
     <div
-      className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-2 backdrop-blur-sm sm:p-4 md:p-6"
+      className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-ink/60 p-2 backdrop-blur-sm sm:p-4 md:p-6"
       onMouseDown={(event) => {
         if (
           event.target === event.currentTarget &&
@@ -617,11 +617,11 @@ function ResearchVerificationModalContent({
         role="dialog"
         aria-modal="true"
         aria-labelledby="research-review-title"
-        className="max-h-[calc(100dvh-1rem)] w-full max-w-xl min-w-0 overflow-y-auto overscroll-contain rounded-2xl bg-white shadow-2xl sm:max-h-[92dvh]"
+        className="max-h-[calc(100dvh-1rem)] w-full max-w-xl min-w-0 overflow-y-auto overscroll-contain rounded-2xl bg-surface shadow-2xl sm:max-h-[92dvh]"
       >
         <header className="flex items-start justify-between gap-4 border-b border-slate-200 p-5">
           <div>
-            <div className="mb-2 inline-flex rounded-lg bg-blue-50 p-2 text-blue-700">
+            <div className="mb-2 inline-flex rounded-lg bg-blue-50 p-2 text-accent">
               <MessageSquare size={20} />
             </div>
 
@@ -965,7 +965,7 @@ const Research = ({ studentId: studentIdProp }) => {
         subtitle: "Total submitted",
         icon: FlaskConical,
         iconBg: "bg-blue-50",
-        iconColor: "text-blue-600",
+        iconColor: "text-accent",
       },
       {
         id: "verified",
@@ -1100,7 +1100,7 @@ const Research = ({ studentId: studentIdProp }) => {
     <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
       {isAdminRoute ? <AdminSidebar /> : <MentorSidebar />}
 
-      <div className="ml-0 min-h-screen w-full min-w-0 overflow-x-hidden lg:ml-[290px] lg:w-[calc(100%-290px)]">
+      <div className="ml-0 min-h-screen w-full min-w-0 overflow-x-hidden lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">
         {isAdminRoute ? <AdminHeader /> : <MentorHeader />}
 
         <main className="w-full min-w-0 space-y-4 p-3 sm:space-y-5 sm:p-4 md:p-5 lg:p-6">
@@ -1211,7 +1211,7 @@ const Research = ({ studentId: studentIdProp }) => {
                   type="button"
                   onClick={loadResearch}
                   disabled={isLoading || !studentId}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-surface px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <RotateCcw
                     size={16}
@@ -1234,10 +1234,10 @@ const Research = ({ studentId: studentIdProp }) => {
               </section>
 
               {isLoading ? (
-                <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white p-8">
+                <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-surface p-8">
                   <LoaderCircle
                     size={32}
-                    className="animate-spin text-blue-600"
+                    className="animate-spin text-accent"
                   />
 
                   <p className="text-sm font-medium text-slate-600">

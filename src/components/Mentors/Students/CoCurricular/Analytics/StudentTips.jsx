@@ -9,7 +9,7 @@ const tips = [
 
 const StudentTips = () => {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm">
       {/* Header */}
 
       <h3 className="text-[14px] font-semibold text-slate-800">

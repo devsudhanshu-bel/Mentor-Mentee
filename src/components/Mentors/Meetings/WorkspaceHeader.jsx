@@ -26,7 +26,7 @@ const getStatusDetails = (status) => {
     case "COMPLETED":
       return {
         label: "COMPLETED",
-        className: "bg-blue-100 text-blue-700",
+        className: "bg-blue-100 text-accent",
       };
 
     case "CANCELLED":
@@ -108,7 +108,7 @@ const WorkspaceHeader = ({
     null;
 
   return (
-    <div className="flex min-w-0 flex-col gap-3 border-b border-slate-200 bg-white px-3 py-3 sm:gap-4 sm:px-6 sm:py-4 lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex min-w-0 flex-col gap-3 border-b border-slate-200 bg-surface px-3 py-3 sm:gap-4 sm:px-6 sm:py-4 lg:flex-row lg:items-center lg:justify-between">
       {/* Meeting details */}
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -141,9 +141,9 @@ const WorkspaceHeader = ({
           )}
 
           {isInProgress && (
-            <span className="flex items-center gap-2">
-              <Clock3 size={14} />
-              <strong className="text-slate-700">
+            <span className="flex items-center gap-2 rounded-lg bg-accent-soft px-3 py-1 text-accent" aria-label={`Meeting time ${duration}`}>
+              <Clock3 size={16} />
+              <strong className="text-lg font-semibold tabular-nums tracking-tight">
                 {duration}
               </strong>
             </span>

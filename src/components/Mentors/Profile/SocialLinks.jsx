@@ -95,7 +95,7 @@ const SocialLinkInput = ({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-[11px] text-slate-700 outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+        className="w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-[11px] text-slate-700 outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-blue-500 focus:bg-surface focus:ring-2 focus:ring-blue-100"
       />
     </div>
   );
@@ -134,7 +134,7 @@ const SocialLinks = ({ mentor, onSave }) => {
 
   if (!mentor) {
     return (
-      <div className="min-w-0 rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="min-w-0 rounded-xl border border-slate-200 bg-surface shadow-sm">
         <div className="flex h-64 items-center justify-center p-4">
           <p className="text-center text-sm text-slate-500">
             No social links available.
@@ -301,7 +301,7 @@ const SocialLinks = ({ mentor, onSave }) => {
       icon: GraduationCap,
       title: "Google Scholar",
       url: mentor.googleScholar,
-      color: "text-blue-600",
+      color: "text-accent",
     },
 
     {
@@ -335,7 +335,7 @@ const SocialLinks = ({ mentor, onSave }) => {
   ======================================================== */
 
   return (
-    <div className="min-w-0 rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="min-w-0 rounded-xl border border-slate-200 bg-surface shadow-sm">
 
       {/* ====================================================
           HEADER
@@ -347,7 +347,7 @@ const SocialLinks = ({ mentor, onSave }) => {
 
           <Share2
             size={16}
-            className="shrink-0 text-blue-600"
+            className="shrink-0 text-accent"
           />
 
           <h2 className="text-[15px] font-semibold text-slate-900 sm:text-[16px]">
@@ -364,7 +364,7 @@ const SocialLinks = ({ mentor, onSave }) => {
           <button
             type="button"
             onClick={handleEdit}
-            className="flex items-center gap-1.5 rounded-lg border border-blue-600 px-3 py-1.5 text-[11px] font-semibold text-blue-600 transition-all duration-200 hover:bg-blue-600 hover:text-white"
+            className="flex items-center gap-1.5 rounded-lg border border-blue-600 px-3 py-1.5 text-[11px] font-semibold text-accent transition-all duration-200 hover:bg-blue-600 hover:text-white"
           >
             <Pencil size={12} />
 
@@ -443,7 +443,7 @@ const SocialLinks = ({ mentor, onSave }) => {
 
             <SocialLinkInput
               icon={GraduationCap}
-              iconColor="text-blue-600"
+              iconColor="text-accent"
               label="Google Scholar"
               value={formData.googleScholar}
               onChange={(value) =>
@@ -533,7 +533,7 @@ const SocialLinks = ({ mentor, onSave }) => {
                           {item.title}
                         </p>
 
-                        <p className="max-w-[220px] truncate text-[11px] text-blue-600">
+                        <p className="max-w-[220px] truncate text-[11px] text-accent">
                           {item.url}
                         </p>
 

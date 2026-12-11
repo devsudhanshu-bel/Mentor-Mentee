@@ -47,7 +47,7 @@ const CertificateVerificationModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[110] flex items-center justify-center bg-ink/50 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
         if (
           event.target === event.currentTarget &&
@@ -61,7 +61,7 @@ const CertificateVerificationModal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="certificate-review-title"
-        className="w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl"
+        className="w-full max-w-xl overflow-hidden rounded-2xl bg-surface shadow-2xl"
       >
         <div className="flex items-start justify-between border-b border-slate-100 p-5">
           <div>
@@ -89,7 +89,7 @@ const CertificateVerificationModal = ({
 
         <div className="space-y-5 p-5">
           <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <FileText size={22} className="mt-0.5 shrink-0 text-blue-600" />
+            <FileText size={22} className="mt-0.5 shrink-0 text-accent" />
 
             <div className="min-w-0">
               <h3 className="break-words font-medium text-slate-900">

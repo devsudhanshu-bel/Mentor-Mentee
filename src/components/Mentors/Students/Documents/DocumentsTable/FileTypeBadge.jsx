@@ -2,8 +2,8 @@
 const typeStyles = {
   PDF: "bg-red-100 text-red-700",
 
-  DOC: "bg-blue-100 text-blue-700",
-  DOCX: "bg-blue-100 text-blue-700",
+  DOC: "bg-blue-100 text-accent",
+  DOCX: "bg-blue-100 text-accent",
 
   XLS: "bg-green-100 text-green-700",
   XLSX: "bg-green-100 text-green-700",

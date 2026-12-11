@@ -25,7 +25,7 @@ const alerts = [
     id: 3,
     icon: Info,
     iconBg: "bg-blue-100",
-    iconColor: "text-blue-600",
+    iconColor: "text-accent",
     title: "No backlogs due to attendance",
     description: "Well done!",
   },
@@ -33,10 +33,10 @@ const alerts = [
 
 const AttendanceAlerts = () => {
   return (
-    <div className="h-[380px] rounded-2xl border border-slate-200 bg-white p-4 shadow-sm flex flex-col">
+    <div className="h-[380px] rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm flex flex-col">
       {/* ================= Header ================= */}
 
-      <h2 className="mb-4 text-[13px] font-semibold text-blue-600">
+      <h2 className="mb-4 text-[13px] font-semibold text-accent">
         Alerts & Insights
       </h2>
 

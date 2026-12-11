@@ -13,7 +13,7 @@ const actions = [
     subtitle: "Create mentoring session",
     icon: CalendarPlus,
     bg: "bg-blue-50",
-    color: "text-blue-600",
+    color: "text-accent",
   },
   {
     title: "Submit Remarks",
@@ -54,7 +54,7 @@ const actions = [
 
 const QuickActions = () => {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm">
       {/* Header */}
       <div className="mb-5">
         <h2 className="text-[16px] font-semibold text-slate-800">
@@ -70,7 +70,7 @@ const QuickActions = () => {
           return (
             <button
               key={index}
-              className="group rounded-xl border border-slate-200 bg-white p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-md"
+              className="group rounded-xl border border-slate-200 bg-surface p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-md"
             >
               <div
                 className={`flex h-10 w-10 items-center justify-center rounded-lg ${action.bg}`}

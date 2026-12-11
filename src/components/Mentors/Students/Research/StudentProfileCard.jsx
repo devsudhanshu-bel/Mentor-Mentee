@@ -10,7 +10,7 @@ import {
 
 const StudentProfileCard = () => {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+    <div className="rounded-2xl border border-slate-200 bg-surface shadow-sm overflow-hidden">
       {/* ================= Banner ================= */}
 
       <div className="h-20 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600" />
@@ -21,7 +21,7 @@ const StudentProfileCard = () => {
         <img
           src="https://i.pravatar.cc/150?img=32"
           alt="Student"
-          className="h-20 w-20 rounded-full border-4 border-white object-cover shadow-md"
+          className="h-20 w-20 rounded-full border-4 border-surface object-cover shadow-md"
         />
 
         <h2 className="mt-3 text-[17px] font-semibold text-slate-800">

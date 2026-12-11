@@ -15,7 +15,7 @@ const stats = [
     subtitle: "Till Semester IV",
     icon: GraduationCap,
     iconBg: "bg-blue-100",
-    iconColor: "text-blue-600",
+    iconColor: "text-accent",
   },
   {
     id: 2,
@@ -68,7 +68,7 @@ const AcademicKPICards = () => {
         return (
           <div
             key={item.id}
-            className="flex min-h-[96px] items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3 shadow-sm transition-all duration-200 hover:shadow-md"
+            className="flex min-h-[96px] items-center gap-3 rounded-xl border border-slate-200 bg-surface px-3 py-3 shadow-sm transition-all duration-200 hover:shadow-md"
           >
             {/* Icon */}
             <div

@@ -81,7 +81,7 @@ const SearchableSelect = ({
         }}
         onKeyDown={onKeyDown}
         title={selected?.label || ""}
-        className={`w-full truncate border bg-white pl-3 pr-14 text-sm font-normal text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 ${inputClassName}`}
+        className={`w-full truncate border bg-surface pl-3 pr-14 text-sm font-normal text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 ${inputClassName}`}
       />
 
       <div className="absolute inset-y-0 right-2 flex items-center gap-1 text-slate-400">
@@ -105,7 +105,7 @@ const SearchableSelect = ({
       {open && (
         <ul
           role="listbox"
-          className={`absolute right-0 z-40 mt-1.5 max-h-72 w-full min-w-[300px] overflow-auto rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-xl ${menuClassName}`}
+          className={`absolute right-0 z-40 mt-1.5 max-h-72 w-full min-w-[300px] overflow-auto rounded-xl border border-slate-200 bg-surface p-1 text-sm shadow-xl ${menuClassName}`}
         >
           {filtered.length === 0 ? (
             <li className="px-3 py-2 text-slate-400">No matches</li>
@@ -121,7 +121,7 @@ const SearchableSelect = ({
                 title={option.label}
                 className={`flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 ${
                   index === active ? "bg-slate-100" : ""
-                } ${option.value === value ? "font-medium text-blue-700" : "text-slate-700"}`}
+                } ${option.value === value ? "font-medium text-accent" : "text-slate-700"}`}
               >
                 <span className="min-w-0 flex-1 truncate">{option.label}</span>
                 {option.count !== undefined && option.count !== null && (
@@ -131,7 +131,7 @@ const SearchableSelect = ({
                 )}
                 <Check
                   size={14}
-                  className={`shrink-0 ${option.value === value ? "text-blue-600" : "invisible"}`}
+                  className={`shrink-0 ${option.value === value ? "text-accent" : "invisible"}`}
                 />
               </li>
             ))

@@ -31,15 +31,15 @@ const data = [
 
 const AttendanceTrend = () => {
   return (
-    <div className="h-[380px] rounded-2xl border border-slate-200 bg-white p-4 shadow-sm pb-50">
+    <div className="h-[380px] rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm pb-50">
       {/* ================= Header ================= */}
 
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-[13px] font-semibold text-blue-600">
+        <h2 className="text-[13px] font-semibold text-accent">
           Attendance Trend
         </h2>
 
-        <button className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50">
+        <button className="flex items-center gap-2 rounded-lg border border-slate-200 bg-surface px-3 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50">
           All Semesters
           <ChevronDown size={14} />
         </button>

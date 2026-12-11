@@ -50,7 +50,7 @@ const StudentAwardsAchievementsProfile = ({ student, mentor }) => {
 
 
   return (
-    <aside className="h-fit overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <aside className="h-fit overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-sm">
       {/* PROFILE HEADER */}
       <div className="flex flex-col items-center border-b border-slate-100 px-4 py-4 text-center">
         {profileImage ? (

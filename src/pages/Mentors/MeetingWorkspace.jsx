@@ -172,7 +172,7 @@ Encouraged to participate in upcoming hackathon.`);
     return (
     <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
       {/* ================= Header ================= */}
-      <div className="border-b border-slate-200 bg-white px-3 py-4 shadow-sm sm:px-5 lg:px-6">
+      <div className="border-b border-slate-200 bg-surface px-3 py-4 shadow-sm sm:px-5 lg:px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           {/* Left */}
           <div>
@@ -221,7 +221,7 @@ Encouraged to participate in upcoming hackathon.`);
       <div className="grid w-full min-w-0 grid-cols-1 gap-3 p-3 sm:gap-4 sm:p-4 lg:grid-cols-[190px_minmax(0,1fr)] lg:p-5 2xl:grid-cols-[220px_minmax(0,1fr)_300px] 2xl:gap-5 2xl:p-6">
 
         {/* ================= Sidebar ================= */}
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-surface p-3 shadow-sm">
           <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
             {sidebarItems.map((item) => {
               const Icon = item.icon;
@@ -234,7 +234,7 @@ Encouraged to participate in upcoming hackathon.`);
                   }
                   className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium transition ${
                     activeTab === item.id
-                      ? "bg-blue-50 text-blue-600"
+                      ? "bg-blue-50 text-accent"
                       : "text-slate-600 hover:bg-slate-50"
                   }`}
                 >
@@ -248,7 +248,7 @@ Encouraged to participate in upcoming hackathon.`);
         </div>
 
         {/* ================= Center ================= */}
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-surface shadow-sm">
                       {/* ================= Content ================= */}
 
           {/* ================= NOTES ================= */}
@@ -260,39 +260,39 @@ Encouraged to participate in upcoming hackathon.`);
 
               {/* Toolbar */}
               <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2">
-                <button className="rounded p-2 hover:bg-white">
+                <button className="rounded p-2 hover:bg-surface">
                   <Bold size={16} />
                 </button>
 
-                <button className="rounded p-2 hover:bg-white">
+                <button className="rounded p-2 hover:bg-surface">
                   <Italic size={16} />
                 </button>
 
-                <button className="rounded p-2 hover:bg-white">
+                <button className="rounded p-2 hover:bg-surface">
                   <Underline size={16} />
                 </button>
 
                 <div className="h-5 w-px bg-slate-300" />
 
-                <button className="rounded p-2 hover:bg-white">
+                <button className="rounded p-2 hover:bg-surface">
                   <List size={16} />
                 </button>
 
-                <button className="rounded p-2 hover:bg-white">
+                <button className="rounded p-2 hover:bg-surface">
                   <ListOrdered size={16} />
                 </button>
 
-                <button className="rounded p-2 hover:bg-white">
+                <button className="rounded p-2 hover:bg-surface">
                   <AlignLeft size={16} />
                 </button>
 
                 <div className="h-5 w-px bg-slate-300" />
 
-                <button className="rounded p-2 hover:bg-white">
+                <button className="rounded p-2 hover:bg-surface">
                   <Link size={16} />
                 </button>
 
-                <button className="rounded p-2 hover:bg-white">
+                <button className="rounded p-2 hover:bg-surface">
                   <Paperclip size={16} />
                 </button>
               </div>
@@ -496,7 +496,7 @@ Encouraged to participate in upcoming hackathon.`);
                     <div className="flex items-center gap-3">
                       <BookOpen
                         size={18}
-                        className="text-blue-600"
+                        className="text-accent"
                       />
 
                       <span className="text-sm font-medium text-slate-700">
@@ -664,14 +664,14 @@ Encouraged to participate in upcoming hackathon.`);
         </div>
 
         {/* ================= RIGHT PANEL ================= */}
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 2xl:col-start-3 2xl:row-start-1">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm sm:p-5 2xl:col-start-3 2xl:row-start-1">
           <h2 className="mb-5 text-base font-semibold text-slate-800 sm:text-lg">
             Meeting Details
           </h2>
 
           <div className="min-w-0 space-y-5">
             <div className="flex items-start gap-3">
-              <User className="mt-1 text-blue-600" size={18} />
+              <User className="mt-1 text-accent" size={18} />
               <div>
                 <p className="text-xs uppercase tracking-wide text-slate-500">
                   Student
@@ -683,7 +683,7 @@ Encouraged to participate in upcoming hackathon.`);
             </div>
 
             <div className="flex items-start gap-3">
-              <Video className="mt-1 text-blue-600" size={18} />
+              <Video className="mt-1 text-accent" size={18} />
               <div>
                 <p className="text-xs uppercase tracking-wide text-slate-500">
                   Meeting Mode
@@ -695,7 +695,7 @@ Encouraged to participate in upcoming hackathon.`);
             </div>
 
             <div className="flex items-start gap-3">
-              <MapPin className="mt-1 text-blue-600" size={18} />
+              <MapPin className="mt-1 text-accent" size={18} />
               <div>
                 <p className="text-xs uppercase tracking-wide text-slate-500">
                   Venue
@@ -707,19 +707,19 @@ Encouraged to participate in upcoming hackathon.`);
             </div>
 
             <div className="flex items-start gap-3">
-              <Clock3 className="mt-1 text-blue-600" size={18} />
+              <Clock3 className="mt-1 text-accent" size={18} />
               <div>
                 <p className="text-xs uppercase tracking-wide text-slate-500">
                   Duration
                 </p>
-                <p className="font-semibold text-blue-600">
+                <p className="font-semibold text-accent">
                   {duration}
                 </p>
               </div>
             </div>
 
             <div className="min-w-0 rounded-xl bg-blue-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">
+              <p className="text-xs font-semibold uppercase tracking-wide text-accent">
                 Current Status
               </p>
 

@@ -27,7 +27,7 @@ const StudentResearchList = ({
   return (
     <section
       aria-labelledby="student-research-list-title"
-      className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+      className="overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-sm"
     >
       {/* HEADER */}
       <div className="flex flex-col gap-4 border-b border-slate-100 p-5 lg:flex-row lg:items-center lg:justify-between">
@@ -61,7 +61,7 @@ const StudentResearchList = ({
                 onSearchChange?.(event.target.value)
               }
               placeholder="Search research..."
-              className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              className="h-10 w-full rounded-lg border border-slate-200 bg-surface pl-9 pr-9 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
             />
 
             {searchTerm && (
@@ -89,7 +89,7 @@ const StudentResearchList = ({
               onChange={(event) =>
                 onStatusFilterChange?.(event.target.value)
               }
-              className="h-10 w-full appearance-none rounded-lg border border-slate-200 bg-white pl-9 pr-8 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 sm:w-52"
+              className="h-10 w-full appearance-none rounded-lg border border-slate-200 bg-surface pl-9 pr-8 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 sm:w-52"
             >
               <option value="ALL">All statuses</option>
               <option value="PENDING">Pending review</option>
@@ -118,7 +118,7 @@ const StudentResearchList = ({
           <button
             type="button"
             onClick={handleClearFilters}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:text-blue-800"
           >
             <X size={13} />
             Clear filters
@@ -130,7 +130,7 @@ const StudentResearchList = ({
       <div className="space-y-3 p-4 sm:p-5">
         {researchWorks.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 px-5 py-12 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-accent">
               <FileSearch size={23} />
             </div>
 
@@ -150,7 +150,7 @@ const StudentResearchList = ({
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="mt-4 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                className="mt-4 rounded-lg border border-slate-200 bg-surface px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
               >
                 Reset search and filters
               </button>

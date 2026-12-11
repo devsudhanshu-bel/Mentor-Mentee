@@ -12,7 +12,7 @@ const StudentFilters = ({
   onReset,
 }) => {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <section className="rounded-xl border border-slate-200 bg-surface p-4 shadow-sm">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
 
         {/* ====================================================
@@ -33,7 +33,7 @@ const StudentFilters = ({
             }
             placeholder="Search by student name or registration number..."
             aria-label="Search students by name or registration number"
-            className="h-10 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 text-[13px] text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+            className="h-10 w-full rounded-lg border border-slate-300 bg-surface pl-10 pr-3 text-[13px] text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
           />
         </div>
 
@@ -48,7 +48,7 @@ const StudentFilters = ({
               onSemesterChange?.(event.target.value)
             }
             aria-label="Filter students by semester"
-            className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-[13px] text-slate-700 outline-none transition focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+            className="h-10 w-full rounded-lg border border-slate-300 bg-surface px-3 text-[13px] text-slate-700 outline-none transition focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
           >
             <option value="">Semester</option>
             <option value="1">Semester I</option>
@@ -70,7 +70,7 @@ const StudentFilters = ({
           <button
             type="button"
             onClick={onReset}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-blue-600 text-[13px] font-medium text-blue-600 transition hover:bg-blue-50"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-blue-600 text-[13px] font-medium text-accent transition hover:bg-blue-50"
           >
             <RotateCcw size={15} />
             Reset

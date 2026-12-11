@@ -14,7 +14,7 @@ const actionItems = [
     title: "Review mini project report",
     due: "25 May 2025",
     status: "Pending",
-    badge: "bg-blue-100 text-blue-700 border border-blue-200",
+    badge: "bg-blue-100 text-accent border border-blue-200",
   },
   {
     id: 3,
@@ -29,14 +29,14 @@ const actionItems = [
 
 const ActionItems = () => {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm h-[320px]">
+    <div className="rounded-xl border border-slate-200 bg-surface p-4 shadow-sm h-[320px]">
       {/* Header */}
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-[15px] font-semibold text-slate-800">
           Action Items
         </h3>
 
-        <button className="text-[12px] font-medium text-blue-600 transition hover:text-blue-700">
+        <button className="text-[12px] font-medium text-accent transition hover:text-accent">
           View All
         </button>
       </div>
@@ -77,7 +77,7 @@ const ActionItems = () => {
       </div>
 
       {/* Footer */}
-      <button className="mt-5 flex items-center gap-1 text-[12px] font-medium text-blue-600 transition hover:text-blue-700">
+      <button className="mt-5 flex items-center gap-1 text-[12px] font-medium text-accent transition hover:text-accent">
         Manage Action Items
         <ChevronRight size={14} />
       </button>

@@ -8,7 +8,7 @@ const Toggle = ({ enabled = false }) => {
       }`}
     >
       <span
-        className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition ${
+        className={`absolute top-0.5 h-4 w-4 rounded-full bg-surface transition ${
           enabled ? "left-[18px]" : "left-0.5"
         }`}
       />
@@ -18,11 +18,11 @@ const Toggle = ({ enabled = false }) => {
 
 const DataPrivacy = () => {
   return (
-    <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+    <section className="min-w-0 rounded-xl border border-slate-200 bg-surface p-3 shadow-sm sm:p-4">
       {/* Header */}
       <div className="mb-4 min-w-0">
         <div className="flex items-center gap-2">
-          <Lock size={17} className="shrink-0 text-blue-600" />
+          <Lock size={17} className="shrink-0 text-accent" />
 
           <h2 className="text-[15px] font-semibold text-slate-800">
             Data & Privacy
@@ -47,7 +47,7 @@ const DataPrivacy = () => {
             </p>
           </div>
 
-          <button className="flex w-full items-center justify-between gap-1 self-start text-left text-[11px] font-medium text-slate-600 hover:text-blue-600 sm:w-auto sm:justify-start sm:self-auto">
+          <button className="flex w-full items-center justify-between gap-1 self-start text-left text-[11px] font-medium text-slate-600 hover:text-accent sm:w-auto sm:justify-start sm:self-auto">
             Assigned Students
             <ChevronRight size={14} />
           </button>

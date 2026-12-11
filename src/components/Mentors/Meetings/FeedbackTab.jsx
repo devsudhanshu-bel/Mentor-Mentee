@@ -127,7 +127,7 @@ const FeedbackTab = ({
       )}
 
       {/* Rating */}
-      <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
+      <div className="min-w-0 rounded-xl border border-slate-200 bg-surface p-3 shadow-sm sm:p-5">
         <div className="flex min-w-0 items-start justify-between gap-2 sm:gap-3">
           <div>
             <h3 className="text-sm font-semibold text-slate-700 sm:text-base">
@@ -140,7 +140,7 @@ const FeedbackTab = ({
           </div>
 
           <div className="shrink-0 rounded-lg bg-blue-50 px-3 py-2 sm:px-4">
-            <span className="text-base font-bold text-blue-700 sm:text-lg">
+            <span className="text-base font-bold text-accent sm:text-lg">
               {safeRating}/5
             </span>
           </div>
@@ -185,11 +185,11 @@ const FeedbackTab = ({
       </div>
 
       {/* Feedback / Remarks */}
-      <div className="mt-4 min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:mt-6 sm:p-5">
+      <div className="mt-4 min-w-0 rounded-xl border border-slate-200 bg-surface p-3 shadow-sm sm:mt-6 sm:p-5">
         <div className="mb-3 flex min-w-0 items-center gap-2 sm:mb-4">
           <MessageSquareText
             size={18}
-            className="shrink-0 text-blue-600"
+            className="shrink-0 text-accent"
           />
 
           <h3 className="text-sm font-semibold text-slate-700 sm:text-base">

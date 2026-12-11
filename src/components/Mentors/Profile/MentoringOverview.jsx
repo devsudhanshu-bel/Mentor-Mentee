@@ -76,7 +76,7 @@ const MentoringOverview = () => {
       subtitle: "Active mentees",
       icon: Users,
       bg: "bg-blue-50",
-      color: "text-blue-600",
+      color: "text-accent",
     },
 
     {
@@ -94,7 +94,7 @@ const MentoringOverview = () => {
   ========================================================== */
 
   return (
-    <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+    <div className="min-w-0 rounded-2xl border border-slate-200 bg-surface p-3 shadow-sm sm:p-4">
 
       {/* ======================================================
           HEADER
@@ -104,7 +104,7 @@ const MentoringOverview = () => {
 
         <Users
           size={17}
-          className="shrink-0 text-blue-600"
+          className="shrink-0 text-accent"
         />
 
         <h2 className="text-[15px] font-semibold text-slate-900 sm:text-[16px]">
@@ -125,7 +125,7 @@ const MentoringOverview = () => {
           return (
             <div
               key={index}
-              className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-blue-200 hover:shadow-sm"
+              className="rounded-xl border border-slate-200 bg-surface p-4 transition hover:border-blue-200 hover:shadow-sm"
             >
 
               {/* =================================================

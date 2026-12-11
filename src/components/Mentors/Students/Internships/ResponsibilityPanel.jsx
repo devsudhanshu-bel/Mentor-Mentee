@@ -58,7 +58,7 @@ const ResponsibilityPanel = () => {
           {technologies.map((tech) => (
             <span
               key={tech}
-              className="rounded-md bg-blue-50 px-2.5 py-1 text-[10px] font-medium text-blue-700"
+              className="rounded-md bg-blue-50 px-2.5 py-1 text-[10px] font-medium text-accent"
             >
               {tech}
             </span>
@@ -93,7 +93,7 @@ const ResponsibilityPanel = () => {
               <button className="rounded-md p-1 transition hover:bg-blue-50">
                 <Download
                   size={13}
-                  className="text-blue-600"
+                  className="text-accent"
                 />
               </button>
             </div>

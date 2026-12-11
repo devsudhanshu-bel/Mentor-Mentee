@@ -7,7 +7,7 @@ const MentorNote = () => {
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-100">
           <MessageSquareQuote
             size={18}
-            className="text-blue-600"
+            className="text-accent"
           />
         </div>
 

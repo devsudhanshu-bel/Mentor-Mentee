@@ -1,7 +1,7 @@
 import { Eye, FileText } from "lucide-react";
 
 const iconButton =
-  "flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-blue-600 transition-all duration-200 hover:border-blue-300 hover:bg-blue-50";
+  "flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-surface text-accent transition-all duration-200 hover:border-blue-300 hover:bg-blue-50";
 
 const TableActions = () => {
   return (

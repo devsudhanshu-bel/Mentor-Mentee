@@ -442,13 +442,13 @@ const RecentMeetings = ({
 
   return (
     <>
-      <div className="h-full min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+      <div className="h-full min-w-0 rounded-2xl border border-slate-200 bg-surface p-3 shadow-sm sm:p-4">
         {/* Header */}
         <div className="mb-4 flex min-w-0 items-center justify-between gap-2 sm:gap-3">
           <div className="flex min-w-0 items-center gap-2">
             <CalendarClock
               size={18}
-              className="text-blue-600"
+              className="text-accent"
             />
 
             <h2 className="min-w-0 break-words text-[15px] font-semibold text-slate-800 sm:text-[16px]">
@@ -466,7 +466,7 @@ const RecentMeetings = ({
             disabled={!onRefresh || refreshing}
             aria-label="Refresh recent meetings"
             title="Refresh recent meetings"
-            className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
           >
             <RefreshCw
               size={15}
@@ -477,13 +477,13 @@ const RecentMeetings = ({
 
         {/* Standalone week and student filters; selections combine */}
         <div className="mb-4 space-y-3">
-          <div className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-2 py-2 sm:gap-3 sm:px-3">
+          <div className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-200 bg-surface px-2 py-2 sm:gap-3 sm:px-3">
             <button
               type="button"
               onClick={() => setWeekOffset((offset) => offset - 1)}
               aria-label="Previous week"
               title="Previous week"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50 hover:text-blue-600"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50 hover:text-accent"
             >
               <ChevronLeft size={17} />
             </button>
@@ -500,7 +500,7 @@ const RecentMeetings = ({
               onClick={() => setWeekOffset((offset) => offset + 1)}
               aria-label="Next week"
               title="Next week"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50 hover:text-blue-600"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50 hover:text-accent"
             >
               <ChevronRight size={17} />
             </button>
@@ -514,7 +514,7 @@ const RecentMeetings = ({
               id="recent-meetings-student-filter"
               value={selectedStudent}
               onChange={(event) => setSelectedStudent(event.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 sm:flex-1"
+              className="w-full rounded-lg border border-slate-200 bg-surface px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 sm:flex-1"
             >
               <option value="ALL">All students</option>
               {studentOptions.map((studentName) => (
@@ -529,7 +529,7 @@ const RecentMeetings = ({
                   setSelectedStudent("ALL");
                   setShowAll(false);
                 }}
-                className="shrink-0 self-start rounded-lg px-2 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50 sm:self-auto"
+                className="shrink-0 self-start rounded-lg px-2 py-2 text-xs font-semibold text-accent hover:bg-blue-50 sm:self-auto"
               >
                 Reset filters
               </button>
@@ -655,7 +655,7 @@ const RecentMeetings = ({
           <button
             type="button"
             onClick={() => setShowAll((current) => !current)}
-            className="mt-4 flex w-full items-center justify-center gap-1 text-[12px] font-semibold text-blue-600 transition hover:text-blue-700"
+            className="mt-4 flex w-full items-center justify-center gap-1 text-[12px] font-semibold text-accent transition hover:text-accent"
           >
             {showAll ? "Show Less" : "View All Recent Meetings"}
 

@@ -19,7 +19,7 @@ const StudentCard = ({ student }) => {
         return "bg-emerald-100 text-emerald-700";
 
       case "INVITED":
-        return "bg-blue-100 text-blue-700";
+        return "bg-blue-100 text-accent";
 
       case "DETAINED":
         return "bg-amber-100 text-amber-700";
@@ -87,7 +87,7 @@ const StudentCard = ({ student }) => {
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
 
       {/* ======================================================
           TOP SECTION

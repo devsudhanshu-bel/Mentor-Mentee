@@ -120,7 +120,7 @@ const getStatusStyles = (status) => {
       return "bg-emerald-50 text-emerald-700";
 
     case "IN_PROGRESS":
-      return "bg-blue-50 text-blue-700";
+      return "bg-blue-50 text-accent";
 
     case "CANCELLED":
       return "bg-red-50 text-red-700";
@@ -201,7 +201,7 @@ const MeetingHistoryModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -212,12 +212,12 @@ const MeetingHistoryModal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="meeting-history-modal-title"
-        className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-2xl"
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 p-5">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-accent">
               <History size={21} />
             </div>
 
@@ -271,7 +271,7 @@ const MeetingHistoryModal = ({
               <button
                 type="button"
                 onClick={onRetry}
-                className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700"
+                className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-accent hover:text-accent"
               >
                 <RefreshCw size={14} />
                 Try again
@@ -478,7 +478,7 @@ const MeetingHistory = ({
 
   return (
     <>
-      <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-surface p-4 shadow-sm">
         {/* Header */}
         <div className="mb-4 flex items-center justify-between gap-3">
           <h3 className="text-[14px] font-semibold text-slate-800">
@@ -488,7 +488,7 @@ const MeetingHistory = ({
           <button
             type="button"
             onClick={openHistory}
-            className="shrink-0 text-[11px] font-medium text-blue-600 transition hover:text-blue-700"
+            className="shrink-0 text-[11px] font-medium text-accent transition hover:text-accent"
           >
             View All
           </button>
@@ -521,7 +521,7 @@ const MeetingHistory = ({
             <button
               type="button"
               onClick={retry}
-              className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-blue-600 hover:text-blue-700"
+              className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-accent hover:text-accent"
             >
               <RefreshCw size={13} />
               Try again
@@ -581,7 +581,7 @@ const MeetingHistory = ({
         <button
           type="button"
           onClick={openHistory}
-          className="mt-4 flex items-center gap-1 text-[11px] font-medium text-blue-600 transition hover:text-blue-700"
+          className="mt-4 flex items-center gap-1 text-[11px] font-medium text-accent transition hover:text-accent"
         >
           View Complete History
           <ChevronRight size={14} />

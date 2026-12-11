@@ -82,7 +82,7 @@ const AcademicProgress = ({
   // ==========================================================
 
   return (
-    <div className="col-span-5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="col-span-5 rounded-xl border border-slate-200 bg-surface p-4 shadow-sm">
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-[14px] font-semibold text-slate-800">
@@ -93,7 +93,7 @@ const AcademicProgress = ({
           type="button"
           onClick={handleViewDetails}
           disabled={!id}
-          className="text-[11px] font-medium text-blue-600 transition hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="text-[11px] font-medium text-accent transition hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
         >
           View Details
         </button>

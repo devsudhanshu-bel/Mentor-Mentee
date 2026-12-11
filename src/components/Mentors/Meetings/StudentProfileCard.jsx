@@ -2,7 +2,7 @@ import profile from "../../../assets/profile.jpg";
 
 const StudentProfileCard = () => {
   return (
-    <div className="w-full max-w-[380px] min-w-0 rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-6 sm:py-4 md:px-8">
+    <div className="w-full max-w-[380px] min-w-0 rounded-2xl border border-slate-200 bg-surface px-4 py-4 shadow-sm sm:px-6 sm:py-4 md:px-8">
       <div className="flex min-w-0 flex-col items-center gap-3 text-center sm:flex-row sm:items-start sm:gap-4 sm:text-left">
         {/* Profile */}
         <img

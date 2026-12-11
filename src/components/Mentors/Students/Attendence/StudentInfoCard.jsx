@@ -2,13 +2,13 @@ import { ExternalLink } from "lucide-react";
 
 const StudentInfoCard = () => {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-gradient-to-b from-blue-50 via-white to-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-gradient-to-b from-blue-50 via-surface to-surface p-5 shadow-sm">
       {/* Avatar */}
       <div className="flex justify-center">
         <img
           src="https://i.pravatar.cc/150?img=12"
           alt="Student"
-          className="h-20 w-20 rounded-full border-4 border-white object-cover shadow"
+          className="h-20 w-20 rounded-full border-4 border-surface object-cover shadow"
         />
       </div>
 
@@ -35,7 +35,7 @@ const StudentInfoCard = () => {
       </div>
 
       {/* Button */}
-      <button className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2 text-[12px] font-medium text-blue-600 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50">
+      <button className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-surface py-2 text-[12px] font-medium text-accent transition-all duration-200 hover:border-blue-200 hover:bg-blue-50">
         <ExternalLink size={14} />
         View Full Profile
       </button>

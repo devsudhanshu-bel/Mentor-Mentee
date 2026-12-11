@@ -207,7 +207,7 @@ const ExtraCurricularVerificationModalContent = ({
 
   return (
     <div
-      className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[110] flex items-center justify-center bg-ink/50 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           handleClose();
@@ -218,7 +218,7 @@ const ExtraCurricularVerificationModalContent = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="extra-curricular-review-title"
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-surface shadow-2xl"
       >
         {/* HEADER */}
 
@@ -253,7 +253,7 @@ const ExtraCurricularVerificationModalContent = ({
           <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
             <FileText
               size={22}
-              className="mt-0.5 shrink-0 text-blue-600"
+              className="mt-0.5 shrink-0 text-accent"
             />
 
             <div className="min-w-0 flex-1">
@@ -272,7 +272,7 @@ const ExtraCurricularVerificationModalContent = ({
               )}
 
               {activity.category && (
-                <span className="mt-2 inline-flex rounded-full bg-blue-100 px-2.5 py-1 text-[10px] font-medium text-blue-700">
+                <span className="mt-2 inline-flex rounded-full bg-blue-100 px-2.5 py-1 text-[10px] font-medium text-accent">
                   {activity.category === "EXTRA_CURRICULAR"
                     ? "Extra Curricular Activities"
                     : activity.category}
@@ -288,7 +288,7 @@ const ExtraCurricularVerificationModalContent = ({
                   type="button"
                   onClick={handleOpenDocument}
                   disabled={isOpening}
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 transition hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-accent transition hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isOpening ? (
                     <LoaderCircle

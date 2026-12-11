@@ -12,7 +12,7 @@ const actions = [
     title: "Submit mentoring remarks",
     subtitle: "4 students pending",
     due: "Today",
-    color: "text-blue-600",
+    color: "text-accent",
     bg: "bg-blue-50",
     badge: "High",
     badgeStyle: "bg-red-50 text-red-600",
@@ -51,14 +51,14 @@ const actions = [
 
 const PendingActions = () => {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm">
       {/* Header */}
       <div className="mb-5 flex items-center justify-between">
         <h2 className="text-[16px] font-semibold text-slate-800">
           Pending Actions
         </h2>
 
-        <button className="text-xs font-medium text-blue-600 hover:text-blue-700">
+        <button className="text-xs font-medium text-accent hover:text-accent">
           View All
         </button>
       </div>

@@ -2,13 +2,13 @@ import { Quote } from "lucide-react";
 
 const MentorNote = () => {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-blue-50 via-white to-slate-50 p-5 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-blue-50 via-surface to-slate-50 p-5 shadow-sm">
       {/* Header */}
 
       <div className="flex items-center gap-2">
         <Quote
           size={16}
-          className="text-blue-600"
+          className="text-accent"
         />
 
         <h3 className="text-[14px] font-semibold text-slate-800">

@@ -120,7 +120,7 @@ const TodaysSchedule = () => {
         return "bg-red-50 text-red-600";
 
       default:
-        return "bg-blue-50 text-blue-700";
+        return "bg-blue-50 text-accent";
     }
   };
 
@@ -152,7 +152,7 @@ const TodaysSchedule = () => {
         rounded-2xl
         border
         border-slate-200
-        bg-white
+        bg-surface
         p-3
         shadow-sm
         sm:p-5
@@ -163,7 +163,7 @@ const TodaysSchedule = () => {
       <div className="mb-4 flex min-w-0 items-center justify-between gap-3 sm:mb-5">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50">
-            <CalendarDays size={18} className="text-blue-600" />
+            <CalendarDays size={18} className="text-accent" />
           </div>
 
           <div>
@@ -196,7 +196,7 @@ const TodaysSchedule = () => {
             text-slate-500
             transition
             hover:bg-slate-50
-            hover:text-blue-600
+            hover:text-accent
             disabled:opacity-50
           "
         >
@@ -264,7 +264,7 @@ const TodaysSchedule = () => {
           <button
             type="button"
             onClick={handleViewCalendar}
-            className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700"
+            className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:text-accent"
           >
             View meetings
             <ChevronRight size={14} />
@@ -284,7 +284,7 @@ const TodaysSchedule = () => {
                 >
                   {/* Meeting time */}
                   <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-blue-50">
-                    <span className="text-[13px] font-bold text-blue-700">
+                    <span className="text-[13px] font-bold text-accent">
                       {time}
                     </span>
 
@@ -367,7 +367,7 @@ const TodaysSchedule = () => {
             <button
               type="button"
               onClick={handleViewCalendar}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 transition hover:text-blue-700"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-accent transition hover:text-accent"
             >
               View Calendar
               <ChevronRight size={14} />

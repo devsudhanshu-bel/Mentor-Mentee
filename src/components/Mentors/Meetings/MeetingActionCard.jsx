@@ -10,7 +10,7 @@ const MeetingActionCard = ({
   onClick = () => {},
 }) => {
   return (
-    <div className="flex min-h-[170px] h-auto flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg sm:min-h-[170px] sm:flex-row sm:gap-0 sm:p-5">
+    <div className="flex min-h-[170px] h-auto flex-col gap-4 rounded-2xl border border-slate-200 bg-surface p-4 transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg sm:min-h-[170px] sm:flex-row sm:gap-0 sm:p-5">
       {/* Icon */}
       <div
         className={`flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full sm:mr-5 sm:h-14 sm:w-14 ${iconBg}`}

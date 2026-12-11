@@ -5,7 +5,7 @@ const statistics = [
     title: "This Month",
     value: "93%",
     subtitle: "",
-    color: "text-blue-600",
+    color: "text-accent",
     Icon: TrendingUp,
     iconColor: "text-green-500",
   },
@@ -37,9 +37,9 @@ const statistics = [
 
 const AttendanceStatistics = () => {
   return (
-    <div className="h-[260px] rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="h-[260px] rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm">
       {/* ================= Heading ================= */}
-      <h2 className="mb-4 text-[13px] font-semibold text-blue-600">
+      <h2 className="mb-4 text-[13px] font-semibold text-accent">
         Attendance Statistics
       </h2>
 
@@ -51,7 +51,7 @@ const AttendanceStatistics = () => {
           return (
             <div
               key={item.title}
-              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 transition-all duration-200 hover:border-blue-200"
+              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-surface px-3 py-2.5 transition-all duration-200 hover:border-blue-200"
             >
               {/* Title */}
               <p className="text-[10px] text-slate-500">

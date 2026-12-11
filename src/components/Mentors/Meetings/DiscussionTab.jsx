@@ -177,7 +177,7 @@ const DiscussionTab = ({
             return (
               <div
                 key={point?.id ?? `${content}-${index}`}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"
+                className="rounded-xl border border-slate-200 bg-surface px-4 py-3 shadow-sm"
               >
                 {isEditing ? (
                   <div className="space-y-3">
@@ -224,7 +224,7 @@ const DiscussionTab = ({
                     <div className="flex min-w-0 items-start gap-3">
                       <MessageCircle
                         size={17}
-                        className="mt-0.5 shrink-0 text-blue-600"
+                        className="mt-0.5 shrink-0 text-accent"
                       />
 
                       <span className="whitespace-pre-wrap break-words text-[13px] text-slate-700">
@@ -239,7 +239,7 @@ const DiscussionTab = ({
                         disabled={saving || deletingIndex !== null}
                         aria-label="Edit discussion point"
                         title="Edit discussion point"
-                        className="rounded-md p-2 text-slate-400 transition hover:bg-blue-50 hover:text-blue-600 disabled:opacity-50"
+                        className="rounded-md p-2 text-slate-400 transition hover:bg-blue-50 hover:text-accent disabled:opacity-50"
                       >
                         <Pencil size={15} />
                       </button>

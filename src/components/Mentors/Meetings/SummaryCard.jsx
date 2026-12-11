@@ -3,7 +3,7 @@
 const SummaryCard = ({
   icon: Icon,
   iconBg = "bg-blue-50",
-  iconColor = "text-blue-600",
+  iconColor = "text-accent",
   title = "Summary",
   value = 0,
   subtitle = "",
@@ -24,7 +24,7 @@ const SummaryCard = ({
     <div
       className="
         flex min-w-0 items-start gap-2.5
-        rounded-xl border border-slate-200 bg-white
+        rounded-xl border border-slate-200 bg-surface
         px-3 py-3 sm:gap-3 sm:py-4
         transition-all duration-200
         hover:border-blue-200 hover:shadow-sm

@@ -56,7 +56,7 @@ const ResearchTimeline = () => {
   );
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-surface shadow-sm">
       {/* ================= Header ================= */}
 
       <div className="flex items-center justify-between border-b border-slate-100 p-5">
@@ -73,7 +73,7 @@ const ResearchTimeline = () => {
         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50">
           <GitBranch
             size={22}
-            className="text-blue-600"
+            className="text-accent"
           />
         </div>
       </div>
@@ -93,7 +93,7 @@ const ResearchTimeline = () => {
             </span>
           </div>
 
-          <span className="text-[12px] font-bold text-blue-600">
+          <span className="text-[12px] font-bold text-accent">
             {progress}%
           </span>
         </div>

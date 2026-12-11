@@ -118,7 +118,7 @@ const UpcomingDeadlines = () => {
         rounded-2xl
         border
         border-slate-200
-        bg-white
+        bg-surface
         shadow-sm
       ">
       {/* Header */}
@@ -246,7 +246,7 @@ const UpcomingDeadlines = () => {
             <button
               type="button"
               onClick={fetchUpcomingDeadlines}
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-700"
+              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-700"
             >
               <RefreshCw size={14} />
               Try again

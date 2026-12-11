@@ -10,7 +10,7 @@ const InputField = ({
   readOnly = false,
   type = "text",
 }) => (
-  <div className="border-b border-slate-200 bg-white px-3 sm:px-5 lg:px-7">
+  <div className="border-b border-slate-200 bg-surface px-3 sm:px-5 lg:px-7">
     <label className="text-sm font-semibold text-slate-700">
       {label}
     </label>

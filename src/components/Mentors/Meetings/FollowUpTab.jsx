@@ -81,9 +81,9 @@ const FollowUpTab = ({
       <form onSubmit={handleSave}>
         {/* Date & Time */}
         <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-          <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-surface p-3 shadow-sm sm:p-4">
             <div className="mb-3 flex items-center gap-2">
-              <CalendarDays size={17} className="shrink-0 text-blue-600" />
+              <CalendarDays size={17} className="shrink-0 text-accent" />
 
               <label
                 htmlFor="follow-up-date"
@@ -107,9 +107,9 @@ const FollowUpTab = ({
             />
           </div>
 
-          <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-surface p-3 shadow-sm sm:p-4">
             <div className="mb-3 flex items-center gap-2">
-              <Clock3 size={17} className="shrink-0 text-blue-600" />
+              <Clock3 size={17} className="shrink-0 text-accent" />
 
               <label
                 htmlFor="follow-up-time"
@@ -134,9 +134,9 @@ const FollowUpTab = ({
         </div>
 
         {/* Agenda */}
-        <div className="mt-4 min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:mt-6 sm:p-5">
+        <div className="mt-4 min-w-0 rounded-xl border border-slate-200 bg-surface p-3 shadow-sm sm:mt-6 sm:p-5">
           <div className="mb-3 flex items-center gap-2 sm:mb-4">
-            <ClipboardList size={18} className="shrink-0 text-blue-600" />
+            <ClipboardList size={18} className="shrink-0 text-accent" />
 
             <h3 className="text-sm font-semibold text-slate-700 sm:text-base">
               Agenda

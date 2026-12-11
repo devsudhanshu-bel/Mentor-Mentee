@@ -78,7 +78,7 @@ const NotesTab = ({
         maxLength={50000}
         aria-label="Meeting notes"
         disabled={saving}
-        className="h-[min(420px,55vh)] min-h-[240px] w-full resize-y rounded-xl border border-slate-200 bg-white p-3 text-[13px] leading-6 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-wait disabled:bg-slate-50 sm:h-[420px] sm:p-4"
+        className="h-[min(420px,55vh)] min-h-[240px] w-full resize-y rounded-xl border border-slate-200 bg-surface p-3 text-[13px] leading-6 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-wait disabled:bg-slate-50 sm:h-[420px] sm:p-4"
       />
 
       {/* Save Status and Character Count */}
@@ -87,7 +87,7 @@ const NotesTab = ({
           {saving ? (
             <LoaderCircle
               size={14}
-              className="animate-spin text-blue-600"
+              className="animate-spin text-accent"
             />
           ) : isSaved ? (
             <CheckCircle2
@@ -101,7 +101,7 @@ const NotesTab = ({
           <span
             className={`font-semibold ${
               saving
-                ? "text-blue-600"
+                ? "text-accent"
                 : isSaved
                   ? "text-emerald-600"
                   : "text-slate-600"

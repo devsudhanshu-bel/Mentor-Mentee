@@ -1,7 +1,7 @@
 import { Eye, Download } from "lucide-react";
 
 const buttonStyle =
-  "flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition-colors duration-200 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-40";
+  "flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-surface text-slate-500 transition-colors duration-200 hover:border-blue-300 hover:bg-blue-50 hover:text-accent focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-40";
 
 const TableActions = ({
   onView,

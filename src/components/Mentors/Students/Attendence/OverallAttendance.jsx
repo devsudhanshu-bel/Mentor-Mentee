@@ -40,9 +40,9 @@ const stats = [
 
 const OverallAttendance = () => {
   return (
-    <div className="h-[260px] rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="h-[260px] rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm">
       {/* Heading */}
-      <h2 className="mb-4 text-[13px] font-semibold text-blue-600">
+      <h2 className="mb-4 text-[13px] font-semibold text-accent">
         Overall Attendance
       </h2>
 

@@ -33,7 +33,7 @@ const MentorProfileCard = ({ mentor }) => {
     (mentor.isActive ? "Active" : "Inactive");
 
   return (
-    <div className="h-full min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+    <div className="h-full min-w-0 rounded-2xl border border-slate-200 bg-surface p-3 shadow-sm sm:p-4">
       <div className="flex min-w-0 flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
         {/* Mentor Profile Picture */}
         <img

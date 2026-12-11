@@ -221,9 +221,9 @@ const ResearchDocumentPreviewContent = ({
   // ==========================================================
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
 
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl">
 
         {/* HEADER */}
 
@@ -231,7 +231,7 @@ const ResearchDocumentPreviewContent = ({
 
           <div className="flex min-w-0 items-start gap-3">
 
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-accent">
               <FileText size={22} />
             </div>
 
@@ -301,7 +301,7 @@ const ResearchDocumentPreviewContent = ({
 
               <LoaderCircle
                 size={28}
-                className="animate-spin text-blue-600"
+                className="animate-spin text-accent"
               />
 
               <p className="text-sm text-slate-500">

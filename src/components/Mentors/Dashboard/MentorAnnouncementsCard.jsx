@@ -13,7 +13,7 @@ import api from "../../../api/axios";
 import AnnouncementDialog from "../../Announcements/AnnouncementDialog";
 
 const categoryMeta = {
-  GENERAL: { label: "General", classes: "bg-blue-50 text-blue-700", Icon: Megaphone },
+  GENERAL: { label: "General", classes: "bg-blue-50 text-accent", Icon: Megaphone },
   ACADEMIC: { label: "Academic", classes: "bg-emerald-50 text-emerald-700", Icon: BookOpen },
   MEETING_EVENT: { label: "Meeting / Event", classes: "bg-violet-50 text-violet-700", Icon: CalendarDays },
   URGENT_NOTICE: { label: "Urgent Notice", classes: "bg-rose-50 text-rose-700", Icon: AlertTriangle },
@@ -36,7 +36,7 @@ function AnnouncementItem({ item, onRead }) {
     item.priority === "URGENT" && item.category !== "URGENT_NOTICE";
 
   return (
-    <article className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-slate-300">
+    <article className="relative overflow-hidden rounded-2xl border border-slate-200 bg-surface p-3.5 shadow-sm transition hover:border-slate-300">
       <div
         aria-hidden="true"
         className={["absolute inset-y-0 left-0 w-1", isUrgent ? "bg-rose-500" : "bg-blue-400"].join(" ")}
@@ -80,7 +80,7 @@ function AnnouncementItem({ item, onRead }) {
             <button
               type="button"
               onClick={onRead}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-100"
+              className="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-accent transition hover:bg-blue-100"
               aria-label={"Read full announcement: " + item.title}
             >
               Read full announcement
@@ -111,7 +111,7 @@ function AllAnnouncementsDialog({ items, onClose, onRead }) {
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className="m-auto max-h-[90vh] w-[min(92vw,42rem)] border-0 bg-transparent p-0 shadow-none backdrop:bg-slate-950/40"
+      className="m-auto max-h-[90vh] w-[min(92vw,42rem)] border-0 bg-transparent p-0 shadow-none backdrop:bg-ink/40"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -120,8 +120,8 @@ function AllAnnouncementsDialog({ items, onClose, onRead }) {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[85vh] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-100 bg-gradient-to-br from-blue-50 via-white to-indigo-50 px-5 py-4">
+      <div className="flex max-h-[85vh] flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl">
+        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-100 bg-gradient-to-br from-blue-50 via-surface to-indigo-50 px-5 py-4">
           <div>
             <h2 id={titleId} className="text-lg font-bold text-slate-900">
               All announcements
@@ -134,7 +134,7 @@ function AllAnnouncementsDialog({ items, onClose, onRead }) {
             type="button"
             onClick={onClose}
             aria-label="Close all announcements"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-white hover:text-slate-800"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-surface hover:text-slate-800"
           >
             <X size={18} />
           </button>
@@ -195,10 +195,10 @@ export default function MentorAnnouncementsCard() {
   };
 
   return (
-    <section className="flex h-full min-h-[280px] w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <section className="flex h-full min-h-[280px] w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm sm:p-5">
       <div className="mb-4 flex shrink-0 min-w-0 items-center justify-between gap-3 py-1">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-white text-blue-700 shadow-sm">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-surface text-accent shadow-sm">
             <Megaphone size={19} />
           </div>
           <div className="min-w-0">
@@ -211,7 +211,7 @@ export default function MentorAnnouncementsCard() {
           onClick={loadAnnouncements}
           disabled={loading}
           aria-label="Refresh announcements"
-          className="inline-flex h-9 shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-9 shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-surface px-3 text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
           <span>Refresh</span>
@@ -243,7 +243,7 @@ export default function MentorAnnouncementsCard() {
           <button
             type="button"
             onClick={() => setAllAnnouncementsOpen(true)}
-            className="inline-flex w-full items-center justify-between rounded-xl bg-blue-50 px-4 py-3 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+            className="inline-flex w-full items-center justify-between rounded-xl bg-blue-50 px-4 py-3 text-sm font-bold text-accent transition hover:bg-blue-100"
           >
             <span>View all announcements ({items.length})</span>
             <span aria-hidden="true">→</span>

@@ -59,7 +59,7 @@ const getStatusClasses = (status) => {
   }
 
   if (normalized === "IN_PROGRESS") {
-    return "bg-blue-100 text-blue-700";
+    return "bg-blue-100 text-accent";
   }
 
   if (
@@ -1176,7 +1176,7 @@ const MeetingSummaryModal = ({ open, onClose, meeting }) => {
     <>
       <div
         onClick={onClose}
-        className="fixed inset-0 z-[9998] bg-black/40 backdrop-blur-sm"
+        className="fixed inset-0 z-[9998] bg-ink/40 backdrop-blur-sm"
       />
 
       <div
@@ -1186,7 +1186,7 @@ const MeetingSummaryModal = ({ open, onClose, meeting }) => {
         className="fixed left-1/2 top-1/2 z-[9999] flex max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-6xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl bg-slate-50 shadow-2xl sm:max-h-[90vh] sm:w-[94vw] sm:rounded-2xl"
       >
         {/* Header */}
-        <div className="flex shrink-0 flex-col gap-3 border-b border-slate-200 bg-white px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
+        <div className="flex shrink-0 flex-col gap-3 border-b border-slate-200 bg-surface px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
           <div className="min-w-0">
             <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
               <h1
@@ -1232,7 +1232,7 @@ const MeetingSummaryModal = ({ open, onClose, meeting }) => {
               type="button"
               onClick={handleDownloadReport}
               disabled={reportLoading}
-              className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 disabled:cursor-wait disabled:opacity-50 sm:flex-none sm:text-sm sm:px-4"
+              className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-surface px-3 py-2 text-xs font-semibold text-accent transition hover:bg-blue-50 disabled:cursor-wait disabled:opacity-50 sm:flex-none sm:text-sm sm:px-4"
             >
               <Download size={16} />
               <span className="hidden sm:inline">
@@ -1255,7 +1255,7 @@ const MeetingSummaryModal = ({ open, onClose, meeting }) => {
         {/* Report Content */}
         <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-3 sm:p-5">
           {reportLoading && (
-            <div className="mb-4 rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+            <div className="mb-4 rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-accent">
               Loading the latest saved meeting details...
             </div>
           )}
@@ -1293,11 +1293,11 @@ const MeetingSummaryModal = ({ open, onClose, meeting }) => {
               />
 
               {/* Agenda and meeting information */}
-              <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+              <section className="min-w-0 rounded-xl border border-slate-200 bg-surface p-3 sm:p-4">
                 <div className="mb-4 flex min-w-0 items-center gap-2">
                   <FileText
                     size={17}
-                    className="text-blue-600"
+                    className="text-accent"
                   />
 
                   <h2 className="min-w-0 break-words text-sm font-semibold text-slate-800">
@@ -1393,7 +1393,7 @@ const MeetingSummaryModal = ({ open, onClose, meeting }) => {
                             href={venue}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-blue-600 underline"
+                            className="text-accent underline"
                           >
                             {venue}
                           </a>

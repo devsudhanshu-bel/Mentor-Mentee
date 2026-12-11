@@ -28,7 +28,7 @@ const internships = [
 
 const PreviousInternships = () => {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm">
       {/* ================= Header ================= */}
 
       <div className="mb-5 flex items-center justify-between">

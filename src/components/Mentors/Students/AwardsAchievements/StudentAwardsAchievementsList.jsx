@@ -17,7 +17,7 @@ const StudentAwardsAchievementsList = ({
   hasAchievements,
 }) => {
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <section className="overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-sm">
       {/* HEADER */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-5">
         <div>
@@ -64,7 +64,7 @@ const StudentAwardsAchievementsList = ({
             value={statusFilter}
             onChange={(event) => onStatusFilterChange(event.target.value)}
             aria-label="Filter by review status"
-            className="w-full appearance-none rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+            className="w-full appearance-none rounded-lg border border-slate-300 bg-surface py-2.5 pl-9 pr-3 text-sm outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
           >
             <option value="ALL">All statuses</option>
             <option value="NOT_REVIEWED">Under Review</option>

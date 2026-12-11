@@ -69,7 +69,7 @@ const WorkspaceSidebar = ({
               className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-3 text-left text-[13px] font-medium transition-all duration-200 ${
                 isActive
                   ? "bg-blue-600 text-white shadow-sm"
-                  : "text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-sm"
+                  : "text-slate-600 hover:bg-surface hover:text-slate-900 hover:shadow-sm"
               }`}
             >
               <Icon
@@ -90,7 +90,7 @@ const WorkspaceSidebar = ({
         <div className="flex items-center gap-2">
           <MessageCircle
             size={17}
-            className="shrink-0 text-blue-600"
+            className="shrink-0 text-accent"
           />
 
           <h4 className="text-sm font-semibold text-blue-800">

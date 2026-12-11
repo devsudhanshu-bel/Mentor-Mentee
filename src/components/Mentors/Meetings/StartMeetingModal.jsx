@@ -229,7 +229,7 @@ const StartMeetingModal = ({
             onClose();
           }
         }}
-        className="fixed inset-0 z-[9998] bg-black/40 backdrop-blur-[2px]"
+        className="fixed inset-0 z-[9998] bg-ink/40 backdrop-blur-[2px]"
       />
 
       {/* Modal */}
@@ -237,7 +237,7 @@ const StartMeetingModal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="start-meeting-title"
-        className="fixed left-1/2 top-1/2 z-[9999] max-h-[92dvh] w-[calc(100%-1rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-2xl sm:max-h-[90vh] sm:w-[calc(100%-2rem)] sm:rounded-2xl"
+        className="fixed left-1/2 top-1/2 z-[9999] max-h-[92dvh] w-[calc(100%-1rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-slate-200 bg-surface shadow-2xl sm:max-h-[90vh] sm:w-[calc(100%-2rem)] sm:rounded-2xl"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5 sm:py-4">

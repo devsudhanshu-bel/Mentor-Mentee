@@ -44,7 +44,7 @@ const StudentPagination = ({
   );
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm md:flex-row md:items-center md:justify-between">
+    <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-surface px-5 py-4 shadow-sm md:flex-row md:items-center md:justify-between">
       <p className="text-[12px] text-slate-500">
         Showing{" "}
         <span className="font-semibold text-slate-700">
@@ -55,7 +55,7 @@ const StudentPagination = ({
           {endIndex}
         </span>{" "}
         of{" "}
-        <span className="font-semibold text-blue-600">
+        <span className="font-semibold text-accent">
           {totalStudents}
         </span>{" "}
         students
@@ -115,7 +115,7 @@ const StudentPagination = ({
             id="student-rows-per-page"
             value={rowsPerPage}
             onChange={handleRowsPerPageChange}
-            className="h-8 rounded-lg border border-slate-300 bg-white px-3 text-[12px] text-slate-700 outline-none transition focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+            className="h-8 rounded-lg border border-slate-300 bg-surface px-3 text-[12px] text-slate-700 outline-none transition focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
           >
             {rowsPerPageOptions.map((option) => (
               <option key={option} value={option}>

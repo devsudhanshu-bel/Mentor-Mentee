@@ -6,10 +6,10 @@ const ExtraCurricularStatCard = ({
   subtitle,
   icon: Icon,
   iconBg = "bg-blue-50",
-  iconColor = "text-blue-600",
+  iconColor = "text-accent",
 }) => {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+    <div className="rounded-xl border border-slate-200 bg-surface p-4 shadow-sm transition-shadow hover:shadow-md">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-medium text-slate-500">{title}</p>

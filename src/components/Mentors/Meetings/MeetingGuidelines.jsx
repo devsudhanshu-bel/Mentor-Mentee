@@ -11,7 +11,7 @@ const guidelines = [
 
 const MeetingGuidelines = () => {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <div className="rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm sm:p-5">
       <div className="flex flex-col-reverse items-center gap-4 sm:flex-row sm:justify-between sm:gap-6">
         {/* Left */}
         <div className="min-w-0 flex-1 self-stretch">

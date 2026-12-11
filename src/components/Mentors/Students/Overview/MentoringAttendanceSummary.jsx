@@ -43,9 +43,9 @@ export default function MentoringAttendanceSummary({ studentId }) {
   }, [studentId]);
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-sm">
       <div className="flex items-center gap-3 border-b border-slate-100 p-5">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-accent">
           <CalendarCheck size={20} />
         </div>
         <div>
@@ -67,7 +67,7 @@ export default function MentoringAttendanceSummary({ studentId }) {
               <Metric label="Meetings attended" value={data?.summary?.present ?? 0} color="text-emerald-700" />
               <Metric label="Meetings absent" value={data?.summary?.absent ?? 0} color="text-rose-700" />
               <Metric label="Total recorded" value={data?.summary?.total ?? 0} />
-              <Metric label="Attendance rate" value={`${data?.summary?.percentage ?? 0}%`} color="text-blue-700" />
+              <Metric label="Attendance rate" value={`${data?.summary?.percentage ?? 0}%`} color="text-accent" />
             </div>
 
             <div className="mt-5">

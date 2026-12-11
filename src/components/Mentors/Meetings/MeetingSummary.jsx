@@ -155,7 +155,7 @@ const MeetingSummary = ({
       key: "total",
       icon: CalendarDays,
       iconBg: "bg-blue-50",
-      iconColor: "text-blue-600",
+      iconColor: "text-accent",
       title: "Total Meetings",
       value: displayedStats.total,
       subtitle: "All meetings",
@@ -212,7 +212,7 @@ const MeetingSummary = ({
 
   return (
     <section
-      className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
+      className="min-w-0 rounded-2xl border border-slate-200 bg-surface p-3 shadow-sm sm:p-4"
       aria-labelledby="meeting-summary-heading"
       aria-busy={isLoading}
     >

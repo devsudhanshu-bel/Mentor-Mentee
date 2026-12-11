@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Send,
   MessageCircle,
@@ -662,7 +662,7 @@ const Discussion = () => {
         min-w-0
         min-h-[300px]
         h-full
-        bg-white
+        bg-surface
         border
         border-slate-200
         rounded-xl
@@ -681,10 +681,10 @@ const Discussion = () => {
         <div className="flex items-center gap-2 min-w-0">
           <MessageCircle
             size={19}
-            className="text-blue-600 shrink-0"
+            className="text-accent shrink-0"
           />
 
-          <h3 className="text-[13px] sm:text-[14px] font-semibold text-blue-600 truncate">
+          <h3 className="text-[13px] sm:text-[14px] font-semibold text-accent truncate">
             Discussion
           </h3>
         </div>
@@ -696,9 +696,9 @@ const Discussion = () => {
           className="
             p-1.5
             rounded-lg
-            text-blue-600
+            text-accent
             hover:bg-blue-50
-            hover:text-blue-700
+            hover:text-accent
             disabled:opacity-50
             transition
             shrink-0
@@ -753,7 +753,7 @@ const Discussion = () => {
               <button
                 type="button"
                 onClick={loadConversation}
-                className="mt-3 text-xs font-medium text-blue-600 hover:underline"
+                className="mt-3 text-xs font-medium text-accent hover:underline"
               >
                 Try again
               </button>
@@ -791,7 +791,7 @@ const Discussion = () => {
                       className={`w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-semibold flex-shrink-0 ${
                         isMine
                           ? "bg-blue-600 text-white"
-                          : "bg-blue-100 text-blue-600"
+                          : "bg-blue-100 text-accent"
                       }`}
                     >
                       {isMine ? "You" : "M"}
@@ -859,7 +859,7 @@ const Discussion = () => {
                               onClick={() =>
                                 retryMessage(message)
                               }
-                              className="inline-flex items-center gap-1 text-[10px] font-semibold text-blue-600 hover:underline"
+                              className="inline-flex items-center gap-1 text-[10px] font-semibold text-accent hover:underline"
                             >
                               <RotateCw size={10} />
                               Retry

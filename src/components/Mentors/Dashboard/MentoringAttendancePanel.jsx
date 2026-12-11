@@ -53,7 +53,7 @@ const Toggle = ({ value, onChange, disabled, name }) => {
           }`}
       >
         <span
-          className={`pointer-events-none absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ease-in-out ${isAbsent ? "translate-x-[26px]" : "translate-x-0"
+          className={`pointer-events-none absolute left-1 top-1 h-5 w-5 rounded-full bg-surface shadow-sm transition-transform duration-200 ease-in-out ${isAbsent ? "translate-x-[26px]" : "translate-x-0"
             }`}
         />
       </button>
@@ -230,10 +230,10 @@ export default function MentoringAttendancePanel() {
   };
 
   return (
-    <section className="flex h-full min-h-[280px] w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section className="flex h-full min-h-[280px] w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-sm">
       <div className="flex min-w-0 flex-col gap-3 p-4 sm:p-5 xl:p-6">
         <div className="flex min-w-0 items-start gap-3 sm:items-center">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-accent">
             <ClipboardCheck size={22} />
           </div>
 
@@ -262,7 +262,7 @@ export default function MentoringAttendancePanel() {
                 value={date}
                 max={todayLocal()}
                 onChange={(event) => setDate(event.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                className="w-full rounded-xl border border-slate-200 bg-surface py-2.5 pl-10 pr-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
               />
             </div>
           </label>

@@ -17,7 +17,7 @@ const SaveFooter = ({
           flex w-full items-center justify-center gap-2
           rounded-lg
           border border-slate-300
-          bg-white
+          bg-surface
           px-4 py-2.5
           text-[13px]
           font-medium

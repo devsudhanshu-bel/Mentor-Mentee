@@ -40,7 +40,7 @@ class ErrorBoundary extends React.Component {
 
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-surface p-8 text-center shadow-sm">
           <h1 className="text-lg font-semibold text-slate-800">
             Something went wrong
           </h1>

@@ -2,7 +2,7 @@
 const ResearchStatCard = ({
   icon: Icon,
   iconBg = "bg-blue-50",
-  iconColor = "text-blue-600",
+  iconColor = "text-accent",
   title = "Statistic",
   value = 0,
   subtitle = "",
@@ -11,7 +11,7 @@ const ResearchStatCard = ({
   return (
     <article
       aria-label={`${title}: ${isLoading ? "Loading" : value}`}
-      className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
+      className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-surface px-4 py-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
     >
       {/* ICON */}
       <div

@@ -56,7 +56,7 @@ const GradeDistribution = ({
   const total = data.reduce((sum, item) => sum + item.value, 0);
 
   return (
-    <div className="h-full rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+    <div className="h-full rounded-xl border border-slate-200 bg-surface p-3 shadow-sm">
       {/* Header */}
       <div className="mb-2">
         <h3 className="text-[13px] font-semibold text-slate-800">

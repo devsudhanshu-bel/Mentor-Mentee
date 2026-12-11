@@ -323,8 +323,8 @@ const EditProfileModal = ({
   // ========================================================
 
   return (
-    <div className="fixed inset-0 z-[999] flex items-center justify-center overflow-y-auto bg-black/40 p-2 backdrop-blur-sm sm:p-4">
-      <div className="flex max-h-[calc(100dvh-1rem)] w-full max-w-[980px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-3xl">
+    <div className="fixed inset-0 z-[999] flex items-center justify-center overflow-y-auto bg-ink/40 p-2 backdrop-blur-sm sm:p-4">
+      <div className="flex max-h-[calc(100dvh-1rem)] w-full max-w-[980px] flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl sm:max-h-[90vh] sm:rounded-3xl">
 
         {/* HEADER */}
 
@@ -428,7 +428,7 @@ const EditProfileModal = ({
                 </p>
 
                 {selectedFile && (
-                  <p className="mt-2 max-w-xs truncate text-xs text-blue-600">
+                  <p className="mt-2 max-w-xs truncate text-xs text-accent">
                     {selectedFile.name}
                   </p>
                 )}
@@ -505,7 +505,7 @@ const EditProfileModal = ({
                 <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
                   <User
                     size={16}
-                    className="text-blue-600"
+                    className="text-accent"
                   />
                   Full Name
                 </label>
@@ -518,7 +518,7 @@ const EditProfileModal = ({
                   }
                   disabled={loading || pictureBusy}
                   placeholder="Enter your full name"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+                  className="w-full rounded-xl border border-slate-200 bg-surface px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
                 />
               </div>
 
@@ -528,7 +528,7 @@ const EditProfileModal = ({
                 <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
                   <Mail
                     size={16}
-                    className="text-blue-600"
+                    className="text-accent"
                   />
                   Email Address
                 </label>
@@ -551,7 +551,7 @@ const EditProfileModal = ({
                 <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
                   <Phone
                     size={16}
-                    className="text-blue-600"
+                    className="text-accent"
                   />
                   Phone Number
                 </label>
@@ -564,7 +564,7 @@ const EditProfileModal = ({
                   }
                   disabled={loading || pictureBusy}
                   placeholder="Enter your phone number"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+                  className="w-full rounded-xl border border-slate-200 bg-surface px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
                 />
               </div>
             </div>
@@ -578,7 +578,7 @@ const EditProfileModal = ({
             type="button"
             onClick={handleClose}
             disabled={loading || pictureBusy}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-surface px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             <X size={16} />
             Cancel

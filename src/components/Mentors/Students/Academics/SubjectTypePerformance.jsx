@@ -22,19 +22,19 @@ const subjects = [
     type: "Foundation Courses",
     average: "8.15",
     performance: "Good",
-    color: "bg-blue-100 text-blue-700",
+    color: "bg-blue-100 text-accent",
   },
   {
     type: "Skill Enhancement",
     average: "8.40",
     performance: "Good",
-    color: "bg-blue-100 text-blue-700",
+    color: "bg-blue-100 text-accent",
   },
 ];
 
 const SubjectTypePerformance = () => {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm h-[400px]">
+    <div className="rounded-xl border border-slate-200 bg-surface p-3 shadow-sm h-[400px]">
       {/* Header */}
       <div className="mb-2">
         <h3 className="text-[13px] font-semibold text-slate-800">

@@ -7,7 +7,7 @@ const MentorNote = () => {
         <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-blue-100">
           <Info
             size={16}
-            className="text-blue-600"
+            className="text-accent"
           />
         </div>
 
@@ -16,7 +16,7 @@ const MentorNote = () => {
             Note to Mentor
           </h3>
 
-          <p className="mt-1 text-[11px] leading-6 text-blue-700">
+          <p className="mt-1 text-[11px] leading-6 text-accent">
             You can view and download all documents uploaded by the student.
             Use these documents to understand the student's academic progress,
             verify achievements, review internship and project submissions, and

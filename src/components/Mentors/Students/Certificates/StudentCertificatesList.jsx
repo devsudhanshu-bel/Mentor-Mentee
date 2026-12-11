@@ -16,7 +16,7 @@ const StudentCertificatesList = ({
   onReview,
 }) => {
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <section className="overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-5">
         <div>
           <h2 className="font-bold text-slate-900">
@@ -27,7 +27,7 @@ const StudentCertificatesList = ({
           </p>
         </div>
 
-        <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+        <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-accent">
           {activities.length} {activities.length === 1 ? "certificate" : "certificates"}
         </span>
       </div>
@@ -57,7 +57,7 @@ const StudentCertificatesList = ({
             value={statusFilter}
             onChange={(event) => onStatusFilterChange(event.target.value)}
             aria-label="Filter by review status"
-            className="w-full appearance-none rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            className="w-full appearance-none rounded-lg border border-slate-300 bg-surface py-2.5 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           >
             <option value="ALL">All statuses</option>
             <option value="NOT_REVIEWED">Under Review</option>

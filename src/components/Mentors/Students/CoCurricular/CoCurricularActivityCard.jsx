@@ -195,7 +195,7 @@ const CoCurricularActivityCard = ({
 
         <div className="flex min-w-0 flex-1 gap-3">
 
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-accent">
             <FileText size={21} />
           </div>
 
@@ -239,7 +239,7 @@ const CoCurricularActivityCard = ({
             {/* MENTOR FEEDBACK */}
 
             {activity.mentorRemark && (
-              <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3">
+              <div className="mt-3 rounded-lg border border-slate-200 bg-surface p-3">
 
                 <p className="flex items-center gap-2 text-xs font-semibold text-slate-700">
                   <MessageSquare size={14} />
@@ -271,7 +271,7 @@ const CoCurricularActivityCard = ({
               disabled={isOpening}
               aria-label={`Open file for ${activity.title}`}
               title="Open file in new tab"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-surface text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isOpening ? (
                 <LoaderCircle
@@ -289,7 +289,7 @@ const CoCurricularActivityCard = ({
           <button
             type="button"
             onClick={onView}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-surface px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent"
           >
             <Eye size={16} />
             View

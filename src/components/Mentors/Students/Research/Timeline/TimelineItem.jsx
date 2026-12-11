@@ -19,13 +19,13 @@ const TimelineItem = ({
               ? "border-green-500 bg-green-50"
               : current
               ? "border-blue-500 bg-blue-50"
-              : "border-slate-300 bg-white"
+              : "border-slate-300 bg-surface"
           }`}
         >
           {completed ? (
             <CheckCircle2 size={16} className="text-green-600" />
           ) : current ? (
-            <Clock3 size={16} className="text-blue-600" />
+            <Clock3 size={16} className="text-accent" />
           ) : (
             <Circle size={14} className="text-slate-400" />
           )}

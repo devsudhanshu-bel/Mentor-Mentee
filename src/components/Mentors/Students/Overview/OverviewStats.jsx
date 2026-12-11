@@ -27,7 +27,7 @@ const OverviewStats = ({ statistics = {}, student = {} }) => {
           : "—",
       subtitle: "Current",
       icon: BarChart3,
-      color: "bg-blue-100 text-blue-600",
+      color: "bg-blue-100 text-accent",
     },
     {
       title: "Internships",
@@ -76,7 +76,7 @@ const OverviewStats = ({ statistics = {}, student = {} }) => {
         return (
           <div
             key={item.title}
-            className="min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-3 shadow-sm transition-all duration-200 hover:shadow-md"
+            className="min-w-0 rounded-xl border border-slate-200 bg-surface px-3 py-3 shadow-sm transition-all duration-200 hover:shadow-md"
           >
             <div className="flex items-center gap-3">
               {/* Icon */}

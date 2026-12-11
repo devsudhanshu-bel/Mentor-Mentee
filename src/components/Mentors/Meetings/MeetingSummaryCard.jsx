@@ -185,7 +185,7 @@ const ContentSection = ({
       <div className="mb-3 flex min-w-0 items-center gap-2">
         <Icon
           size={17}
-          className="shrink-0 text-blue-600"
+          className="shrink-0 text-accent"
           aria-hidden="true"
         />
 
@@ -194,7 +194,7 @@ const ContentSection = ({
         </h3>
       </div>
 
-      <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3 sm:p-4">
+      <div className="min-w-0 rounded-lg border border-slate-200 bg-surface p-3 sm:p-4">
         {hasContent ? (
           isList ? (
             <ul className="list-disc space-y-2 pl-5 text-[13px] leading-6 text-slate-600">
@@ -257,7 +257,7 @@ const MentorRatingSection = ({
         </h3>
       </div>
 
-      <div className="min-w-0 space-y-4 rounded-lg border border-slate-200 bg-white p-3 sm:p-4">
+      <div className="min-w-0 space-y-4 rounded-lg border border-slate-200 bg-surface p-3 sm:p-4">
         {/* Star Rating */}
         <div>
           <div
@@ -409,7 +409,7 @@ const MeetingSummaryCard = ({
     getFeedbackText(meetingSummary);
 
   return (
-    <div className="min-w-0 rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="min-w-0 rounded-xl border border-slate-200 bg-surface shadow-sm">
       {/* Header */}
       <div className="border-b border-slate-200 px-4 py-3 sm:px-5 sm:py-4">
         <h2 className="text-base font-bold text-slate-800 sm:text-lg">

@@ -175,6 +175,8 @@ const DiscussionDrawer = ({
   isOpen,
   setIsDiscussionOpen,
   onUnreadCountChange,
+  // "drawer" (floating, Meetings page) or "page" (/mentor/discussions).
+  variant = "drawer",
 }) => {
   const [conversations, setConversations] = useState([]);
 
@@ -685,14 +687,16 @@ const DiscussionDrawer = ({
   ======================================================= */
 
   return (
-    <div className="fixed inset-x-2 bottom-2 top-2 z-[9998] flex min-h-0 w-auto flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:inset-x-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[650px] sm:max-h-[calc(100vh-120px)] sm:w-[min(920px,calc(100vw-48px))] sm:rounded-3xl">
+    <div className={variant === "page"
+      ? "flex h-[calc(100dvh-4rem-2rem)] min-h-[480px] w-full flex-col overflow-hidden rounded-xl border border-line bg-surface lg:h-[calc(100dvh-4rem-4rem)]"
+      : "fixed inset-x-2 bottom-2 top-2 z-[9998] flex min-h-0 w-auto flex-col overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-2xl sm:inset-x-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[650px] sm:max-h-[calc(100vh-120px)] sm:w-[min(920px,calc(100vw-48px))] sm:rounded-3xl"}>
       {/* Header */}
-      <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:h-16 sm:px-6">
+      <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-surface px-3 sm:h-16 sm:px-6">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 sm:h-10 sm:w-10">
             <MessageCircle
               size={20}
-              className="text-blue-600"
+              className="text-accent"
             />
           </div>
 
@@ -724,6 +728,7 @@ const DiscussionDrawer = ({
             />
           </button>
 
+          {variant !== "page" && (
           <button
             type="button"
             onClick={() => setIsDiscussionOpen(false)}
@@ -732,13 +737,14 @@ const DiscussionDrawer = ({
           >
             <X size={22} className="text-slate-600" />
           </button>
+          )}
         </div>
       </div>
 
       {/* Main Body */}
       <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 grid-rows-[minmax(112px,34%)_minmax(0,1fr)] md:grid-cols-[minmax(220px,300px)_minmax(0,1fr)] md:grid-rows-1">
         {/* Sidebar */}
-        <div className="flex min-h-0 min-w-0 flex-col border-b border-slate-200 bg-white md:border-b-0 md:border-r">
+        <div className="flex min-h-0 min-w-0 flex-col border-b border-slate-200 bg-surface md:border-b-0 md:border-r">
           {conversationError && (
             <div className="border-b border-red-100 bg-red-50 p-3 text-xs text-red-700">
               <p className="break-words">
@@ -775,12 +781,12 @@ const DiscussionDrawer = ({
                 {loadingConversations ? (
                   <LoaderCircle
                     size={42}
-                    className="animate-spin text-blue-600"
+                    className="animate-spin text-accent"
                   />
                 ) : (
                   <MessageCircle
                     size={46}
-                    className="text-blue-600"
+                    className="text-accent"
                   />
                 )}
               </div>
@@ -818,7 +824,7 @@ const DiscussionDrawer = ({
           ) : (
             <>
               {/* Selected Mentee Header */}
-              <div className="flex shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4 py-3">
+              <div className="flex shrink-0 items-center gap-3 border-b border-slate-200 bg-surface px-4 py-3">
                 <img
                   src={getMenteeImage(selectedConversation)}
                   alt={getMenteeName(selectedConversation)}
@@ -846,7 +852,7 @@ const DiscussionDrawer = ({
                   <div className="flex justify-center py-10">
                     <LoaderCircle
                       size={24}
-                      className="animate-spin text-blue-600"
+                      className="animate-spin text-accent"
                     />
                   </div>
                 ) : messageError ? (
@@ -899,7 +905,7 @@ const DiscussionDrawer = ({
                         <div
                           className={`max-w-[85%] break-words rounded-2xl px-4 py-2.5 text-sm ${ownMessage
                               ? "rounded-br-sm bg-blue-600 text-white"
-                              : "rounded-bl-sm border border-slate-200 bg-white text-slate-700"
+                              : "rounded-bl-sm border border-slate-200 bg-surface text-slate-700"
                             }`}
                         >
                           <p className="whitespace-pre-wrap">
@@ -931,7 +937,7 @@ const DiscussionDrawer = ({
               ) : (
               <form
                 onSubmit={handleSend}
-                className="shrink-0 border-t border-slate-200 bg-white p-3"
+                className="shrink-0 border-t border-slate-200 bg-surface p-3"
               >
                 {messageError && (
                   <p className="mb-2 break-words text-xs text-red-600">

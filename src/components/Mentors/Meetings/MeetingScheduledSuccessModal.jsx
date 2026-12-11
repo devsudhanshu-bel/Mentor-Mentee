@@ -251,7 +251,7 @@ const MeetingScheduledSuccessModal = ({
       {/* Backdrop */}
       <div
         onClick={onClose}
-        className="fixed inset-0 z-[9998] bg-black/40 backdrop-blur-[2px]"
+        className="fixed inset-0 z-[9998] bg-ink/40 backdrop-blur-[2px]"
       />
 
       {/* Modal */}
@@ -264,7 +264,7 @@ const MeetingScheduledSuccessModal = ({
           flex max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)]
           max-w-lg -translate-x-1/2 -translate-y-1/2
           flex-col overflow-hidden rounded-xl
-          border border-slate-200 bg-white shadow-2xl
+          border border-slate-200 bg-surface shadow-2xl
           sm:max-h-[90vh] sm:w-[calc(100%-2rem)] sm:rounded-2xl
         "
       >
@@ -308,7 +308,7 @@ const MeetingScheduledSuccessModal = ({
               <div className="flex items-center gap-2">
                 <Users
                   size={18}
-                  className="shrink-0 text-blue-600"
+                  className="shrink-0 text-accent"
                 />
 
                 <p className="text-sm font-semibold text-blue-900">
@@ -338,7 +338,7 @@ const MeetingScheduledSuccessModal = ({
             <div className="flex items-start gap-3">
               <ClipboardList
                 size={17}
-                className="mt-0.5 shrink-0 text-blue-600"
+                className="mt-0.5 shrink-0 text-accent"
               />
 
               <div className="min-w-0">
@@ -356,7 +356,7 @@ const MeetingScheduledSuccessModal = ({
             <div className="flex items-start gap-3">
               <CalendarDays
                 size={17}
-                className="mt-0.5 shrink-0 text-blue-600"
+                className="mt-0.5 shrink-0 text-accent"
               />
 
               <div className="min-w-0">
@@ -374,7 +374,7 @@ const MeetingScheduledSuccessModal = ({
             <div className="flex items-start gap-3">
               <Clock3
                 size={17}
-                className="mt-0.5 shrink-0 text-blue-600"
+                className="mt-0.5 shrink-0 text-accent"
               />
 
               <div className="min-w-0">
@@ -393,12 +393,12 @@ const MeetingScheduledSuccessModal = ({
               {isOnline ? (
                 <Video
                   size={17}
-                  className="mt-0.5 shrink-0 text-blue-600"
+                  className="mt-0.5 shrink-0 text-accent"
                 />
               ) : (
                 <MapPin
                   size={17}
-                  className="mt-0.5 shrink-0 text-blue-600"
+                  className="mt-0.5 shrink-0 text-accent"
                 />
               )}
 
@@ -412,7 +412,7 @@ const MeetingScheduledSuccessModal = ({
                     href={actualMeeting.meetingLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1 block break-all text-sm font-medium text-blue-600 underline"
+                    className="mt-1 block break-all text-sm font-medium text-accent underline"
                   >
                     {actualMeeting.meetingLink}
                   </a>
@@ -428,7 +428,7 @@ const MeetingScheduledSuccessModal = ({
             <div className="flex items-start gap-3">
               <CalendarCheck2
                 size={17}
-                className="mt-0.5 shrink-0 text-blue-600"
+                className="mt-0.5 shrink-0 text-accent"
               />
 
               <div className="min-w-0">

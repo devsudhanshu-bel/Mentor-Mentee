@@ -7,11 +7,11 @@ import MentorNote from "./MentorNote";
 
 const OngoingInternship = () => {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm">
       {/* ================= Header ================= */}
 
       <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-[13px] font-semibold text-blue-600">
+        <h2 className="text-[13px] font-semibold text-accent">
           Ongoing Internship
         </h2>
 

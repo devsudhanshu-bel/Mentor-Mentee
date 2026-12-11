@@ -72,7 +72,7 @@ const ActionItemsTab = ({
             Progress
           </p>
 
-          <p className="text-sm font-bold text-blue-700">
+          <p className="text-sm font-bold text-accent">
             {completedTasks} / {actionItems.length}
           </p>
 
@@ -105,7 +105,7 @@ const ActionItemsTab = ({
 
             <div
               key={index}
-              className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"
+              className="flex items-center justify-between rounded-xl border border-slate-200 bg-surface px-4 py-3 shadow-sm"
             >
 
               <button

@@ -12,7 +12,7 @@ const expertise = [
       "Course planning, academic progress and semester guidance.",
     icon: GraduationCap,
     bg: "bg-blue-50",
-    color: "text-blue-600",
+    color: "text-accent",
   },
   {
     title: "Research Mentoring",
@@ -42,12 +42,12 @@ const expertise = [
 
 const MentoringExpertise = () => {
   return (
-    <div className="min-w-0 rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="min-w-0 rounded-xl border border-slate-200 bg-surface shadow-sm">
       {/* Header */}
       <div className="flex items-center gap-2 border-b border-slate-100 p-3 sm:p-4">
         <GraduationCap
           size={16}
-          className="shrink-0 text-blue-600"
+          className="shrink-0 text-accent"
         />
 
         <h2 className="text-[15px] font-semibold text-slate-900 sm:text-[16px]">

@@ -71,11 +71,11 @@ const getBadge = (attendance) => {
 
 const SubjectAttendanceTable = () => {
   return (
-    <div className="h-[450px] rounded-2xl border border-slate-200 bg-white shadow-sm flex flex-col">
+    <div className="h-[450px] rounded-2xl border border-slate-200 bg-surface shadow-sm flex flex-col">
       {/* ================= Header ================= */}
 
       <div className="px-5 pt-5 pb-3">
-        <h2 className="text-[13px] font-semibold text-blue-600">
+        <h2 className="text-[13px] font-semibold text-accent">
           Subject-wise Attendance
         </h2>
       </div>
@@ -156,7 +156,7 @@ const SubjectAttendanceTable = () => {
       {/* ================= Footer ================= */}
 
       <div className="flex justify-center px-5 py-4">
-        <button className="flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-4 py-2 text-[11px] font-medium text-blue-600 transition-all duration-200 hover:bg-blue-50">
+        <button className="flex items-center gap-2 rounded-lg border border-blue-200 bg-surface px-4 py-2 text-[11px] font-medium text-accent transition-all duration-200 hover:bg-blue-50">
           <FileText size={13} />
 
           View Detailed Report

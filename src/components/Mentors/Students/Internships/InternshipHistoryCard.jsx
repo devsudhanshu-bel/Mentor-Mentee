@@ -18,7 +18,7 @@ const InternshipHistoryCard = ({
   rating,
 }) => {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+    <div className="rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm transition hover:shadow-md">
       <div className="grid grid-cols-12 items-center gap-4">
         {/* ================= Company ================= */}
 
@@ -39,10 +39,10 @@ const InternshipHistoryCard = ({
             <div className="mt-1 flex items-center gap-2">
               <Building2
                 size={13}
-                className="text-blue-600"
+                className="text-accent"
               />
 
-              <span className="text-[12px] font-medium text-blue-600">
+              <span className="text-[12px] font-medium text-accent">
                 {company}
               </span>
             </div>

@@ -346,11 +346,11 @@ const Documents = () => {
       <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
         {isAdminRoute ? <AdminSidebar /> : <MentorSidebar />}
 
-        <div className="min-h-screen w-full min-w-0 lg:ml-[290px] lg:w-[calc(100%-290px)]">
+        <div className="min-h-screen w-full min-w-0 lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">
           {isAdminRoute ? <AdminHeader /> : <MentorHeader />}
 
           <main className="w-full min-w-0 p-3 sm:p-4 md:p-6">
-            <div className="rounded-xl border border-amber-200 bg-white p-6">
+            <div className="rounded-xl border border-amber-200 bg-surface p-6">
               <h2 className="text-sm font-semibold text-slate-900">
                 Student not selected
               </h2>
@@ -374,7 +374,7 @@ const Documents = () => {
     <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
       {isAdminRoute ? <AdminSidebar /> : <MentorSidebar />}
 
-      <div className="ml-0 min-h-screen w-full min-w-0 lg:ml-[290px] lg:w-[calc(100%-290px)]">
+      <div className="ml-0 min-h-screen w-full min-w-0 lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">
         {isAdminRoute ? <AdminHeader /> : <MentorHeader />}
 
         <main className="w-full min-w-0 p-3 sm:p-4 md:p-6">
@@ -446,7 +446,7 @@ const Documents = () => {
                 <DocumentStatCard
                   icon={FileText}
                   iconBg="bg-blue-100"
-                  iconColor="text-blue-600"
+                  iconColor="text-accent"
                   title="Total Documents"
                   value={
                     loadingDashboard ? "—" : stats.totalDocuments

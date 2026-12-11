@@ -3,15 +3,17 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
+import { CalendarPlus, ChevronDown, Plus, RefreshCw, Repeat, Zap } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 
 import MentorSidebar from "../../components/layouts/MentorSidebar";
 import MentorHeader from "../../components/layouts/MentorHeader";
 
-import MeetingHeader from "../../components/Mentors/Meetings/MeetingHeader";
-import MeetingActions from "../../components/Mentors/Meetings/MeetingActions";
+import MeetingWeekView from "../../components/Mentors/Meetings/MeetingWeekView";
+
 import UpcomingMeetings from "../../components/Mentors/Meetings/UpcomingMeetings";
 import RecentMeetings from "../../components/Mentors/Meetings/RecentMeetings";
 import MeetingSummary from "../../components/Mentors/Meetings/MeetingSummary";
@@ -468,7 +470,7 @@ const MeetingDetailsModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-[10050] flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[10050] flex items-center justify-center bg-ink/45 p-4 backdrop-blur-[2px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose?.();
       }}
@@ -477,7 +479,7 @@ const MeetingDetailsModal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="meeting-details-heading"
-        className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+        className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl"
       >
         <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
           <div className="min-w-0">
@@ -489,7 +491,7 @@ const MeetingDetailsModal = ({
                 {meeting?.title || "Meeting Details"}
               </h2>
 
-              <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-semibold text-blue-700">
+              <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-semibold text-accent">
                 {status.replace(/_/g, " ")}
               </span>
             </div>
@@ -593,7 +595,7 @@ const MeetingDetailsModal = ({
                       href={meeting.meetingLink}
                       target="_blank"
                       rel="noreferrer"
-                      className="break-all text-sm font-medium text-blue-600 underline"
+                      className="break-all text-sm font-medium text-accent underline"
                     >
                       {meeting.meetingLink}
                     </a>
@@ -651,7 +653,7 @@ const MeetingDetailsModal = ({
           )}
         </div>
 
-        <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 bg-white px-5 py-4 sm:px-6">
+        <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 bg-surface px-5 py-4 sm:px-6">
           <button
             type="button"
             onClick={onClose}
@@ -711,6 +713,35 @@ const Meetings = () => {
 
   const [isScheduleMeetingOpen, setIsScheduleMeetingOpen] =
     useState(false);
+
+  // Agenda / Week / List, remembered between visits.
+  const [meetingView, setMeetingView] = useState(() => {
+    try {
+      return localStorage.getItem("mentorMeetingsView") || "agenda";
+    } catch {
+      return "agenda";
+    }
+  });
+  const changeMeetingView = (value) => {
+    setMeetingView(value);
+    try {
+      localStorage.setItem("mentorMeetingsView", value);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const [newMenuOpen, setNewMenuOpen] = useState(false);
+  const newMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!newMenuOpen) return undefined;
+    const close = (event) => {
+      if (newMenuRef.current && !newMenuRef.current.contains(event.target)) setNewMenuOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [newMenuOpen]);
   const [isRecurringMeetingOpen, setIsRecurringMeetingOpen] =
     useState(false);
   const [isInstantMeetingOpen, setIsInstantMeetingOpen] =
@@ -1344,6 +1375,16 @@ const Meetings = () => {
       );
   }, [meetings]);
 
+  const unfinishedMeetings = useMemo(
+    () =>
+      meetings.filter(
+        (meeting) =>
+          !(meeting.groupId ?? meeting.rawMeeting?.groupId) &&
+          normalizeStatus(meeting?.status) === "IN_PROGRESS"
+      ),
+    [meetings]
+  );
+
   const recentMeetings = useMemo(() => {
     const now = new Date();
 
@@ -1397,26 +1438,74 @@ const Meetings = () => {
 
   return (
     <>
-      <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
+      <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-bg">
         <MentorSidebar />
 
-        <div className="ml-0 min-h-screen w-full min-w-0 overflow-x-clip lg:ml-[290px] lg:w-[calc(100%-290px)]">
+        <div className="ml-0 min-h-screen w-full min-w-0 overflow-x-clip lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">
           <MentorHeader />
 
-          <main className="box-border w-full min-w-0 max-w-full space-y-3 overflow-x-clip px-3 py-4 sm:px-4 sm:py-5 md:px-5 lg:px-6">
-            <MeetingHeader />
+          <main className="mx-auto box-border w-full min-w-0 max-w-[1400px] space-y-4 overflow-x-clip p-4 sm:p-6 lg:p-8">
+            {/* Toolbar: views + one "New meeting" menu (replaces the 3 action cards) */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex rounded-lg border border-line bg-surface p-0.5" role="tablist" aria-label="Meetings view">
+                {[["agenda", "Agenda"], ["week", "Week"], ["list", "List"]].map(([value, label]) => (
+                  <button key={value} type="button" role="tab" aria-selected={meetingView === value} onClick={() => changeMeetingView(value)}
+                    className={`rounded-md px-3.5 py-1.5 text-sm font-medium transition ${meetingView === value ? "bg-accent-soft text-accent" : "text-fg-muted hover:text-fg"}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={handleRetry} disabled={isRefreshing} aria-label="Refresh meetings" title="Refresh"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-fg-muted hover:text-fg disabled:opacity-50">
+                  <RefreshCw size={16} className={isRefreshing ? "animate-spin" : ""} />
+                </button>
+                <div className="relative" ref={newMenuRef}>
+                  <button type="button" onClick={() => setNewMenuOpen((value) => !value)} aria-haspopup="menu" aria-expanded={newMenuOpen}
+                    className="inline-flex h-9 items-center gap-2 rounded-lg bg-accent-solid px-4 text-sm font-semibold text-white shadow-sm hover:bg-accent-solid-hover">
+                    <Plus size={16} /> New meeting <ChevronDown size={15} className="opacity-80" />
+                  </button>
+                  {newMenuOpen && (
+                    <div role="menu" className="absolute right-0 z-20 mt-2 w-64 overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-xl">
+                      {[
+                        ["Schedule", "One-on-one at a set date and time", CalendarPlus, openCreateMeeting],
+                        ["Recurring", "Weekly, bi-weekly or monthly", Repeat, () => setIsRecurringMeetingOpen(true)],
+                        ["Instant", "Start a session right now", Zap, () => setIsInstantMeetingOpen(true)],
+                      ].map(([title, hint, Icon, action]) => (
+                        <button key={title} type="button" role="menuitem" onClick={() => { setNewMenuOpen(false); action(); }}
+                          className="flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-surface-2">
+                          <Icon size={17} className="mt-0.5 text-accent" />
+                          <span>
+                            <span className="block text-sm font-medium text-fg">{title}</span>
+                            <span className="block text-xs text-fg-subtle">{hint}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
 
-            <MeetingActions
-              onScheduleMeeting={openCreateMeeting}
-              onRecurringMeeting={() =>
-                setIsRecurringMeetingOpen(true)
-              }
-              onInstantMeeting={() =>
-                setIsInstantMeetingOpen(true)
-              }
-              onRefresh={handleRetry}
-              isRefreshing={isRefreshing}
-            />
+            {/* Unfinished meetings (left open after closing the window or logging out) */}
+            {unfinishedMeetings.length > 0 && (
+              <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+                <p className="text-sm font-semibold text-amber-900">
+                  {unfinishedMeetings.length === 1 ? "1 meeting was not ended" : `${unfinishedMeetings.length} meetings were not ended`}
+                </p>
+                <ul className="mt-2 space-y-1.5">
+                  {unfinishedMeetings.slice(0, 4).map((meeting) => (
+                    <li key={getMeetingId(meeting) ?? meeting.title} className="flex items-center justify-between gap-3 text-sm text-amber-900">
+                      <span className="min-w-0 truncate">{meeting.title || "Meeting"}</span>
+                      <button type="button" onClick={() => handleOpenStartMeeting(meeting)}
+                        className="shrink-0 rounded-md bg-amber-600 px-3 py-1 text-xs font-semibold text-white hover:bg-amber-700">
+                        Continue or end
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {error && (
               <div
@@ -1455,13 +1544,16 @@ const Meetings = () => {
             {isLoading ? (
               <div
                 role="status"
-                className="rounded-xl border border-slate-200 bg-white px-5 py-10 text-center text-sm text-slate-500"
+                className="rounded-xl border border-slate-200 bg-surface px-5 py-10 text-center text-sm text-slate-500"
               >
                 Loading meetings...
               </div>
             ) : (
               <>
-                <div className="grid w-full min-w-0 max-w-full grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                {meetingView === "week" && (
+                  <MeetingWeekView meetings={meetings} getStart={getMeetingStart} onOpen={handleViewMeeting} />
+                )}
+                <div className={meetingView === "agenda" ? "w-full min-w-0" : "hidden"}>
                   <UpcomingMeetings
                     meetings={upcomingMeetings}
                     meetingGroups={meetingGroups}
@@ -1476,7 +1568,8 @@ const Meetings = () => {
                     onPauseSeries={handlePauseSeries}
                     onRefresh={refreshMeetings}
                   />
-
+                </div>
+                <div className={meetingView === "list" ? "w-full min-w-0" : "hidden"}>
                   <RecentMeetings
                     meetings={recentMeetings}
                     onStartMeeting={handleOpenStartMeeting}

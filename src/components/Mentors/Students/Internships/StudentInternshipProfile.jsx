@@ -78,7 +78,7 @@ const DetailRow = ({ icon: Icon, label, value, color }) => (
   <div className="flex items-start gap-3 border-b border-slate-100 py-4 last:border-0">
     <div
       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-        color || "bg-blue-50 text-blue-600"
+        color || "bg-blue-50 text-accent"
       }`}
     >
       <Icon size={16} strokeWidth={1.8} />
@@ -196,7 +196,7 @@ const StudentInternshipProfile = ({
   ========================================================== */
 
   return (
-    <aside className="flex h-full min-h-[972px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <aside className="flex h-full min-h-[972px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-sm">
       {/* PROFILE HEADER */}
       <div className="flex flex-col items-center border-b border-slate-100 px-4 py-6 text-center">
         {profileImage && !imageFailed ? (
@@ -220,7 +220,7 @@ const StudentInternshipProfile = ({
             }}
           />
         ) : (
-          <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-blue-100 bg-blue-50 text-xl font-semibold text-blue-700">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-blue-100 bg-blue-50 text-xl font-semibold text-accent">
             {getInitials(studentName)}
           </div>
         )}
@@ -289,7 +289,7 @@ const StudentInternshipProfile = ({
               icon={CalendarDays}
               label="Internship Start Date"
               value={formatDate(currentInternship?.startDate)}
-              color="bg-blue-50 text-blue-600"
+              color="bg-blue-50 text-accent"
             />
           </div>
         </section>

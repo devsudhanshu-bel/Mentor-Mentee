@@ -296,7 +296,7 @@ const Academics = ({
       {isAdminRoute ? <AdminSidebar /> : <MentorSidebar />}
 
       {/* MAIN CONTENT */}
-      <div className="ml-0 min-h-screen min-w-0 w-full lg:ml-[290px] lg:w-[calc(100%-290px)]">
+      <div className="ml-0 min-h-screen min-w-0 w-full lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">
         {isAdminRoute ? <AdminHeader /> : <MentorHeader />}
 
         <main className="w-full min-w-0 p-3 sm:p-4 md:p-5 lg:p-6">
@@ -345,10 +345,10 @@ const Academics = ({
             {/* LEFT: STUDENT PROFILE */}
             <aside className="w-full min-w-0 space-y-3">
               {isLoading && !student ? (
-                <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white p-5">
+                <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-surface p-5">
                   <LoaderCircle
                     size={27}
-                    className="animate-spin text-blue-600"
+                    className="animate-spin text-accent"
                   />
 
                   <p className="text-center text-sm text-slate-500">

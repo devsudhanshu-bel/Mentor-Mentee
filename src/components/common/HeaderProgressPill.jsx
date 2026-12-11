@@ -157,7 +157,7 @@ const HeaderProgressPill = () => {
       </button>
 
       {open && (
-        <div className="fixed left-3 right-3 top-[68px] z-50 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:max-w-[calc(100vw-1.5rem)]">
+        <div className="fixed left-3 right-3 top-[68px] z-50 rounded-2xl border border-slate-200 bg-surface p-4 shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:max-w-[calc(100vw-1.5rem)]">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-semibold text-slate-800">
               Required Setup: {totalPct}%
@@ -178,7 +178,7 @@ const HeaderProgressPill = () => {
 
           {loading && !progress ? (
             <div className="flex items-center justify-center gap-2 py-6 text-xs text-slate-500">
-              <LoaderCircle size={15} className="animate-spin text-blue-600" />
+              <LoaderCircle size={15} className="animate-spin text-accent" />
               Calculating setup progress...
             </div>
           ) : (
@@ -245,7 +245,7 @@ const HeaderProgressPill = () => {
                 <button
                   type="button"
                   onClick={() => goTo("/student/progress")}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-surface px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                 >
                   View Full Progress Hub
                   <ArrowRight size={14} />

@@ -140,7 +140,7 @@ const EditableField = ({
         <span
           className={`break-words pt-2 text-[12px] ${
             blue
-              ? "font-medium text-blue-600"
+              ? "font-medium text-accent"
               : "text-slate-800"
           }`}
         >
@@ -158,7 +158,7 @@ const EditableField = ({
           className={`w-full rounded-lg border px-3 py-2 text-[12px] outline-none transition ${
             readOnly
               ? "cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400"
-              : "border-slate-200 bg-white text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              : "border-slate-200 bg-surface text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           }`}
         />
       )}
@@ -206,7 +206,7 @@ const ProfessionalInformation = ({
 
   if (!mentor) {
     return (
-      <div className="min-h-[420px] rounded-xl border border-slate-200 bg-white shadow-sm sm:min-h-[600px]">
+      <div className="min-h-[420px] rounded-xl border border-slate-200 bg-surface shadow-sm sm:min-h-[600px]">
         <div className="flex h-full items-center justify-center p-4 sm:p-8">
           <p className="text-center text-sm text-slate-500">
             No professional information available.
@@ -318,7 +318,7 @@ const ProfessionalInformation = ({
   ======================================================== */
 
   return (
-    <div className="min-h-[420px] min-w-0 rounded-xl border border-slate-200 bg-white shadow-sm sm:min-h-[600px]">
+    <div className="min-h-[420px] min-w-0 rounded-xl border border-slate-200 bg-surface shadow-sm sm:min-h-[600px]">
       {/* ====================================================
           HEADER
       ==================================================== */}
@@ -329,7 +329,7 @@ const ProfessionalInformation = ({
         <div className="flex min-w-0 items-center gap-2">
           <BadgeCheck
             size={16}
-            className="shrink-0 text-blue-600"
+            className="shrink-0 text-accent"
           />
 
           <h2 className="text-[15px] font-semibold text-slate-900 sm:text-[16px]">
@@ -345,7 +345,7 @@ const ProfessionalInformation = ({
           <button
             type="button"
             onClick={handleEdit}
-            className="flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-[12px] font-medium text-blue-600 transition hover:bg-blue-100"
+            className="flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-[12px] font-medium text-accent transition hover:bg-blue-100"
           >
             <Pencil size={13} />
 
@@ -359,7 +359,7 @@ const ProfessionalInformation = ({
               type="button"
               onClick={handleCancel}
               disabled={isSaving}
-              className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-surface px-3 py-1.5 text-[12px] font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <X size={13} />
 
@@ -390,7 +390,7 @@ const ProfessionalInformation = ({
 
       {isEditing && (
         <div className="mx-4 mt-4 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2.5">
-          <p className="text-[11px] leading-5 text-blue-700">
+          <p className="text-[11px] leading-5 text-accent">
             Update your professional information below.
             Employee ID and Department are managed by the
             institution and cannot be changed here.
