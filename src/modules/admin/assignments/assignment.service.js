@@ -185,11 +185,14 @@ class AssignmentService {
         where: {
           ...baseStudentWhere,
 
-          ...(termId
+          // Exclude students already assigned in the resolved term. Using
+          // only the raw query termId meant that, when the UI sent no term,
+          // every student (assigned or not) was listed as unassigned.
+          ...(selectedTerm
             ? {
                 mentor_assignments: {
                   none: {
-                    termId,
+                    termId: selectedTerm.id,
                     status: "ACTIVE",
                   },
                 },

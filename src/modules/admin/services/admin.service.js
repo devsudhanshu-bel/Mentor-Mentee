@@ -34,13 +34,8 @@ class AdminService {
     // Status
     // --------------------------------------------------------
 
-    if (status === "Active") {
-      where.isActive = true;
-    }
-
-    if (status === "Inactive") {
-      where.isActive = false;
-    }
+    // Status is activity-based (recent meetings) and is filtered after the
+    // mentors are formatted, below.
 
     // --------------------------------------------------------
     // Search
@@ -130,10 +125,69 @@ class AdminService {
     });
 
     // ========================================================
+    // COMPLETED MEETINGS PER MENTOR
+    // Same rule as the dashboard's "meetings conducted" (status COMPLETED).
+    // ========================================================
+
+    const meetingGroups = mentors.length
+      ? await hodPrisma.mentor_meetings.groupBy({
+          by: ["mentorTeacherId"],
+          where: {
+            status: "COMPLETED",
+            mentorTeacherId: { in: mentors.map((mentor) => mentor.id) },
+          },
+          _count: { _all: true },
+        })
+      : [];
+
+    // Latest meeting that has actually taken place (start time not in the
+    // future), whatever its recorded status, except cancelled ones. Many held
+    // meetings are never marked COMPLETED, so status alone is not enough.
+    const lastHeldGroups = mentors.length
+      ? await hodPrisma.mentor_meetings.groupBy({
+          by: ["mentorTeacherId"],
+          where: {
+            mentorTeacherId: { in: mentors.map((mentor) => mentor.id) },
+            startAt: { lte: new Date() },
+            status: { notIn: ["CANCELLED", "CANCELED"] },
+          },
+          _max: { startAt: true },
+        })
+      : [];
+
+    const meetingsByMentor = new Map(
+      meetingGroups.map((group) => [group.mentorTeacherId, group._count._all]),
+    );
+
+    const lastMeetingByMentor = new Map(
+      lastHeldGroups.map((group) => [group.mentorTeacherId, group._max?.startAt || null]),
+    );
+
+    // Whole calendar days between a date and today, in India time.
+    const IST_DAY = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    const dayNumber = (date) =>
+      Math.floor(Date.parse(`${IST_DAY.format(date)}T00:00:00Z`) / 86400000);
+    const todayNumber = dayNumber(new Date());
+
+    // A mentor is "Active" for 2 days after their latest held meeting
+    // (the meeting day plus the next 2 days), then "Inactive".
+    const ACTIVE_WINDOW_DAYS = 2;
+
+    // ========================================================
     // FORMAT MENTORS
     // ========================================================
 
     let formattedMentors = mentors.map((mentor) => {
+      const lastMeetingAt = lastMeetingByMentor.get(mentor.id) || null;
+      const daysSinceLastMeeting = lastMeetingAt
+        ? Math.max(todayNumber - dayNumber(lastMeetingAt), 0)
+        : null;
+
       const currentMentees = mentor.mentor_assignments.length;
 
       const maxMentees = mentor.maxMentees || 0;
@@ -192,18 +246,37 @@ class AdminService {
 
         isActive: mentor.isActive,
 
-        status: mentor.isActive ? "Active" : "Inactive",
+        status:
+          daysSinceLastMeeting !== null && daysSinceLastMeeting <= ACTIVE_WINDOW_DAYS
+            ? "Active"
+            : "Inactive",
+
+        accountStatus: mentor.isActive ? "Active" : "Inactive",
+
+        lastMeetingAt,
+
+        daysSinceLastMeeting,
 
         workload: workloadLevel,
 
         attendance: averageAttendance,
 
-        // No meeting model currently exists.
-        meetings: null,
+        meetings: meetingsByMentor.get(mentor.id) ?? 0,
 
         department: mentor.departments_teachers_departmentIdTodepartments,
       };
     });
+
+    // Sort by name ignoring honorifics ("Dr.", "Ms." ...), so "Dr. Asha"
+    // sorts under A rather than all titled names sorting after "BINSON".
+    const sortKey = (name) =>
+      String(name || "")
+        .replace(/^((dr|prof|mr|mrs|ms|miss)\.?\s+)+/i, "")
+        .toLowerCase();
+
+    formattedMentors.sort((a, b) =>
+      sortKey(a.fullName).localeCompare(sortKey(b.fullName)),
+    );
 
     // ========================================================
     // WORKLOAD FILTER
@@ -215,14 +288,21 @@ class AdminService {
       );
     }
 
+    if (status === "Active" || status === "Inactive") {
+      formattedMentors = formattedMentors.filter(
+        (mentor) => mentor.status === status,
+      );
+    }
+
     // ========================================================
     // COUNTS
     // ========================================================
 
     const totalMentors = formattedMentors.length;
 
+    // "Active" = had a completed meeting in the last 2 days (see status).
     const activeMentors = formattedMentors.filter(
-      (mentor) => mentor.isActive,
+      (mentor) => mentor.status === "Active",
     ).length;
 
     const mentorsWithStudents = formattedMentors.filter(

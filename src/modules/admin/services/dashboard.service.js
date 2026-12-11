@@ -312,14 +312,14 @@ class DashboardService {
         const utilization =
           capacity > 0 ? (students / capacity) * 100 : 0;
 
-        let status = "Active";
+        // Same thresholds as the Mentors page (admin.service getMentors),
+        // so a mentor gets the same workload label everywhere.
+        let status = "Low";
 
         if (utilization >= 80) {
-          status = "Moderate";
-        }
-
-        if (utilization >= 100) {
           status = "High";
+        } else if (utilization >= 50) {
+          status = "Medium";
         }
 
         return {
@@ -360,6 +360,69 @@ class DashboardService {
     // RESPONSE
     // --------------------------------------------------
 
+    // Mentor activity cards: mentors (active) who have assigned at least one
+    // project, and mentors who held no meeting this week / last week.
+    // Weeks run Monday 00:00 to Sunday 23:59, India time (UTC+5:30). A
+    // meeting counts as held when its start time has passed and it was not
+    // cancelled (same rule as the Mentors page status).
+    const IST_OFFSET_MS = 330 * 60 * 1000;
+    const now = new Date();
+    const istNow = new Date(now.getTime() + IST_OFFSET_MS);
+    const daysSinceMonday = (istNow.getUTCDay() + 6) % 7;
+    const thisWeekStart = new Date(
+      Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate() - daysSinceMonday) -
+        IST_OFFSET_MS,
+    );
+    const lastWeekStart = new Date(thisWeekStart.getTime() - 7 * 86400000);
+
+    const heldMentorIds = (from, to) =>
+      hodPrisma.mentor_meetings.findMany({
+        where: {
+          startAt: { gte: from, lt: to },
+          status: { notIn: ["CANCELLED", "CANCELED"] },
+          teachers: { isActive: true },
+        },
+        select: { mentorTeacherId: true },
+        distinct: ["mentorTeacherId"],
+      });
+
+    // Last 8 weeks (index 0 = this week so far), for the week picker on the
+    // dashboard card.
+    const WEEKS_BACK = 8;
+    const weekRanges = Array.from({ length: WEEKS_BACK }, (_, i) => {
+      const start = new Date(thisWeekStart.getTime() - i * 7 * 86400000);
+      const end = new Date(start.getTime() + 7 * 86400000);
+      return { start, end: i === 0 ? now : end, weekEnd: end };
+    });
+
+    const [projectMentorRows, ...heldPerWeek] = await Promise.all([
+      hodPrisma.mentor_projects.findMany({
+        where: { teachers: { isActive: true } },
+        select: { mentorId: true },
+        distinct: ["mentorId"],
+      }),
+      ...weekRanges.map((range) => heldMentorIds(range.start, range.end)),
+    ]);
+
+    const heldThisWeek = heldPerWeek[0];
+    const heldLastWeek = heldPerWeek[1];
+
+    const mentorsWithoutMeetingsByWeek = weekRanges.map((range, i) => ({
+      weekStart: range.start,
+      weekEnd: range.weekEnd,
+      withoutMeetings: Math.max(statistics.totalMentors - heldPerWeek[i].length, 0),
+    }));
+
+    const mentorsWithProjects = projectMentorRows.length;
+    const mentorsWithoutMeetingsThisWeek = Math.max(
+      statistics.totalMentors - heldThisWeek.length,
+      0,
+    );
+    const mentorsWithoutMeetingsLastWeek = Math.max(
+      statistics.totalMentors - heldLastWeek.length,
+      0,
+    );
+
     return {
       admin: {
         id: admin.id,
@@ -371,6 +434,12 @@ class DashboardService {
       academicTerm: activeTerm,
 
       kpis: {
+        mentorsWithProjects,
+        mentorsWithoutMeetingsThisWeek,
+        mentorsWithoutMeetingsLastWeek,
+        weekStart: thisWeekStart,
+        lastWeekStart,
+        mentorsWithoutMeetingsByWeek,
         totalMentors: statistics.totalMentors,
         totalStudents: statistics.totalStudents,
         assignedStudents: statistics.assignedStudents,
