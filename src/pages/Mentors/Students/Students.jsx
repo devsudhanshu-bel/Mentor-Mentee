@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import MentorSidebar from "../../../components/layouts/MentorSidebar";
 import MentorHeader from "../../../components/layouts/MentorHeader";
@@ -14,9 +15,10 @@ import MentorAnnouncementsCard from "../../../components/Mentors/Dashboard/Mento
 import StudentFilters from "../../../components/Mentors/Students/List/StudentFilters";
 import StudentGridHeader from "../../../components/Mentors/Students/List/StudentGridHeader";
 import StudentCard from "../../../components/Mentors/Students/List/StudentCard";
-import StudentPagination from "../../../components/Mentors/Students/List/StudentPagination";
 
 import api from "../../../api/axios";
+
+const STUDENTS_PER_PAGE = 9;
 
 const Students = () => {
   // ==========================================================
@@ -37,10 +39,11 @@ const Students = () => {
   const [status, setStatus] = useState("");
 
   // ==========================================================
-  // SORT
+  // SORT AND PAGINATION
   // ==========================================================
 
   const [sortBy, setSortBy] = useState("name-asc");
+  const [currentPage, setCurrentPage] = useState(1);
 
   // ==========================================================
   // FETCH MY STUDENTS
@@ -59,8 +62,7 @@ const Students = () => {
       console.error("Failed to fetch mentor students:", err);
 
       setError(
-        err.response?.data?.message ||
-          "Unable to load your students."
+        err.response?.data?.message || "Unable to load your students.",
       );
 
       setStudents([]);
@@ -106,8 +108,7 @@ const Students = () => {
     if (programme) {
       result = result.filter(
         (student) =>
-          student.programme?.toLowerCase() ===
-          programme.toLowerCase()
+          student.programme?.toLowerCase() === programme.toLowerCase(),
       );
     }
 
@@ -116,7 +117,7 @@ const Students = () => {
     if (semester) {
       result = result.filter(
         (student) =>
-          String(student.semester) === String(semester)
+          String(student.semester) === String(semester),
       );
     }
 
@@ -124,7 +125,7 @@ const Students = () => {
 
     if (status) {
       result = result.filter(
-        (student) => student.status === status
+        (student) => student.status === status,
       );
     }
 
@@ -175,6 +176,33 @@ const Students = () => {
     sortBy,
   ]);
 
+  // Return to page one when the filter or sort changes.
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, programme, semester, status, sortBy]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredStudents.length / STUDENTS_PER_PAGE),
+  );
+
+  // Keep the displayed page valid if the filtered result count changes.
+  const displayedPage = Math.min(currentPage, totalPages);
+  const firstStudentIndex = (displayedPage - 1) * STUDENTS_PER_PAGE;
+
+  const currentStudents = filteredStudents.slice(
+    firstStudentIndex,
+    firstStudentIndex + STUDENTS_PER_PAGE,
+  );
+
+  const firstItem =
+    filteredStudents.length === 0 ? 0 : firstStudentIndex + 1;
+
+  const lastItem = Math.min(
+    firstStudentIndex + STUDENTS_PER_PAGE,
+    filteredStudents.length,
+  );
+
   // ==========================================================
   // RESET FILTERS
   // ==========================================================
@@ -185,6 +213,7 @@ const Students = () => {
     setSemester("");
     setStatus("");
     setSortBy("name-asc");
+    setCurrentPage(1);
   };
 
   // ==========================================================
@@ -214,11 +243,12 @@ const Students = () => {
             <UpcomingDeadlines />
           </section>
 
-          {/* Announcements card on the actual rendered mentor dashboard. */}
-          <MentorAnnouncementsCard />
+          {/* Mentor announcements and attendance share the desktop row. */}
 
-          {/* Mentoring attendance stays on the existing mentor dashboard. */}
-          <MentoringAttendancePanel />
+          <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 xl:grid-cols-2">
+            <MentorAnnouncementsCard />
+            <MentoringAttendancePanel />
+          </div>
 
           {/* My Students */}
 
@@ -239,11 +269,10 @@ const Students = () => {
               <span className="inline-flex w-fit items-center rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
                 {loading
                   ? "Loading students..."
-                  : `${filteredStudents.length} ${
-                      filteredStudents.length === 1
-                        ? "student"
-                        : "students"
-                    } shown`}
+                  : `${filteredStudents.length} ${filteredStudents.length === 1
+                    ? "student"
+                    : "students"
+                  } shown`}
               </span>
             </div>
 
@@ -368,8 +397,8 @@ const Students = () => {
             {!loading &&
               !error &&
               filteredStudents.length > 0 && (
-                <section className="grid min-w-0 grid-cols-1 items-stretch gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                  {filteredStudents.map((student) => (
+                <section className="grid min-w-0 grid-cols-1 items-stretch gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  {currentStudents.map((student) => (
                     <StudentCard
                       key={student.assignmentId}
                       student={student}
@@ -383,9 +412,79 @@ const Students = () => {
             {!loading &&
               !error &&
               filteredStudents.length > 0 && (
-                <StudentPagination
-                  totalStudents={filteredStudents.length}
-                />
+                <nav
+                  aria-label="Student pagination"
+                  className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                >
+                  <p className="text-[12px] text-slate-500">
+                    Showing{" "}
+                    <span className="font-semibold text-slate-700">
+                      {firstItem}
+                    </span>{" "}
+                    to{" "}
+                    <span className="font-semibold text-slate-700">
+                      {lastItem}
+                    </span>{" "}
+                    of{" "}
+                    <span className="font-semibold text-blue-600">
+                      {filteredStudents.length}
+                    </span>{" "}
+                    students
+                  </p>
+
+                  <div className="flex items-center justify-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCurrentPage((page) => Math.max(1, page - 1))
+                      }
+                      disabled={displayedPage === 1}
+                      aria-label="Previous page"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ChevronLeft size={15} />
+                    </button>
+
+                    {Array.from(
+                      { length: totalPages },
+                      (_, index) => index + 1,
+                    ).map((page) => (
+                      <button
+                        key={page}
+                        type="button"
+                        onClick={() => setCurrentPage(page)}
+                        aria-label={`Go to page ${page}`}
+                        aria-current={
+                          displayedPage === page ? "page" : undefined
+                        }
+                        className={`h-8 w-8 rounded-lg text-[12px] font-medium transition ${displayedPage === page
+                          ? "bg-blue-600 font-semibold text-white"
+                          : "border border-slate-300 text-slate-600 hover:bg-slate-100"
+                          }`}
+                      >
+                        {page}
+                      </button>
+                    ))}
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCurrentPage((page) =>
+                          Math.min(totalPages, page + 1),
+                        )
+                      }
+                      disabled={displayedPage === totalPages}
+                      aria-label="Next page"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ChevronRight size={15} />
+                    </button>
+                  </div>
+
+                  <span className="text-center text-[12px] text-slate-500 sm:text-right">
+                    {STUDENTS_PER_PAGE} students per page
+                  </span>
+                </nav>
               )}
           </section>
         </main>

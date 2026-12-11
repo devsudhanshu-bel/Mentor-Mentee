@@ -41,11 +41,11 @@ const Dashboard = () => {
             </div>
           </div>
 
-          {/* Recent announcements card; no separate announcements page or sidebar item. */}
-          <MentorAnnouncementsCard />
-
-          {/* Mentoring attendance is embedded in this existing dashboard. */}
-          <MentoringAttendancePanel />
+          {/* Announcements and attendance share equal desktop columns. */}
+          <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 xl:grid-cols-2">
+            <MentorAnnouncementsCard />
+            <MentoringAttendancePanel />
+          </div>
 
           {/* Quick Actions */}
           <QuickActions />
