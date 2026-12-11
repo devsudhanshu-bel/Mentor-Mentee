@@ -5,6 +5,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import MentorSidebar from "../../components/layouts/MentorSidebar";
 import MentorHeader from "../../components/layouts/MentorHeader";
@@ -40,6 +41,7 @@ import {
   Flag,
   Pencil,
 } from "lucide-react";
+import { confirmDialog } from "../../utils/notify";
 
 // =========================================================
 // GENERAL HELPERS
@@ -679,7 +681,32 @@ const MeetingDetailsModal = ({
 // =========================================================
 
 const Meetings = () => {
-  const [isDiscussionOpen, setIsDiscussionOpen] = useState(false);
+  const [discussionStateOpen, setDiscussionStateOpen] = useState(false);
+
+  // Sidebar "Discussions" link opens the drawer via ?discussions=open.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const discussionsParam = searchParams.get("discussions") === "open";
+  const isDiscussionOpen = discussionStateOpen || discussionsParam;
+
+  const setIsDiscussionOpen = useCallback(
+    (value) => {
+      const next =
+        typeof value === "function" ? value(isDiscussionOpen) : value;
+
+      setDiscussionStateOpen(Boolean(next));
+
+      if (!next && discussionsParam) {
+        setSearchParams(
+          (params) => {
+            params.delete("discussions");
+            return params;
+          },
+          { replace: true }
+        );
+      }
+    },
+    [isDiscussionOpen, discussionsParam, setSearchParams]
+  );
 
   const [isScheduleMeetingOpen, setIsScheduleMeetingOpen] =
     useState(false);
@@ -999,8 +1026,9 @@ const Meetings = () => {
         return;
       }
 
-      const confirmed = window.confirm(
-        `Cancel "${meeting.title || "this meeting"}"?`
+      const confirmed = await confirmDialog(
+        `Cancel "${meeting.title || "this meeting"}"?`,
+        { title: "Cancel meeting", confirmLabel: "Cancel meeting", cancelLabel: "Keep" }
       );
 
       if (!confirmed) return;
@@ -1039,8 +1067,9 @@ const Meetings = () => {
         return;
       }
 
-      const confirmed = window.confirm(
-        "Cancel this recurring series and its eligible future meetings?"
+      const confirmed = await confirmDialog(
+        "Cancel this recurring series and its eligible future meetings?",
+        { title: "Cancel series", confirmLabel: "Cancel series", cancelLabel: "Keep" }
       );
 
       if (!confirmed) return;

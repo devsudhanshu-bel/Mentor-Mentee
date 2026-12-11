@@ -36,10 +36,6 @@ const Profile = () => {
 
       const response = await getMentorProfile();
 
-      console.log(
-        "Mentor profile response:",
-        response
-      );
 
       if (
         response?.profileExists &&
@@ -96,10 +92,6 @@ const Profile = () => {
 
   const handleProfileSave = async (updatedData) => {
     try {
-      console.log(
-        "Saving mentor profile:",
-        updatedData
-      );
 
       /*
        * Send the updated fields to the backend.
@@ -109,10 +101,6 @@ const Profile = () => {
         updatedData
       );
 
-      console.log(
-        "Updated mentor profile response:",
-        response
-      );
 
       /*
        * Backend returns:

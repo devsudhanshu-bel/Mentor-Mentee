@@ -8,7 +8,7 @@ import {
   Headphones,
 } from "lucide-react";
 
-import verifyIllustration from "../../../assets/verify-email.png";
+import verifyIllustration from "../../../assets/verify-email.webp";
 
 const VerifyEmailCard = ({
   email = "your.email@christuniversity.in",

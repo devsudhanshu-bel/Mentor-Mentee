@@ -1,5 +1,5 @@
 import React from "react";
-import banner from "../../assets/banner.png";
+import banner from "../../assets/banner.webp";
 
 const DashboardBanner = ({ studentName }) => {
   const hour = new Date().getHours();

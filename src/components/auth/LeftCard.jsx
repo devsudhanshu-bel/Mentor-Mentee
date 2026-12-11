@@ -1,7 +1,7 @@
 import React from "react";
 
 import logo from "../../assets/logo.png";
-import illustration from "../../assets/login-illustration.png";
+import illustration from "../../assets/login-illustration.webp";
 
 const LeftCard = () => {
   return (

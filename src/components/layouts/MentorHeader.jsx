@@ -21,6 +21,32 @@ import api from "../../api/axios";
 import authStorage from "../../utils/storage";
 const MIN_SEARCH_LENGTH = 1;
 
+// Every mentor page renders its own header, so cache header requests
+// across mounts (60 s, per logged-in token) instead of refetching on
+// every navigation. Search data is only loaded when search is opened.
+const HEADER_CACHE_MS = 60_000;
+const headerCache = new Map();
+
+const cachedRequest = (key, loader) => {
+  const token = authStorage.getItem("accessToken") || "";
+  const cacheKey = `${token}:${key}`;
+  const entry = headerCache.get(cacheKey);
+
+  if (entry && Date.now() - entry.at < HEADER_CACHE_MS) {
+    return entry.promise;
+  }
+
+  if (headerCache.size > 10) headerCache.clear();
+
+  const promise = loader().catch((error) => {
+    headerCache.delete(cacheKey);
+    throw error;
+  });
+
+  headerCache.set(cacheKey, { at: Date.now(), promise });
+  return promise;
+};
+
 const MentorHeader = () => {
   const navigate = useNavigate();
   const searchRef = useRef(null);
@@ -63,7 +89,9 @@ const MentorHeader = () => {
       }
 
       try {
-        const response = await api.get("/mentor/dashboard/banner");
+        const response = await cachedRequest("banner", () =>
+          api.get("/mentor/dashboard/banner")
+        );
         const teacher = response.data?.data;
 
         if (!teacher || cancelled) return;
@@ -104,6 +132,9 @@ const MentorHeader = () => {
   // --------------------------------------------------
 
   useEffect(() => {
+    // Load only when the search box is opened (not on every page).
+    if (!searchOpen) return undefined;
+
     let cancelled = false;
 
     const loadSearchData = async () => {
@@ -111,10 +142,14 @@ const MentorHeader = () => {
       setSearchError("");
 
       try {
-        const [studentsResult, meetingsResult] = await Promise.all([
-          api.get("/mentor/students"),
-          api.get("/mentor/meetings"),
-        ]);
+        const [studentsResult, meetingsResult] = await cachedRequest(
+          "search",
+          () =>
+            Promise.all([
+              api.get("/mentor/students"),
+              api.get("/mentor/meetings"),
+            ])
+        );
 
         if (cancelled) return;
 
@@ -156,7 +191,7 @@ const MentorHeader = () => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [searchOpen]);
 
   // --------------------------------------------------
   // CLOSE SEARCH WHEN CLICKING OUTSIDE

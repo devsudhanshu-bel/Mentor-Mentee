@@ -13,6 +13,7 @@ import {
   Users,
   CalendarDays,
   FolderKanban,
+  MessageSquare,
   User,
   Settings,
   LogOut,
@@ -30,6 +31,13 @@ const menuItems = [
     title: "Meetings",
     path: "/mentor/meetings",
     icon: CalendarDays,
+  },
+  {
+    // Opens the discussions drawer on the Meetings page.
+    title: "Discussions",
+    path: "/mentor/meetings",
+    search: "?discussions=open",
+    icon: MessageSquare,
   },
   {
     title: "Projects",
@@ -169,13 +177,19 @@ const MentorSidebar = () => {
           {menuItems.map((item) => {
             const Icon = item.icon;
 
+            const discussionsOpen = new URLSearchParams(
+              location.search
+            ).get("discussions") === "open";
+
             const active =
-              location.pathname.startsWith(item.path);
+              location.pathname.startsWith(item.path) &&
+              (item.search ? discussionsOpen : !discussionsOpen ||
+                !menuItems.some((other) => other.search && other.path === item.path));
 
             return (
               <NavLink
                 key={item.title}
-                to={item.path}
+                to={item.search ? `${item.path}${item.search}` : item.path}
                 onClick={() => setMobileOpen(false)}
                 className={`
                   group

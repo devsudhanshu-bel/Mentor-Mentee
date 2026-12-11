@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 
-import banner from "../../../assets/banner.png";
+import banner from "../../../assets/banner.webp";
 import { getAdminProfile } from "../../../api/profile.api";
 
 import authStorage from "../../../utils/storage";

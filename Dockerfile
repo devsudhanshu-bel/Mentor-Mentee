@@ -8,7 +8,9 @@ RUN npm ci
 COPY . .
 
 ARG VITE_API_URL=/api
-ARG VITE_SOCKET_URL=http://localhost:8081
+# Empty = the app connects to its own origin (nginx proxies /socket.io/).
+# Pass --build-arg VITE_SOCKET_URL=... only if the socket is elsewhere.
+ARG VITE_SOCKET_URL=
 
 ENV VITE_API_URL=$VITE_API_URL
 ENV VITE_SOCKET_URL=$VITE_SOCKET_URL

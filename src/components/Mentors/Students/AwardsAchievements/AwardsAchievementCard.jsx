@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import api from "../../../../api/axios";
+import { notifyError } from "../../../../utils/notify";
 
 // ==========================================================
 // FORMAT DATE
@@ -110,7 +111,7 @@ const AwardsAchievementCard = ({
     const newWindow = window.open("about:blank", "_blank");
 
     if (!newWindow) {
-      alert(
+      notifyError(
         "Your browser blocked the new tab. Please allow pop-ups and try again."
       );
       return;
@@ -149,13 +150,13 @@ const AwardsAchievementCard = ({
       const status = error.response?.status;
 
       if (status === 401 || status === 403) {
-        alert(
+        notifyError(
           "You are not authorized to access this document. Please log in again if your session has expired."
         );
       } else if (status === 404) {
-        alert("The requested document could not be found.");
+        notifyError("The requested document could not be found.");
       } else {
-        alert("Unable to open the document. Please try again.");
+        notifyError("Unable to open the document. Please try again.");
       }
 
     } finally {

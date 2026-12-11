@@ -17,6 +17,7 @@ import FollowUpTab from "./FollowUpTab";
 import EndMeetingModal from "./EndMeetingModal";
 
 import meetingsService from "../../../services/meetingsService";
+import { confirmDialog } from "../../../utils/notify";
 
 // =========================================================
 // HELPERS
@@ -1071,7 +1072,7 @@ const MeetingWorkspaceModal = ({
   // =======================================================
 
   const confirmGroupNavigation = () =>
-    window.confirm(
+    confirmDialog(
       "Switch or close this workspace? Saved information " +
       "will be preserved. Any unsaved notes, feedback, " +
       "discussion drafts or follow-up details will be discarded."
@@ -1093,7 +1094,7 @@ const MeetingWorkspaceModal = ({
       normalizeStatus(item.status)
     )) return;
 
-    if (!confirmGroupNavigation()) return;
+    if (!(await confirmGroupNavigation())) return;
 
     transitionRef.current = true;
     setSwitching(true);
@@ -1116,15 +1117,16 @@ const MeetingWorkspaceModal = ({
     if (ending || saving || transitionRef.current) return;
 
     if (!groupId) {
-      if (dirtyNotes && !window.confirm(
-        "You have unsaved notes. Close this meeting workspace?"
-      )) return;
+      if (dirtyNotes && !(await confirmDialog(
+        "You have unsaved notes. Close this meeting workspace?",
+        { title: "Unsaved notes", confirmLabel: "Close without saving" }
+      ))) return;
 
       onClose?.();
       return;
     }
 
-    if (!confirmGroupNavigation()) return;
+    if (!(await confirmGroupNavigation())) return;
 
     transitionRef.current = true;
     setSwitching(true);

@@ -9,6 +9,7 @@ import {
   X,
   LoaderCircle,
 } from "lucide-react";
+import { confirmDialog } from "../../../utils/notify";
 
 const DiscussionTab = ({
   discussionPoints = [],
@@ -97,8 +98,9 @@ const DiscussionTab = ({
   };
 
   const handleDeleteDiscussion = async (index) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this discussion point?"
+    const confirmed = await confirmDialog(
+      "Are you sure you want to delete this discussion point?",
+      { title: "Delete discussion point", confirmLabel: "Delete" }
     );
 
     if (!confirmed) return;

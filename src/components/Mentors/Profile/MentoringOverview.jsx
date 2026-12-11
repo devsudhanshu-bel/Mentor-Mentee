@@ -35,10 +35,6 @@ const MentoringOverview = () => {
       const response =
         await getMentorOverview();
 
-      console.log(
-        "Mentor overview response:",
-        response
-      );
 
       setAssignedStudents(
         response?.assignedStudents ?? 0

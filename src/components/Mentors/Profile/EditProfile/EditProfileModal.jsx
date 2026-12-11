@@ -17,6 +17,7 @@ import {
 } from "../../../../api/profile.api";
 
 import api from "../../../../api/axios";
+import { notifyError, notifySuccess } from "../../../../utils/notify";
 
 // ==========================================================
 // CONFIGURATION
@@ -125,12 +126,12 @@ const EditProfileModal = ({
     if (!file) return;
 
     if (!ALLOWED_TYPES.includes(file.type)) {
-      alert("Please select a JPEG, PNG, or WebP image.");
+      notifyError("Please select a JPEG, PNG, or WebP image.");
       return;
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      alert("Profile pictures must be 5 MB or smaller.");
+      notifyError("Profile pictures must be 5 MB or smaller.");
       return;
     }
 
@@ -191,11 +192,11 @@ const EditProfileModal = ({
       // Refresh the parent profile so it displays the saved URL.
       await fetchProfile();
 
-      alert("Profile picture updated successfully.");
+      notifySuccess("Profile picture updated successfully.");
     } catch (error) {
       console.error("Mentor picture upload failed:", error);
 
-      alert(
+      notifyError(
         error?.response?.data?.message ||
           error?.message ||
           "Failed to upload profile picture."
@@ -213,7 +214,7 @@ const EditProfileModal = ({
     if (uploadingPicture || removingPicture) return;
 
     if (!mentor?.profileImage) {
-      alert("There is no uploaded profile picture to remove.");
+      notifyError("There is no uploaded profile picture to remove.");
       return;
     }
 
@@ -234,11 +235,11 @@ const EditProfileModal = ({
 
       await fetchProfile();
 
-      alert("Profile picture removed successfully.");
+      notifySuccess("Profile picture removed successfully.");
     } catch (error) {
       console.error("Mentor picture removal failed:", error);
 
-      alert(
+      notifyError(
         error?.response?.data?.message ||
           "Failed to remove profile picture."
       );
@@ -253,12 +254,12 @@ const EditProfileModal = ({
 
   const handleSave = async () => {
     if (!formData.fullName.trim()) {
-      alert("Full name cannot be empty.");
+      notifyError("Full name cannot be empty.");
       return;
     }
 
     if (!formData.phone.trim()) {
-      alert("Phone number cannot be empty.");
+      notifyError("Phone number cannot be empty.");
       return;
     }
 
@@ -276,11 +277,11 @@ const EditProfileModal = ({
 
       onClose();
 
-      alert("Profile updated successfully.");
+      notifySuccess("Profile updated successfully.");
     } catch (error) {
       console.error("Update Profile Error:", error);
 
-      alert(
+      notifyError(
         error?.response?.data?.message ||
           "Failed to update profile."
       );

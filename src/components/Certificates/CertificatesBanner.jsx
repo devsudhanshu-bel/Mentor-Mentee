@@ -1,5 +1,5 @@
 import React from "react";
-import banner from "../../assets/certificates.png";
+import banner from "../../assets/certificates.webp";
 
 const CertificatesBanner = () => {
   return (

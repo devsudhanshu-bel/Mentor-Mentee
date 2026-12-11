@@ -1,5 +1,5 @@
 import React from "react";
-import banner from "../../assets/extra-curricular.png";
+import banner from "../../assets/extra-curricular.webp";
 
 const ExtraCurricularBanner = () => {
   return (

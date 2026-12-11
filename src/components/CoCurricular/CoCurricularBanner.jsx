@@ -1,6 +1,6 @@
 
 import React from "react";
-import banner from "../../assets/co-curricular.png";
+import banner from "../../assets/co-curricular.webp";
 
 const CoCurricularBanner = () => {
   return (

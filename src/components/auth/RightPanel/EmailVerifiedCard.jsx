@@ -7,7 +7,7 @@ import {
   Headphones,
 } from "lucide-react";
 
-import verifiedIllustration from "../../../assets/email-verified.png";
+import verifiedIllustration from "../../../assets/email-verified.webp";
 
 const EmailVerifiedCard = () => {
   //--------------------------------------------------

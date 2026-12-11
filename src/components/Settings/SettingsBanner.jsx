@@ -1,5 +1,5 @@
 import React from "react";
-import banner from "../../assets/Settings.png";
+import banner from "../../assets/Settings.webp";
 
 const SettingsBanner = () => {
   return (

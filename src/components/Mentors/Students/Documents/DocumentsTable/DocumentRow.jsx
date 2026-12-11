@@ -12,6 +12,7 @@ import FileIcon from "./FileIcon";
 import CategoryBadge from "./CategoryBadge";
 import FileTypeBadge from "./FileTypeBadge";
 import TableActions from "./TableActions";
+import { notifyError } from "../../../../../utils/notify";
 
 // ==========================================================
 // FORMAT DATE
@@ -120,7 +121,7 @@ const DocumentRow = ({
     const newWindow = window.open("about:blank", "_blank");
 
     if (!newWindow) {
-      alert(
+      notifyError(
         "Your browser blocked the new tab. Please allow pop-ups and try again."
       );
       return;
@@ -148,11 +149,11 @@ const DocumentRow = ({
       const status = error.response?.status;
 
       if (status === 401 || status === 403) {
-        alert("You are not authorized to access this document.");
+        notifyError("You are not authorized to access this document.");
       } else if (status === 404) {
-        alert("The requested document could not be found.");
+        notifyError("The requested document could not be found.");
       } else {
-        alert("Unable to open the document. Please try again.");
+        notifyError("Unable to open the document. Please try again.");
       }
 
     } finally {
@@ -196,11 +197,11 @@ const DocumentRow = ({
       const status = error.response?.status;
 
       if (status === 401 || status === 403) {
-        alert("You are not authorized to download this document.");
+        notifyError("You are not authorized to download this document.");
       } else if (status === 404) {
-        alert("The requested document could not be found.");
+        notifyError("The requested document could not be found.");
       } else {
-        alert("Unable to download the document. Please try again.");
+        notifyError("Unable to download the document. Please try again.");
       }
 
     } finally {
