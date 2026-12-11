@@ -1,9 +1,14 @@
 
+import { authenticate } from "../../../middleware/auth.middleware.js";
+import { authorize } from "../../../middleware/role.middleware.js";
 import express from "express";
 
 import mentorAcademicsController from "../controllers/academics.controller.js";
 
 const router = express.Router();
+
+// Each mentor router enforces its own auth (independent of mount order).
+router.use(authenticate, authorize("MENTOR"));
 
 /* ==========================================================
    MENTOR STUDENT ACADEMICS — READ ONLY
