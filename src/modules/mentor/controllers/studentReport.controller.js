@@ -1,5 +1,6 @@
 
 import PDFDocument from "pdfkit";
+import { fileURLToPath } from "node:url";
 import asyncHandler from "../../../utils/asyncHandler.js";
 import studentReportService from "../services/studentReport.service.js";
 
@@ -20,11 +21,14 @@ const C = {
   lightAmber: "#FFFBEB",
 };
 
-const M = { left: 42, right: 42, top: 68, bottom: 54 };
+const M = { left: 42, right: 42, top: 125, bottom: 54 };
 const W = 595.28;
 const H = 841.89;
 const CW = W - M.left - M.right;
 const CONTENT_BOTTOM = H - M.bottom;
+const CHRIST_LOGO_PATH = fileURLToPath(
+  new URL("../../../assets/christ-logo-header.png", import.meta.url)
+);
 
 const valueOrNA = (value) => {
   if (value === null || value === undefined || value === "") {
@@ -241,28 +245,37 @@ class StudentReportController {
     const drawHeader = () => {
       doc.save();
 
-      doc.rect(0, 0, W, 7).fill(C.blue);
+      doc.rect(0, 0, W, 108).fill(C.navy);
+      doc.rect(0, 104, W, 4).fill("#E2C37F");
 
       doc
-        .fillColor(C.navy)
-        .font("Helvetica-Bold")
-        .fontSize(8)
-        .text("MENTOR–MENTEE MANAGEMENT SYSTEM", M.left, 23, {
+        .fillColor("#E2C37F")
+        .font("Times-Bold")
+        .fontSize(10)
+        .text("MENTORING SYSTEM", M.left, 18, {
           lineBreak: false,
         });
 
       doc
-        .fillColor(C.muted)
-        .font("Helvetica")
-        .fontSize(7)
-        .text("STUDENT ACADEMIC DOSSIER", M.left, 36);
+        .fillColor(C.white)
+        .font("Times-Bold")
+        .fontSize(20)
+        .text("STUDENT ACADEMIC DOSSIER", M.left, 48, {
+          width: 330,
+          lineBreak: false,
+        });
 
       doc
-        .moveTo(M.left, 52)
-        .lineTo(W - M.right, 52)
-        .strokeColor(C.border)
-        .lineWidth(0.7)
-        .stroke();
+        .fillColor(C.white)
+        .font("Times-Roman")
+        .fontSize(10)
+        .text("Department of Artificial Intelligence and Data Science Engineering", M.left, 82, {
+          width: 400,
+          lineBreak: false,
+          ellipsis: true,
+        });
+
+      doc.image(CHRIST_LOGO_PATH, W - 180, 26, { width: 140 });
 
       doc.restore();
     };
@@ -293,7 +306,7 @@ class StudentReportController {
 
       doc
         .fillColor(C.navy)
-        .font("Helvetica-Bold")
+        .font("Times-Bold")
         .fontSize(12.5)
         .text(title, M.left + 12, y + 2, {
           width: CW - 12,
@@ -304,7 +317,7 @@ class StudentReportController {
       if (subtitle) {
         doc
           .fillColor(C.muted)
-          .font("Helvetica")
+          .font("Times-Roman")
           .fontSize(8)
           .text(subtitle, M.left + 12, doc.y, {
             width: CW - 12,
@@ -313,7 +326,7 @@ class StudentReportController {
         doc.moveDown(0.45);
       }
 
-      doc.fillColor(C.text).font("Helvetica").fontSize(8.5);
+      doc.fillColor(C.text).font("Times-Roman").fontSize(8.5);
     };
 
     const field = (label, value, options = {}) => {
@@ -324,7 +337,7 @@ class StudentReportController {
       const text = valueOrNA(value);
       const valueWidth = Math.max(25, width - labelWidth);
 
-      doc.font("Helvetica").fontSize(fontSize);
+      doc.font("Times-Roman").fontSize(fontSize);
 
       const valueHeight = doc.heightOfString(text, {
         width: valueWidth - 8,
@@ -338,7 +351,7 @@ class StudentReportController {
 
       doc
         .fillColor(C.muted)
-        .font("Helvetica")
+        .font("Times-Roman")
         .fontSize(fontSize)
         .text(label, x, y, {
           width: labelWidth - 8,
@@ -346,7 +359,7 @@ class StudentReportController {
 
       doc
         .fillColor(C.text)
-        .font("Helvetica")
+        .font("Times-Roman")
         .fontSize(fontSize)
         .text(text, x + labelWidth, y, {
           width: valueWidth,
@@ -358,10 +371,10 @@ class StudentReportController {
     const paragraph = (label, value) => {
       const text = valueOrNA(value);
 
-      doc.font("Helvetica-Bold").fontSize(8.5);
+      doc.font("Times-Bold").fontSize(8.5);
       const labelHeight = doc.heightOfString(label, { width: CW });
 
-      doc.font("Helvetica").fontSize(8.5);
+      doc.font("Times-Roman").fontSize(8.5);
       const textHeight = doc.heightOfString(text, {
         width: CW - 12,
         lineGap: 2,
@@ -371,7 +384,7 @@ class StudentReportController {
 
       doc
         .fillColor(C.navy)
-        .font("Helvetica-Bold")
+        .font("Times-Bold")
         .fontSize(8.5)
         .text(label, M.left, doc.y);
 
@@ -379,7 +392,7 @@ class StudentReportController {
 
       doc
         .fillColor(text === "Not available" ? C.muted : C.text)
-        .font("Helvetica")
+        .font("Times-Roman")
         .fontSize(8.5)
         .text(text, M.left + 5, doc.y, {
           width: CW - 10,
@@ -394,7 +407,7 @@ class StudentReportController {
       const colors = statusColors(text);
       const padding = 8;
 
-      doc.font("Helvetica-Bold").fontSize(7.5);
+      doc.font("Times-Bold").fontSize(7.5);
 
       const width = Math.min(
         doc.widthOfString(label) + padding * 2,
@@ -407,7 +420,7 @@ class StudentReportController {
 
       doc
         .fillColor(colors.fg)
-        .font("Helvetica-Bold")
+        .font("Times-Bold")
         .fontSize(7.5)
         .text(label, x + padding, y + 5, {
           width: width - padding * 2,
@@ -429,7 +442,7 @@ class StudentReportController {
 
       doc
         .fillColor(C.muted)
-        .font("Helvetica")
+        .font("Times-Roman")
         .fontSize(7)
         .text(label, x + 10, y + 10, {
           width: width - 18,
@@ -437,7 +450,7 @@ class StudentReportController {
 
       doc
         .fillColor(C.navy)
-        .font("Helvetica-Bold")
+        .font("Times-Bold")
         .fontSize(14)
         .text(valueOrNA(value), x + 10, y + 29, {
           width: width - 18,
@@ -459,7 +472,7 @@ class StudentReportController {
 
       doc
         .fillColor(C.navy)
-        .font("Helvetica-Bold")
+        .font("Times-Bold")
         .fontSize(9)
         .text(title, M.left + 10, y + 6, {
           width: CW - 20,
@@ -469,7 +482,7 @@ class StudentReportController {
       if (subtitle) {
         doc
           .fillColor(C.muted)
-          .font("Helvetica")
+          .font("Times-Roman")
           .fontSize(7.3)
           .text(subtitle, M.left + 10, y + 21, {
             width: CW - 20,
@@ -514,7 +527,7 @@ class StudentReportController {
         cols.forEach((column) => {
           doc
             .fillColor(C.white)
-            .font("Helvetica-Bold")
+            .font("Times-Bold")
             .fontSize(7)
             .text(column.label, x + 5, y + 7, {
               width: column.width - 10,
@@ -541,7 +554,7 @@ class StudentReportController {
           return valueOrNA(raw);
         });
 
-        doc.font("Helvetica").fontSize(fontSize);
+        doc.font("Times-Roman").fontSize(fontSize);
 
         const heights = values.map((value, columnIndex) =>
           doc.heightOfString(value, {
@@ -575,7 +588,7 @@ class StudentReportController {
         cols.forEach((column, columnIndex) => {
           doc
             .fillColor(C.text)
-            .font("Helvetica")
+            .font("Times-Roman")
             .fontSize(fontSize)
             .text(values[columnIndex], x + 5, y + padding, {
               width: column.width - 10,
@@ -600,43 +613,35 @@ class StudentReportController {
     const coverY = doc.y;
 
     doc
-      .roundedRect(M.left, coverY, CW, 112, 10)
-      .fill(C.navy);
+      .fillColor(C.navy)
+      .font("Times-Bold")
+      .fontSize(18)
+      .text("STUDENT REPORT", M.left, coverY);
 
     doc
-      .fillColor("#BFDBFE")
-      .font("Helvetica-Bold")
-      .fontSize(8)
-      .text("MENTOR–MENTEE MANAGEMENT SYSTEM", M.left + 18, coverY + 16);
+      .moveTo(M.left, coverY + 27)
+      .lineTo(W - M.right, coverY + 27)
+      .strokeColor("#E2C37F")
+      .lineWidth(1.4)
+      .stroke();
 
     doc
-      .fillColor(C.white)
-      .font("Helvetica-Bold")
-      .fontSize(23)
-      .text("Student Report", M.left + 18, coverY + 36);
-
-    doc
-      .fillColor("#DBEAFE")
-      .font("Helvetica")
+      .fillColor(C.muted)
+      .font("Times-Roman")
       .fontSize(8.5)
-      .text(
-        "Academic performance • Attendance • Internship • Mentoring",
-        M.left + 18,
-        coverY + 68,
-        { width: CW - 36 }
-      );
+      .text("Academic performance • Attendance • Internship • Mentoring", M.left, coverY + 36);
 
     doc
-      .fillColor(C.white)
-      .font("Helvetica")
+      .fillColor(C.muted)
+      .font("Times-Roman")
       .fontSize(7.5)
-      .text(`Generated ${fmtDateTime(generatedAt)}`, M.left + 18, coverY + 92);
+      .text(`Generated ${fmtDateTime(generatedAt)}`, M.left, coverY + 50);
 
-    doc.y = coverY + 126;
+    doc.y = coverY + 68;
 
     doc
       .fillColor(C.navy)
-      .font("Helvetica-Bold")
+      .font("Times-Bold")
       .fontSize(17)
       .text(valueOrNA(student.fullName), M.left, doc.y, {
         width: CW,
@@ -646,7 +651,7 @@ class StudentReportController {
 
     doc
       .fillColor(C.muted)
-      .font("Helvetica")
+      .font("Times-Roman")
       .fontSize(8.5)
       .text(
         `${valueOrNA(student.registerNumber)} • ${valueOrNA(student.programme)}`,
@@ -682,7 +687,7 @@ class StudentReportController {
         const text = valueOrNA(value);
         const labelWidth = 80;
 
-        doc.font("Helvetica").fontSize(8);
+        doc.font("Times-Roman").fontSize(8);
 
         const valueHeight = doc.heightOfString(text, {
           width: width - labelWidth,
@@ -805,7 +810,7 @@ class StudentReportController {
 
       doc
         .fillColor(C.navy)
-        .font("Helvetica-Bold")
+        .font("Times-Bold")
         .fontSize(10)
         .text(`Semester ${semester.semesterNumber}`, M.left, doc.y);
 
@@ -922,7 +927,7 @@ class StudentReportController {
 
       doc
         .fillColor(C.navy)
-        .font("Helvetica-Bold")
+        .font("Times-Bold")
         .fontSize(7.8)
         .text("INITIAL VERIFICATION", M.left + 9, initialY + 7);
 
@@ -941,7 +946,7 @@ class StudentReportController {
 
       doc
         .fillColor(C.navy)
-        .font("Helvetica-Bold")
+        .font("Times-Bold")
         .fontSize(7.8)
         .text("COMPLETION VERIFICATION", M.left + 9, completionY + 7);
 
@@ -969,7 +974,7 @@ class StudentReportController {
 
         doc
           .fillColor(C.navy)
-          .font("Helvetica-Bold")
+          .font("Times-Bold")
           .fontSize(9)
           .text("Verification Review History", M.left, doc.y);
 
@@ -1051,7 +1056,7 @@ class StudentReportController {
 
       doc
         .fillColor(C.muted)
-        .font("Helvetica")
+        .font("Times-Roman")
         .fontSize(7.5)
         .text(
           `${sortedMeetings.length} meeting record${sortedMeetings.length === 1 ? "" : "s"} included. Summaries use the first available discussion point, note, agenda, or description.`,
@@ -1109,7 +1114,7 @@ class StudentReportController {
 
       doc
         .fillColor(C.muted)
-        .font("Helvetica")
+        .font("Times-Roman")
         .fontSize(7)
         .text(
           `${valueOrNA(student.registerNumber)} • Generated ${fmtDate(generatedAt)}`,
@@ -1123,7 +1128,7 @@ class StudentReportController {
 
       doc
         .fillColor(C.navy)
-        .font("Helvetica-Bold")
+        .font("Times-Bold")
         .fontSize(7)
         .text(
           `PAGE ${i + 1} OF ${pageRange.count}`,

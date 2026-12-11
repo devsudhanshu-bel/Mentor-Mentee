@@ -7,9 +7,16 @@ const router = express.Router();
 // inherited from admin.routes.js before this router is mounted.
 router.get("/students", async (_req, res, next) => {
   try {
-    const [students, assignments, projects] = await Promise.all([
+    const [students, assignments, projects, teachers] = await Promise.all([
       prisma.students.findMany({
-        select: { id: true, fullName: true, registerNumber: true, email: true },
+        select: {
+          id: true,
+          fullName: true,
+          registerNumber: true,
+          email: true,
+          semester: true,
+          section: true,
+        },
         orderBy: { fullName: "asc" },
       }),
       prisma.mentor_assignments.findMany({
@@ -19,15 +26,12 @@ router.get("/students", async (_req, res, next) => {
       prisma.mentor_projects.findMany({
         orderBy: { createdAt: "desc" },
       }),
+      prisma.teachers.findMany({
+        select: { id: true, fullName: true },
+        orderBy: { fullName: "asc" },
+      }),
     ]);
 
-    const teacherIds = [...new Set(assignments.map((a) => a.teacherId))];
-    const teachers = teacherIds.length
-      ? await prisma.teachers.findMany({
-          where: { id: { in: teacherIds } },
-          select: { id: true, fullName: true },
-        })
-      : [];
     const mentorById = new Map(teachers.map((t) => [t.id, t]));
     const assignmentByStudent = new Map();
     assignments.forEach((a) => {

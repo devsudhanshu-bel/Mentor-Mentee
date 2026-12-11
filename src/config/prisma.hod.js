@@ -36,12 +36,12 @@ const isPrivateDockerHost =
 const poolSsl = isPrivateDockerHost
   ? false
   : {
-      ca: fs.readFileSync(
-        new URL("../../prod-ca-2021.crt", import.meta.url),
-        "utf8"
-      ),
-      rejectUnauthorized: true,
-    };
+    ca: fs.readFileSync(
+      new URL("../../prod-ca-2021.crt", import.meta.url),
+      "utf8"
+    ),
+    rejectUnauthorized: true,
+  };
 
 const hodPrisma =
   globalForPrisma.hodPrisma ??

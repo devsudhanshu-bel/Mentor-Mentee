@@ -1211,25 +1211,27 @@ export const saveSemesterAttendance = async (userId, semester, subjects) => {
           });
         } else {
           /* =================================================
-               CREATE NEW SUBJECT
-            ================================================= */
+      CREATE NEW SUBJECT
+   ================================================= */
           await transaction.academic_subjects.create({
             data: {
               id: crypto.randomUUID(),
 
               academicSemesterId: academicSemester.id,
 
+              /* Line 1224: Support incoming courseCode/code or generate a unique scoped fallback */
               courseCode:
                 subject.courseCode ||
-                `ATT-${semesterNumber}-${cleanedSubjects.indexOf(subject) + 1}`,
+                subjects[cleanedSubjects.indexOf(subject)]?.courseCode ||
+                subjects[cleanedSubjects.indexOf(subject)]?.code ||
+                `ATT-${academicSemester.id.slice(0, 8)}-${cleanedSubjects.indexOf(subject) + 1}`,
 
               courseName: subject.subjectName,
 
-              /*
-               * Attendance modal does not
-               * own academic credits.
-               */
-              credits: 0,
+              /* Line 1232: Preserve incoming credits if provided, otherwise default to 0 */
+              credits: Number(
+                subjects[cleanedSubjects.indexOf(subject)]?.credits ?? 0,
+              ),
 
               classesHeld: subject.classesHeld,
 
@@ -1242,6 +1244,7 @@ export const saveSemesterAttendance = async (userId, semester, subjects) => {
               updatedAt: new Date(),
             },
           });
+
         }
       }
 
