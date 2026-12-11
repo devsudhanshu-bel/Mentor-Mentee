@@ -26,6 +26,7 @@ const Progress = lazy(() => import("./pages/Progress"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Academics = lazy(() => import("./pages/Academics"));
 const Attendance = lazy(() => import("./pages/Attendance"));
+const LeaveIntimation = lazy(() => import("./pages/LeaveIntimation"));
 const Mentor = lazy(() => import("./pages/Mentor"));
 const Internships = lazy(() => import("./pages/Internships"));
 const Research = lazy(() => import("./pages/Research"));
@@ -43,20 +44,38 @@ const MentorStudents = lazy(() => import("./pages/Mentors/Students/Students"));
 const MentorMeetings = lazy(() => import("./pages/Mentors/Meetings"));
 const MentorProfile = lazy(() => import("./pages/Mentors/Profile"));
 const MentorProjects = lazy(() => import("./pages/Mentors/Projects/Projects"));
-const MentorStudentProjects = lazy(() => import("./pages/Mentors/Projects/StudentProjects"));
+const MentorStudentProjects = lazy(
+  () => import("./pages/Mentors/Projects/StudentProjects"),
+);
 
 /* ========================= MENTOR STUDENT ========================= */
 
 const StudentOverview = lazy(() => import("./pages/Mentors/Students/Overview"));
-const StudentAcademics = lazy(() => import("./pages/Mentors/Students/Academics"));
-const StudentAttendance = lazy(() => import("./pages/Mentors/Students/Attendance"));
-const StudentInternships = lazy(() => import("./pages/Mentors/Students/Internships"));
+const StudentAcademics = lazy(
+  () => import("./pages/Mentors/Students/Academics"),
+);
+const StudentAttendance = lazy(
+  () => import("./pages/Mentors/Students/Attendance"),
+);
+const StudentInternships = lazy(
+  () => import("./pages/Mentors/Students/Internships"),
+);
 const StudentResearch = lazy(() => import("./pages/Mentors/Students/Research"));
-const StudentCoCurricular = lazy(() => import("./pages/Mentors/Students/CoCurricular"));
-const MentorStudentExtraCurricular = lazy(() => import("./pages/Mentors/Students/ExtraCurricular"));
-const StudentDocuments = lazy(() => import("./pages/Mentors/Students/Documents"));
-const StudentCertificates = lazy(() => import("./pages/Mentors/Students/Certificates"));
-const MentorStudentAwardsAchievements = lazy(() => import("./pages/Mentors/Students/AwardsAchievements"));
+const StudentCoCurricular = lazy(
+  () => import("./pages/Mentors/Students/CoCurricular"),
+);
+const MentorStudentExtraCurricular = lazy(
+  () => import("./pages/Mentors/Students/ExtraCurricular"),
+);
+const StudentDocuments = lazy(
+  () => import("./pages/Mentors/Students/Documents"),
+);
+const StudentCertificates = lazy(
+  () => import("./pages/Mentors/Students/Certificates"),
+);
+const MentorStudentAwardsAchievements = lazy(
+  () => import("./pages/Mentors/Students/AwardsAchievements"),
+);
 
 /* ========================= ADMIN ========================= */
 
@@ -65,16 +84,36 @@ const AdminMentors = lazy(() => import("./pages/Admin/Mentors"));
 const AdminStudents = lazy(() => import("./pages/Admin/Students"));
 const MentorDetails = lazy(() => import("./pages/Admin/MentorDetails"));
 
-const AdminStudentDetails = lazy(() => import("./pages/Admin/AdminStudentDetails"));
-const AdminStudentAcademics = lazy(() => import("./pages/Admin/AdminStudentAcademics"));
-const AdminStudentAttendance = lazy(() => import("./pages/Admin/AdminStudentAttendance"));
-const AdminStudentInternships = lazy(() => import("./pages/Admin/AdminStudentInternships"));
-const AdminStudentResearch = lazy(() => import("./pages/Admin/AdminStudentResearch"));
-const AdminStudentCoCurricular = lazy(() => import("./pages/Admin/AdminStudentCoCurricular"));
-const AdminStudentDocuments = lazy(() => import("./pages/Admin/AdminStudentDocuments"));
-const AdminStudentExtraCurricular = lazy(() => import("./pages/Admin/AdminStudentExtraCurricular"));
-const AdminStudentAwardsAchievements = lazy(() => import("./pages/Admin/AdminStudentAwardsAchievements"));
-const AdminStudentCertificates = lazy(() => import("./pages/Admin/AdminStudentCertificates"));
+const AdminStudentDetails = lazy(
+  () => import("./pages/Admin/AdminStudentDetails"),
+);
+const AdminStudentAcademics = lazy(
+  () => import("./pages/Admin/AdminStudentAcademics"),
+);
+const AdminStudentAttendance = lazy(
+  () => import("./pages/Admin/AdminStudentAttendance"),
+);
+const AdminStudentInternships = lazy(
+  () => import("./pages/Admin/AdminStudentInternships"),
+);
+const AdminStudentResearch = lazy(
+  () => import("./pages/Admin/AdminStudentResearch"),
+);
+const AdminStudentCoCurricular = lazy(
+  () => import("./pages/Admin/AdminStudentCoCurricular"),
+);
+const AdminStudentDocuments = lazy(
+  () => import("./pages/Admin/AdminStudentDocuments"),
+);
+const AdminStudentExtraCurricular = lazy(
+  () => import("./pages/Admin/AdminStudentExtraCurricular"),
+);
+const AdminStudentAwardsAchievements = lazy(
+  () => import("./pages/Admin/AdminStudentAwardsAchievements"),
+);
+const AdminStudentCertificates = lazy(
+  () => import("./pages/Admin/AdminStudentCertificates"),
+);
 
 const Assignments = lazy(() => import("./pages/Admin/Assignments.jsx"));
 const AdminProfile = lazy(() => import("./pages/Admin/Profile"));
@@ -83,12 +122,19 @@ const AdminAnnouncements = lazy(() => import("./pages/Admin/Announcements"));
 /* ========================= ADMIN PROJECTS ========================= */
 
 const AdminProjects = lazy(() => import("./pages/Admin/Projects/Projects"));
-const AdminStudentProjects = lazy(() => import("./pages/Admin/Projects/StudentProjects"));
-const AdminProjectDetails = lazy(() => import("./pages/Admin/Projects/ProjectDetails"));
+const AdminStudentProjects = lazy(
+  () => import("./pages/Admin/Projects/StudentProjects"),
+);
+const AdminProjectDetails = lazy(
+  () => import("./pages/Admin/Projects/ProjectDetails"),
+);
 
 // Pages load on demand (code splitting); shown while a page chunk loads.
 const PageFallback = () => (
-  <div className="flex min-h-screen items-center justify-center" role="status" aria-live="polite">
+  <div
+    className="flex min-h-screen items-center justify-center"
+    role="status"
+    aria-live="polite">
     <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600" />
     <span className="sr-only">Loading…</span>
   </div>
@@ -101,345 +147,353 @@ function App() {
       <FontSizeSettings initializerOnly />
 
       <Suspense fallback={<PageFallback />}>
-      <Routes>
-        {/* ========================= DEFAULT ========================= */}
+        <Routes>
+          {/* ========================= DEFAULT ========================= */}
 
-        <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/" element={<Navigate to="/login" replace />} />
 
-        {/* ========================= AUTH ========================= */}
+          {/* ========================= AUTH ========================= */}
 
-        <Route
-          path="/login"
-          element={
-            <PublicOnlyRoute>
-              <Login />
-            </PublicOnlyRoute>
-          }
-        />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/register" element={<Register />} />
+          <Route
+            path="/login"
+            element={
+              <PublicOnlyRoute>
+                <Login />
+              </PublicOnlyRoute>
+            }
+          />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/register" element={<Register />} />
 
-        {/* ========================= CHANGE PASSWORD ========================= */}
+          {/* ========================= CHANGE PASSWORD ========================= */}
 
-        <Route
-          element={
-            <ProtectedRoute
-              allowedRoles={["STUDENT", "MENTOR"]}
-              allowPasswordChange={true}
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={["STUDENT", "MENTOR"]}
+                allowPasswordChange={true}
+              />
+            }>
+            <Route path="/change-password" element={<ChangePassword />} />
+          </Route>
+
+          {/* ========================= STUDENT ROUTES ========================= */}
+
+          <Route element={<ProtectedRoute allowedRoles={["STUDENT"]} />}>
+            <Route path="/student/dashboard" element={<Dashboard />} />
+
+            <Route path="/student/progress" element={<Progress />} />
+
+            <Route path="/student/profile" element={<Profile />} />
+
+            <Route path="/student/academics" element={<Academics />} />
+
+            <Route path="/student/attendance" element={<Attendance />} />
+
+            <Route
+              path="/student/leave-intimation"
+              element={<LeaveIntimation />}
             />
-          }
-        >
-          <Route path="/change-password" element={<ChangePassword />} />
-        </Route>
 
-        {/* ========================= STUDENT ROUTES ========================= */}
+            <Route path="/student/mentor-meetings" element={<Mentor />} />
 
-        <Route element={<ProtectedRoute allowedRoles={["STUDENT"]} />}>
-          <Route path="/student/dashboard" element={<Dashboard />} />
+            <Route path="/student/internships" element={<Internships />} />
 
-          <Route path="/student/progress" element={<Progress />} />
+            <Route path="/student/research" element={<Research />} />
 
-          <Route path="/student/profile" element={<Profile />} />
+            <Route path="/student/co-curricular" element={<CoCurricular />} />
 
-          <Route path="/student/academics" element={<Academics />} />
+            <Route
+              path="/student/extra-curricular"
+              element={<ExtraCurricular />}
+            />
 
-          <Route path="/student/attendance" element={<Attendance />} />
+            <Route path="/student/awards" element={<Awards />} />
 
-          <Route path="/student/mentor-meetings" element={<Mentor />} />
+            <Route path="/student/certificates" element={<Certificates />} />
 
-          <Route path="/student/internships" element={<Internships />} />
+            <Route path="/student/documents" element={<Documents />} />
 
-          <Route path="/student/research" element={<Research />} />
+            <Route path="/student/projects" element={<StudentProjects />} />
 
-          <Route path="/student/co-curricular" element={<CoCurricular />} />
+            <Route path="/student/settings" element={<Settings />} />
+          </Route>
 
-          <Route
-            path="/student/extra-curricular"
-            element={<ExtraCurricular />}
-          />
+          {/* ========================= MENTOR ROUTES ========================= */}
 
-          <Route path="/student/awards" element={<Awards />} />
+          <Route element={<ProtectedRoute allowedRoles={["MENTOR"]} />}>
+            <Route
+              path="/mentor/dashboard"
+              element={<Navigate to="/mentor/students" replace />}
+            />
 
-          <Route path="/student/certificates" element={<Certificates />} />
+            {/* Mentor Students */}
 
-          <Route path="/student/documents" element={<Documents />} />
+            <Route path="/mentor/students" element={<MentorStudents />} />
 
-          <Route path="/student/projects" element={<StudentProjects />} />
+            {/* Individual Student Pages */}
 
-          <Route path="/student/settings" element={<Settings />} />
-        </Route>
+            <Route
+              path="/mentor/students/:id/overview"
+              element={<StudentOverview />}
+            />
 
-        {/* ========================= MENTOR ROUTES ========================= */}
+            <Route
+              path="/mentor/students/:id/academics"
+              element={<StudentAcademics />}
+            />
 
-        <Route element={<ProtectedRoute allowedRoles={["MENTOR"]} />}>
-          <Route
-            path="/mentor/dashboard"
-            element={<Navigate to="/mentor/students" replace />}
-          />
+            <Route
+              path="/mentor/students/:id/attendance"
+              element={<StudentAttendance />}
+            />
 
-          {/* Mentor Students */}
+            <Route
+              path="/mentor/students/:id/internships"
+              element={<StudentInternships />}
+            />
 
-          <Route path="/mentor/students" element={<MentorStudents />} />
+            <Route
+              path="/mentor/students/:id/research"
+              element={<StudentResearch />}
+            />
 
-          {/* Individual Student Pages */}
+            <Route
+              path="/mentor/students/:id/co-curricular"
+              element={<StudentCoCurricular />}
+            />
 
-          <Route
-            path="/mentor/students/:id/overview"
-            element={<StudentOverview />}
-          />
+            <Route
+              path="/mentor/students/:id/extra-curricular"
+              element={<MentorStudentExtraCurricular />}
+            />
 
-          <Route
-            path="/mentor/students/:id/academics"
-            element={<StudentAcademics />}
-          />
+            <Route
+              path="/mentor/students/:id/documents"
+              element={<StudentDocuments />}
+            />
 
-          <Route
-            path="/mentor/students/:id/attendance"
-            element={<StudentAttendance />}
-          />
+            <Route
+              path="/mentor/students/:id/certificates"
+              element={<StudentCertificates />}
+            />
 
-          <Route
-            path="/mentor/students/:id/internships"
-            element={<StudentInternships />}
-          />
+            <Route
+              path="/mentor/students/:id/awards-achievements"
+              element={<MentorStudentAwardsAchievements />}
+            />
 
-          <Route
-            path="/mentor/students/:id/research"
-            element={<StudentResearch />}
-          />
+            {/* Mentor Projects */}
 
-          <Route
-            path="/mentor/students/:id/co-curricular"
-            element={<StudentCoCurricular />}
-          />
+            <Route path="/mentor/projects" element={<MentorProjects />} />
 
-          <Route
-            path="/mentor/students/:id/extra-curricular"
-            element={<MentorStudentExtraCurricular />}
-          />
+            <Route
+              path="/mentor/projects/:studentId"
+              element={<MentorStudentProjects />}
+            />
 
-          <Route
-            path="/mentor/students/:id/documents"
-            element={<StudentDocuments />}
-          />
+            {/* Meetings */}
 
-          <Route
-            path="/mentor/students/:id/certificates"
-            element={<StudentCertificates />}
-          />
+            <Route path="/mentor/meetings" element={<MentorMeetings />} />
 
-          <Route
-            path="/mentor/students/:id/awards-achievements"
-            element={<MentorStudentAwardsAchievements />}
-          />
+            {/* Mentor Profile */}
 
-          {/* Mentor Projects */}
+            <Route path="/mentor/profile" element={<MentorProfile />} />
+          </Route>
 
-          <Route path="/mentor/projects" element={<MentorProjects />} />
-
-          <Route
-            path="/mentor/projects/:studentId"
-            element={<MentorStudentProjects />}
-          />
-
-          {/* Meetings */}
-
-          <Route path="/mentor/meetings" element={<MentorMeetings />} />
-
-          {/* Mentor Profile */}
-
-          <Route path="/mentor/profile" element={<MentorProfile />} />
-        </Route>
-
-        {/* ========================= ADMIN ROUTES ========================= */}
-
-        <Route
-          element={<ProtectedRoute allowedRoles={["ADMIN", "SYSTEM_ADMIN"]} />}
-        >
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
-
-          <Route path="/admin/mentors" element={<AdminMentors />} />
-
-          {/* Admin Students Directory */}
-
-          <Route path="/admin/students" element={<AdminStudents />} />
-
-          {/* Mentor Details */}
-
-          <Route path="/admin/mentor/:mentorId" element={<MentorDetails />} />
-
-          {/* Admin Student Pages — Mentor-Specific Routes */}
+          {/* ========================= ADMIN ROUTES ========================= */}
 
           <Route
-            path="/admin/mentor/:mentorId/student/:studentId/overview"
-            element={<AdminStudentDetails />}
-          />
-
-          <Route
-            path="/admin/mentor/:mentorId/student/:studentId/academics"
-            element={<AdminStudentAcademics />}
-          />
-
-          <Route
-            path="/admin/mentor/:mentorId/student/:studentId/attendance"
-            element={<AdminStudentAttendance />}
-          />
-
-          <Route
-            path="/admin/mentor/:mentorId/student/:studentId/internships"
-            element={<AdminStudentInternships />}
-          />
-
-          <Route
-            path="/admin/mentor/:mentorId/student/:studentId/research"
-            element={<AdminStudentResearch />}
-          />
-
-          <Route
-            path="/admin/mentor/:mentorId/student/:studentId/co-curricular"
-            element={<AdminStudentCoCurricular />}
-          />
-
-          <Route
-            path="/admin/mentor/:mentorId/student/:studentId/documents"
-            element={<AdminStudentDocuments />}
-          />
-
-          <Route
-            path="/admin/mentor/:mentorId/student/:studentId/certificates"
-            element={<AdminStudentCertificates />}
-          />
-
-          {/* Admin Student Extra-Curricular — Requested Route */}
-
-          <Route
-            path="/admin/mentor/students/:id/extra-curricular"
-            element={<AdminStudentExtraCurricular />}
-          />
-
-          {/* Admin Student Awards & Achievements — Requested Route */}
-
-          <Route
-            path="/admin/mentor/students/:id/awards-achievements"
-            element={<AdminStudentAwardsAchievements />}
-          />
-
-          {/* Admin Student Overview — Direct Access */}
-
-          <Route
-            path="/admin/overview/students/:id"
-            element={<StudentOverview />}
-          />
-
-          {/* Admin Student Academics — Direct Access */}
-
-          <Route
-            path="/admin/overview/students/:id/academics"
-            element={<AdminStudentAcademics />}
-          />
-
-          {/* Admin Student Attendance — Direct Access */}
-
-          <Route
-            path="/admin/overview/students/:id/attendance"
-            element={<AdminStudentAttendance />}
-          />
-
-          {/* Admin Student Internships — Direct Access */}
-
-          <Route
-            path="/admin/overview/students/:id/internships"
-            element={<AdminStudentInternships />}
-          />
-
-          {/* Admin Student Research — Direct Access */}
-
-          <Route
-            path="/admin/overview/students/:id/research"
-            element={<AdminStudentResearch />}
-          />
-
-          {/* Admin Student Co-Curricular — Direct Access */}
-
-          <Route
-            path="/admin/overview/students/:id/co-curricular"
-            element={<AdminStudentCoCurricular />}
-          />
-
-          {/* Admin Student Extra-Curricular — Direct Access */}
-
-          <Route
-            path="/admin/overview/students/:id/extra-curricular"
-            element={<AdminStudentExtraCurricular />}
-          />
-
-          {/* Admin Student Awards & Achievements — Direct Access */}
-
-          <Route
-            path="/admin/overview/students/:id/awards-achievements"
-            element={<AdminStudentAwardsAchievements />}
-          />
-
-          {/* Admin Student Documents — Direct Access */}
-
-          <Route
-            path="/admin/overview/students/:id/documents"
-            element={<AdminStudentDocuments />}
-          />
-
-          {/* Admin Student Certificates — Direct Access */}
-
-          <Route
-            path="/admin/overview/students/:id/certificates"
-            element={<AdminStudentCertificates />}
-          />
-
-          {/* Assignments */}
-
-          <Route path="/admin/assignments" element={<Assignments />} />
-
-          {/* Announcements */}
-
-          <Route path="/admin/announcements" element={<AdminAnnouncements />} />
-
-          {/* ========================= ADMIN PROJECTS ========================= */}
-
-          <Route
-            path="/admin/projects"
             element={
-              <AdminProjectsLayout>
-                <AdminProjects />
-              </AdminProjectsLayout>
-            }
-          />
+              <ProtectedRoute allowedRoles={["ADMIN", "SYSTEM_ADMIN"]} />
+            }>
+            <Route path="/admin/dashboard" element={<AdminDashboard />} />
 
-          <Route
-            path="/admin/projects/:studentId"
-            element={
-              <AdminProjectsLayout>
-                <AdminStudentProjects />
-              </AdminProjectsLayout>
-            }
-          />
+            <Route path="/admin/mentors" element={<AdminMentors />} />
 
-          <Route
-            path="/admin/projects/:studentId/:projectId"
-            element={
-              <AdminProjectsLayout>
-                <AdminProjectDetails />
-              </AdminProjectsLayout>
-            }
-          />
+            {/* Admin Students Directory */}
 
-          {/* Admin Profile */}
+            <Route path="/admin/students" element={<AdminStudents />} />
 
-          <Route path="/admin/admin-profile" element={<AdminProfile />} />
-        </Route>
+            {/* Mentor Details */}
 
-        {/* ========================= 404 ========================= */}
+            <Route path="/admin/mentor/:mentorId" element={<MentorDetails />} />
 
-        <Route path="*" element={<Navigate to="/login" replace />} />
-      </Routes>
+            {/* Admin Student Pages — Mentor-Specific Routes */}
+
+            <Route
+              path="/admin/mentor/:mentorId/student/:studentId/overview"
+              element={<AdminStudentDetails />}
+            />
+
+            <Route
+              path="/admin/mentor/:mentorId/student/:studentId/academics"
+              element={<AdminStudentAcademics />}
+            />
+
+            <Route
+              path="/admin/mentor/:mentorId/student/:studentId/attendance"
+              element={<AdminStudentAttendance />}
+            />
+
+            <Route
+              path="/admin/mentor/:mentorId/student/:studentId/internships"
+              element={<AdminStudentInternships />}
+            />
+
+            <Route
+              path="/admin/mentor/:mentorId/student/:studentId/research"
+              element={<AdminStudentResearch />}
+            />
+
+            <Route
+              path="/admin/mentor/:mentorId/student/:studentId/co-curricular"
+              element={<AdminStudentCoCurricular />}
+            />
+
+            <Route
+              path="/admin/mentor/:mentorId/student/:studentId/documents"
+              element={<AdminStudentDocuments />}
+            />
+
+            <Route
+              path="/admin/mentor/:mentorId/student/:studentId/certificates"
+              element={<AdminStudentCertificates />}
+            />
+
+            {/* Admin Student Extra-Curricular — Requested Route */}
+
+            <Route
+              path="/admin/mentor/students/:id/extra-curricular"
+              element={<AdminStudentExtraCurricular />}
+            />
+
+            {/* Admin Student Awards & Achievements — Requested Route */}
+
+            <Route
+              path="/admin/mentor/students/:id/awards-achievements"
+              element={<AdminStudentAwardsAchievements />}
+            />
+
+            {/* Admin Student Overview — Direct Access */}
+
+            <Route
+              path="/admin/overview/students/:id"
+              element={<StudentOverview />}
+            />
+
+            {/* Admin Student Academics — Direct Access */}
+
+            <Route
+              path="/admin/overview/students/:id/academics"
+              element={<AdminStudentAcademics />}
+            />
+
+            {/* Admin Student Attendance — Direct Access */}
+
+            <Route
+              path="/admin/overview/students/:id/attendance"
+              element={<AdminStudentAttendance />}
+            />
+
+            {/* Admin Student Internships — Direct Access */}
+
+            <Route
+              path="/admin/overview/students/:id/internships"
+              element={<AdminStudentInternships />}
+            />
+
+            {/* Admin Student Research — Direct Access */}
+
+            <Route
+              path="/admin/overview/students/:id/research"
+              element={<AdminStudentResearch />}
+            />
+
+            {/* Admin Student Co-Curricular — Direct Access */}
+
+            <Route
+              path="/admin/overview/students/:id/co-curricular"
+              element={<AdminStudentCoCurricular />}
+            />
+
+            {/* Admin Student Extra-Curricular — Direct Access */}
+
+            <Route
+              path="/admin/overview/students/:id/extra-curricular"
+              element={<AdminStudentExtraCurricular />}
+            />
+
+            {/* Admin Student Awards & Achievements — Direct Access */}
+
+            <Route
+              path="/admin/overview/students/:id/awards-achievements"
+              element={<AdminStudentAwardsAchievements />}
+            />
+
+            {/* Admin Student Documents — Direct Access */}
+
+            <Route
+              path="/admin/overview/students/:id/documents"
+              element={<AdminStudentDocuments />}
+            />
+
+            {/* Admin Student Certificates — Direct Access */}
+
+            <Route
+              path="/admin/overview/students/:id/certificates"
+              element={<AdminStudentCertificates />}
+            />
+
+            {/* Assignments */}
+
+            <Route path="/admin/assignments" element={<Assignments />} />
+
+            {/* Announcements */}
+
+            <Route
+              path="/admin/announcements"
+              element={<AdminAnnouncements />}
+            />
+
+            {/* ========================= ADMIN PROJECTS ========================= */}
+
+            <Route
+              path="/admin/projects"
+              element={
+                <AdminProjectsLayout>
+                  <AdminProjects />
+                </AdminProjectsLayout>
+              }
+            />
+
+            <Route
+              path="/admin/projects/:studentId"
+              element={
+                <AdminProjectsLayout>
+                  <AdminStudentProjects />
+                </AdminProjectsLayout>
+              }
+            />
+
+            <Route
+              path="/admin/projects/:studentId/:projectId"
+              element={
+                <AdminProjectsLayout>
+                  <AdminProjectDetails />
+                </AdminProjectsLayout>
+              }
+            />
+
+            {/* Admin Profile */}
+
+            <Route path="/admin/admin-profile" element={<AdminProfile />} />
+          </Route>
+
+          {/* ========================= 404 ========================= */}
+
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
       </Suspense>
     </BrowserRouter>
   );

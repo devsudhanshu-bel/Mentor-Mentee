@@ -16,6 +16,7 @@ import {
   LogOut,
   GraduationCap,
   CalendarDays,
+  CalendarPlus,
   ClipboardCheck,
   Briefcase,
   Microscope,
@@ -69,6 +70,12 @@ const menuItems = [
     path: "/student/attendance",
     icon: ClipboardCheck,
     keywords: "attendance absent present classes",
+  },
+  {
+    title: "Leave Intimation",
+    path: "/student/leave-intimation",
+    icon: CalendarPlus,
+    keywords: "leave intimation blue form yellow form absence medical",
   },
   {
     title: "Mentor & Meetings",
@@ -1144,7 +1151,12 @@ const Header = () => {
           )}
         </div>
       </div>
-      <img src={logo} alt="CHRIST University" draggable={false} className="h-10 w-auto max-w-[30vw] shrink-0 object-contain sm:h-14 sm:max-w-[30vw] lg:h-20 lg:max-w-none" />
+      <img
+        src={logo}
+        alt="CHRIST University"
+        draggable={false}
+        className="h-10 w-auto max-w-[30vw] shrink-0 object-contain sm:h-14 sm:max-w-[30vw] lg:h-20 lg:max-w-none"
+      />
     </header>
   );
 };
