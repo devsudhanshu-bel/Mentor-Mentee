@@ -16,6 +16,9 @@ Next time, double-clicking the file just starts everything, because setup is ski
 | `start-mentor-mentee.bat --reinstall` | Force `npm ci` + Prisma generate (after a `package-lock.json` change) |
 | `start-mentor-mentee.bat --setup-only` | Install and configure without starting anything |
 | `start-mentor-mentee.bat --no-browser` | Don't open the browser |
+| **`start-mentor-mentee-live.bat`** (or `start-mentor-mentee.bat --live`) | Serve the **captured live production frontend** (`live-release/`, `npm run dev:live`) at http://127.0.0.1:5173 instead of the editable source |
+
+> **Live vs source mode:** live mode shows exactly what production runs. Fixes that only exist in `src/` (not yet deployed) are **not** visible there. Use `start-mentor-mentee.bat` to test new fixes. To switch modes, close the **Mentor frontend** window first, since both modes use port 5173.
 
 ## What the script does automatically
 1. Installs **Git** and **Node.js LTS** with `winget` if they're missing. This happens once; you may need to double-click again afterwards.
