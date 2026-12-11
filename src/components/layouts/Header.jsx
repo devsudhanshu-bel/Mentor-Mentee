@@ -146,10 +146,7 @@ const getFullName = (data, depth = 0) => {
     return "";
   }
 
-  if (
-    typeof data.fullName === "string" &&
-    data.fullName.trim()
-  ) {
+  if (typeof data.fullName === "string" && data.fullName.trim()) {
     return data.fullName.trim();
   }
 
@@ -202,18 +199,6 @@ const getDocumentRoute = (document) => {
   return categoryRoutes[category] || "/student/documents";
 };
 
-const getInitials = (name) => {
-  if (!name || name === "Student") return "S";
-
-  return name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join("");
-};
-
 // ==========================================================
 // RESPONSE NORMALIZATION
 // ==========================================================
@@ -261,9 +246,7 @@ const Header = () => {
       let storedUser = {};
 
       try {
-        storedUser = JSON.parse(
-          authStorage.getItem("user") || "{}"
-        );
+        storedUser = JSON.parse(authStorage.getItem("user") || "{}");
       } catch (error) {
         console.error("Unable to read stored user:", error);
       }
@@ -276,47 +259,32 @@ const Header = () => {
 
       // Fetch the authoritative personal profile.
       try {
-        const response = await api.get(
-          "/mentee/profile/personal/"
-        );
+        const response = await api.get("/mentee/profile/personal/");
 
         const payload = unwrapResponse(response);
 
         if (payload && typeof payload === "object") {
-          const profileData =
-            payload.student ||
-            payload.profile ||
-            payload;
+          const profileData = payload.student || payload.profile || payload;
 
           const updatedUser = {
             ...storedUser,
             ...profileData,
-            fullName:
-              profileData.fullName ||
-              storedUser.fullName ||
-              "",
+            fullName: profileData.fullName || storedUser.fullName || "",
             profileImage:
-              profileData.profileImage ??
-              storedUser.profileImage ??
-              null,
+              profileData.profileImage ?? storedUser.profileImage ?? null,
           };
 
           setUser(updatedUser);
 
-          authStorage.setItem("user",
-            JSON.stringify(updatedUser)
-          );
+          authStorage.setItem("user", JSON.stringify(updatedUser));
 
           return;
         }
       } catch (error) {
-        if (
-          error.response?.status !== 404 &&
-          error.response?.status !== 405
-        ) {
+        if (error.response?.status !== 404 && error.response?.status !== 405) {
           console.warn(
             "Unable to fetch personal profile:",
-            error.response?.data?.message || error.message
+            error.response?.data?.message || error.message,
           );
         }
       }
@@ -341,16 +309,12 @@ const Header = () => {
             ...storedUser,
             fullName,
             profileImage:
-              getProfileImage(payload) ||
-              getProfileImage(storedUser) ||
-              null,
+              getProfileImage(payload) || getProfileImage(storedUser) || null,
           };
 
           setUser(updatedUser);
 
-          authStorage.setItem("user",
-            JSON.stringify(updatedUser)
-          );
+          authStorage.setItem("user", JSON.stringify(updatedUser));
 
           break;
         } catch (error) {
@@ -360,7 +324,7 @@ const Header = () => {
           ) {
             console.warn(
               `Profile request failed for ${endpoint}:`,
-              error.response?.data?.message || error.message
+              error.response?.data?.message || error.message,
             );
           }
         }
@@ -401,21 +365,17 @@ const Header = () => {
           };
 
           try {
-            const storedUser = JSON.parse(
-              authStorage.getItem("user") || "{}"
-            );
+            const storedUser = JSON.parse(authStorage.getItem("user") || "{}");
 
-            authStorage.setItem("user",
+            authStorage.setItem(
+              "user",
               JSON.stringify({
                 ...storedUser,
                 ...nextUser,
-              })
+              }),
             );
           } catch (error) {
-            console.warn(
-              "Unable to update cached profile image:",
-              error
-            );
+            console.warn("Unable to update cached profile image:", error);
           }
 
           return nextUser;
@@ -428,17 +388,14 @@ const Header = () => {
       });
     };
 
-    window.addEventListener(
-      "student-profile-updated",
-      handleProfileUpdated
-    );
+    window.addEventListener("student-profile-updated", handleProfileUpdated);
 
     return () => {
       active = false;
 
       window.removeEventListener(
         "student-profile-updated",
-        handleProfileUpdated
+        handleProfileUpdated,
       );
     };
   }, [loadStudentProfile]);
@@ -469,7 +426,7 @@ const Header = () => {
 
       setSearchError(
         error.response?.data?.message ||
-          "Unable to load your documents. Please try again."
+          "Unable to load your documents. Please try again.",
       );
     } finally {
       setSearchLoading(false);
@@ -557,8 +514,7 @@ const Header = () => {
   // ========================================================
 
   const displayName =
-    getFullName(user) ||
-    (profileLoading ? "Loading profile..." : "Student");
+    getFullName(user) || (profileLoading ? "Loading profile..." : "Student");
 
   const displayRole = formatRole(user?.role);
 
@@ -575,9 +531,9 @@ const Header = () => {
 
     return menuItems
       .filter((item) =>
-        normalize(
-          `${item.title} ${item.keywords} ${item.path}`
-        ).includes(normalizedQuery)
+        normalize(`${item.title} ${item.keywords} ${item.path}`).includes(
+          normalizedQuery,
+        ),
       )
       .slice(0, 5);
   }, [normalizedQuery]);
@@ -596,7 +552,7 @@ const Header = () => {
             document.fileType,
           ]
             .filter(Boolean)
-            .join(" ")
+            .join(" "),
         );
 
         return searchableText.includes(normalizedQuery);
@@ -604,9 +560,7 @@ const Header = () => {
       .slice(0, 6);
   }, [documents, normalizedQuery]);
 
-  const hasResults =
-    filteredPages.length > 0 ||
-    filteredDocuments.length > 0;
+  const hasResults = filteredPages.length > 0 || filteredDocuments.length > 0;
 
   // ========================================================
   // SEARCH NAVIGATION
@@ -658,7 +612,7 @@ const Header = () => {
     } catch (error) {
       console.error(
         "Logout request failed:",
-        error.response?.data?.message || error.message
+        error.response?.data?.message || error.message,
       );
     } finally {
       authStorage.removeItem("accessToken");
@@ -683,7 +637,8 @@ const Header = () => {
   // ========================================================
 
   return (
-    <header className="
+    <header
+      className="
         sticky top-0 z-40
         flex
         h-20 sm:h-24 lg:h-28
@@ -697,9 +652,9 @@ const Header = () => {
         
         sm:gap-3
         sm:px-5
-        sm:pr-5
         lg:gap-4
-        lg:px-8
+        lg:px-6
+        2xl:px-8
       ">
       {/* DOCKED MOBILE HAMBURGER */}
 
@@ -709,8 +664,7 @@ const Header = () => {
           window.dispatchEvent(new CustomEvent("open-student-mobile-sidebar"))
         }
         aria-label="Open navigation menu"
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-blue-50 hover:text-blue-600 active:scale-95 lg:hidden"
-      >
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-blue-50 hover:text-blue-600 active:scale-95 lg:hidden">
         <Menu size={21} />
       </button>
 
@@ -718,8 +672,7 @@ const Header = () => {
 
       <div
         ref={searchContainerRef}
-        className="relative flex min-w-0 flex-1 items-center justify-end sm:justify-start"
-      >
+        className="relative flex min-w-0 flex-1 items-center justify-end sm:justify-start">
         {!mobileSearchOpen && (
           <button
             type="button"
@@ -731,8 +684,7 @@ const Header = () => {
               setProfileOpen(false);
               window.setTimeout(() => searchRef.current?.focus(), 0);
             }}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 hover:text-blue-600 sm:hidden"
-          >
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 hover:text-blue-600 sm:hidden">
             <Search size={20} />
           </button>
         )}
@@ -742,76 +694,74 @@ const Header = () => {
             mobileSearchOpen
               ? "fixed inset-x-0 top-0 z-50 flex h-16 items-center gap-2 border-b border-slate-200 bg-white px-3"
               : "hidden sm:block"
-          } relative w-full sm:max-w-xl`}
-        >
+          } relative w-full sm:max-w-md lg:max-w-lg`}>
           <div className="relative flex-1">
-          <Search
-            size={18}
-            className="
-              pointer-events-none
-              absolute left-3.5 top-1/2
-              -translate-y-1/2
-              text-slate-400
-              sm:left-4
-            "
-          />
+            <Search
+              size={18}
+              className="
+                pointer-events-none
+                absolute left-3.5 top-1/2
+                -translate-y-1/2
+                text-slate-400
+                sm:left-4
+              "
+            />
 
-          <input
-            ref={searchRef}
-            type="search"
-            value={searchTerm}
-            placeholder="Search pages, certificates, documents..."
-            aria-label="Search student pages and documents"
-            aria-expanded={searchOpen}
-            aria-controls="student-header-search-results"
-            autoComplete="off"
-            onFocus={() => setSearchOpen(true)}
-            onChange={(event) => {
-              setSearchTerm(event.target.value);
-              setSearchOpen(true);
-              setSearchError("");
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                if (filteredDocuments.length === 1) {
-                  handleDocumentSelect(filteredDocuments[0]);
-                } else if (filteredPages.length === 1) {
-                  handlePageSelect(filteredPages[0].path);
+            <input
+              ref={searchRef}
+              type="search"
+              value={searchTerm}
+              placeholder="Search pages, certificates, documents..."
+              aria-label="Search student pages and documents"
+              aria-expanded={searchOpen}
+              aria-controls="student-header-search-results"
+              autoComplete="off"
+              onFocus={() => setSearchOpen(true)}
+              onChange={(event) => {
+                setSearchTerm(event.target.value);
+                setSearchOpen(true);
+                setSearchError("");
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  if (filteredDocuments.length === 1) {
+                    handleDocumentSelect(filteredDocuments[0]);
+                  } else if (filteredPages.length === 1) {
+                    handlePageSelect(filteredPages[0].path);
+                  }
                 }
-              }
-            }}
-            className="
-              h-10 sm:h-11
-              w-full
-              rounded-full
-              border border-slate-200
-              bg-slate-50
-              pl-10 sm:pl-11
-              pr-9
-              text-[12px] sm:text-sm
-              text-slate-700
-              outline-none
-              transition
-              placeholder:text-slate-400
-              placeholder:text-ellipsis
-              hover:border-slate-300
-              focus:border-blue-500
-              focus:bg-white
-              focus:ring-4
-              focus:ring-blue-100
-            "
-          />
+              }}
+              className="
+                h-10 sm:h-11
+                w-full
+                rounded-full
+                border border-slate-200
+                bg-slate-50
+                pl-10 sm:pl-11
+                pr-9
+                text-[12px] sm:text-sm
+                text-slate-700
+                outline-none
+                transition
+                placeholder:text-slate-400
+                placeholder:text-ellipsis
+                hover:border-slate-300
+                focus:border-blue-500
+                focus:bg-white
+                focus:ring-4
+                focus:ring-blue-100
+              "
+            />
 
-          {searchTerm && (
-            <button
-              type="button"
-              onClick={clearSearch}
-              aria-label="Clear search"
-              className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-            >
-              <X size={15} />
-            </button>
-          )}
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={clearSearch}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+                <X size={15} />
+              </button>
+            )}
           </div>
 
           {mobileSearchOpen && (
@@ -822,8 +772,7 @@ const Header = () => {
                 setSearchOpen(false);
               }}
               aria-label="Close search"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 sm:hidden"
-            >
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 sm:hidden">
               <X size={20} />
             </button>
           )}
@@ -834,8 +783,7 @@ const Header = () => {
         {searchOpen && normalizedQuery && (
           <div
             id="student-header-search-results"
-            className="fixed left-3 right-3 top-[68px] z-50 max-h-[min(72vh,560px)] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70 sm:absolute sm:left-0 sm:right-auto sm:top-full sm:mt-3 sm:w-full sm:min-w-[300px] sm:max-w-xl"
-          >
+            className="fixed left-3 right-3 top-[68px] z-50 max-h-[min(72vh,560px)] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70 sm:absolute sm:left-0 sm:right-auto sm:top-full sm:mt-3 sm:w-full sm:min-w-[300px] sm:max-w-lg">
             <div className="border-b border-slate-100 bg-slate-50/80 px-4 py-3">
               <p className="text-xs font-semibold text-slate-700">
                 Search results
@@ -858,10 +806,7 @@ const Header = () => {
                 {filteredPages.length > 0 && (
                   <section className="p-2">
                     <div className="flex items-center gap-2 px-3 py-2">
-                      <LayoutDashboard
-                        size={15}
-                        className="text-blue-600"
-                      />
+                      <LayoutDashboard size={15} className="text-blue-600" />
                       <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                         Pages
                       </p>
@@ -874,11 +819,8 @@ const Header = () => {
                         <button
                           key={item.path}
                           type="button"
-                          onClick={() =>
-                            handlePageSelect(item.path)
-                          }
-                          className="group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-blue-50"
-                        >
+                          onClick={() => handlePageSelect(item.path)}
+                          className="group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-blue-50">
                           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100">
                             <Icon size={18} />
                           </div>
@@ -908,13 +850,9 @@ const Header = () => {
                       filteredPages.length > 0
                         ? "border-t border-slate-100 p-2"
                         : "p-2"
-                    }
-                  >
+                    }>
                     <div className="flex items-center gap-2 px-3 py-2">
-                      <FolderOpen
-                        size={15}
-                        className="text-violet-600"
-                      />
+                      <FolderOpen size={15} className="text-violet-600" />
                       <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                         Documents
                       </p>
@@ -922,16 +860,10 @@ const Header = () => {
 
                     {filteredDocuments.map((document, index) => (
                       <button
-                        key={
-                          document.id ||
-                          `${document.documentName}-${index}`
-                        }
+                        key={document.id || `${document.documentName}-${index}`}
                         type="button"
-                        onClick={() =>
-                          handleDocumentSelect(document)
-                        }
-                        className="group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-violet-50"
-                      >
+                        onClick={() => handleDocumentSelect(document)}
+                        className="group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-violet-50">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600 ring-1 ring-violet-100">
                           <FileText size={18} />
                         </div>
@@ -945,8 +877,7 @@ const Header = () => {
 
                           <p className="mt-0.5 truncate text-xs text-slate-500">
                             {String(
-                              getDocumentCategory(document) ||
-                                "Document"
+                              getDocumentCategory(document) || "Document",
                             ).replace(/[_-]+/g, " ")}
                             {document.description
                               ? ` · ${document.description}`
@@ -965,14 +896,11 @@ const Header = () => {
 
                 {searchError && (
                   <div className="border-t border-slate-100 px-4 py-3">
-                    <p className="text-xs text-amber-700">
-                      {searchError}
-                    </p>
+                    <p className="text-xs text-amber-700">{searchError}</p>
                     <button
                       type="button"
                       onClick={loadDocuments}
-                      className="mt-2 text-xs font-semibold text-blue-600 hover:text-blue-700"
-                    >
+                      className="mt-2 text-xs font-semibold text-blue-600 hover:text-blue-700">
                       Retry document search
                     </button>
                   </div>
@@ -1008,12 +936,13 @@ const Header = () => {
 
       {/* PROGRESS, FONT SIZE, NOTIFICATIONS AND PROFILE */}
 
-      <div className="
+      <div
+        className="
         flex
         shrink-0
         items-center
-        gap-1
-        sm:gap-2
+        gap-1.5
+        sm:gap-2.5
         lg:gap-3
       ">
         <HeaderProgressPill />
@@ -1021,6 +950,7 @@ const Header = () => {
         <div className="hidden sm:block">
           <FontSizeSettings compact />
         </div>
+
         <div ref={notificationsRef} className="relative shrink-0">
           <button
             type="button"
@@ -1028,24 +958,22 @@ const Header = () => {
             aria-expanded={notificationsOpen}
             title="Notifications"
             onClick={toggleNotifications}
-          className="
-            relative
-            flex
-            h-9 w-9
-            sm:h-10 sm:w-10
-            lg:h-11 lg:w-11
-            shrink-0
-            items-center
-            justify-center
-            rounded-xl
-            text-slate-700
-            transition
-            hover:bg-slate-100
-            hover:text-blue-600
-          "
-        >
-          <Bell size={20} />
-        </button>
+            className="
+              relative
+              flex
+              h-9 w-9
+              sm:h-10 sm:w-10
+              shrink-0
+              items-center
+              justify-center
+              rounded-xl
+              text-slate-700
+              transition
+              hover:bg-slate-100
+              hover:text-blue-600
+            ">
+            <Bell size={20} />
+          </button>
 
           {notificationsOpen && (
             <div className="fixed left-3 right-3 top-[68px] z-50 max-h-[70vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:max-w-[calc(100vw-1.5rem)]">
@@ -1057,15 +985,17 @@ const Header = () => {
                   type="button"
                   onClick={() => setNotificationsOpen(false)}
                   aria-label="Close notifications"
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                >
+                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
                   <X size={15} />
                 </button>
               </div>
 
               {notificationsLoading ? (
                 <div className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-slate-500">
-                  <LoaderCircle size={16} className="animate-spin text-blue-600" />
+                  <LoaderCircle
+                    size={16}
+                    className="animate-spin text-blue-600"
+                  />
                   Loading notifications...
                 </div>
               ) : notifications.length === 0 ? (
@@ -1097,7 +1027,7 @@ const Header = () => {
           )}
         </div>
 
-        <div className="hidden h-8 w-px bg-slate-200" />
+        <div className="hidden h-7 w-px bg-slate-200 sm:block" />
 
         {/* PROFILE MENU */}
 
@@ -1106,22 +1036,22 @@ const Header = () => {
             type="button"
             aria-label="Open student profile menu"
             aria-expanded={profileOpen}
-            onClick={() =>
-              setProfileOpen((previous) => !previous)
-            }
+            onClick={() => {
+              setNotificationsOpen(false);
+              setSearchOpen(false);
+              setProfileOpen((previous) => !previous);
+            }}
             className="
               flex
               items-center
-              gap-1.5
+              gap-2
               rounded-xl
-              px-1
+              px-1.5
               py-1.5
               transition
               hover:bg-slate-100
-              sm:gap-2
               sm:px-2
-            "
-          >
+            ">
             <img
               src={profileImage}
               alt={displayName}
@@ -1132,16 +1062,15 @@ const Header = () => {
               className="
                 h-9 w-9
                 sm:h-10 sm:w-10
-                lg:h-11 lg:w-11
                 rounded-full
-                border-2 border-white
+                border border-slate-200
                 object-cover
                 shadow-sm
               "
             />
 
-            <div className="hidden min-w-0 text-left lg:block">
-              <h3 className="max-w-44 truncate text-sm font-semibold text-slate-800">
+            <div className="hidden min-w-0 text-left md:block">
+              <h3 className="max-w-44 truncate text-sm font-semibold text-slate-800 uppercase">
                 {displayName}
               </h3>
               <p className="max-w-44 truncate text-xs text-slate-500">
@@ -1150,7 +1079,7 @@ const Header = () => {
             </div>
 
             <ChevronDown
-              size={17}
+              size={16}
               className={`
                 hidden
                 text-slate-500
@@ -1190,8 +1119,7 @@ const Header = () => {
                 <button
                   type="button"
                   onClick={handleProfile}
-                  className="flex w-full items-center gap-3 px-4 py-3 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-blue-600"
-                >
+                  className="flex w-full items-center gap-3 px-4 py-3 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-blue-600">
                   <UserRound size={17} />
                   My Profile
                 </button>
@@ -1202,13 +1130,9 @@ const Header = () => {
                   type="button"
                   disabled={loggingOut}
                   onClick={handleLogout}
-                  className="flex w-full items-center gap-3 px-4 py-3 text-sm text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
-                >
+                  className="flex w-full items-center gap-3 px-4 py-3 text-sm text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60">
                   {loggingOut ? (
-                    <LoaderCircle
-                      size={17}
-                      className="animate-spin"
-                    />
+                    <LoaderCircle size={17} className="animate-spin" />
                   ) : (
                     <LogOut size={17} />
                   )}

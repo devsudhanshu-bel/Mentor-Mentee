@@ -1,4 +1,3 @@
-
 import React from "react";
 import KPICard from "./KPICard";
 
@@ -29,8 +28,7 @@ const KPICards = ({ dashboardData = null, loading = false }) => {
   const kpis = dashboardData?.kpis ?? {};
   const student = dashboardData?.student ?? {};
 
-  const semester =
-    kpis.currentSemester ?? student.currentSemester;
+  const semester = kpis.currentSemester ?? student.currentSemester;
 
   const cgpa = kpis.cgpa ?? student.currentCGPA;
   const attendance = kpis.attendancePercentage;
@@ -75,8 +73,7 @@ const KPICards = ({ dashboardData = null, loading = false }) => {
     {
       title: "Documents",
       value:
-        kpis.documentCount !== null &&
-        kpis.documentCount !== undefined
+        kpis.documentCount !== null && kpis.documentCount !== undefined
           ? String(kpis.documentCount)
           : "—",
       icon: Files,
@@ -86,8 +83,7 @@ const KPICards = ({ dashboardData = null, loading = false }) => {
     {
       title: "Internships",
       value:
-        kpis.internshipCount !== null &&
-        kpis.internshipCount !== undefined
+        kpis.internshipCount !== null && kpis.internshipCount !== undefined
           ? String(kpis.internshipCount)
           : "—",
       icon: BriefcaseBusiness,
@@ -97,23 +93,16 @@ const KPICards = ({ dashboardData = null, loading = false }) => {
   ];
 
   return (
-    <section className="w-full min-w-0" aria-busy={loading}>
-      <div className="
+    <section className="h-full w-full min-w-0" aria-busy={loading}>
+      <div
+        className="
           grid
+          h-full
           w-full
           min-w-0
-
-          grid-cols-2
-          gap-3
-
-          sm:grid-cols-3
-          sm:gap-4
-
-          lg:grid-cols-3
-          lg:gap-4
-
-          2xl:grid-cols-6
-          2xl:gap-4
+          grid-cols-1
+          gap-4
+          sm:grid-cols-2
         ">
         {cards.map((card) => (
           <div key={card.title} className="min-w-0">

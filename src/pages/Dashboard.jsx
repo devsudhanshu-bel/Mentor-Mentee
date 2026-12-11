@@ -43,12 +43,11 @@ const Dashboard = () => {
   }, [fetchDashboard]);
 
   const studentName =
-    dashboardData?.student?.fullName ??
-    dashboardData?.student?.name ??
-    "";
+    dashboardData?.student?.fullName ?? dashboardData?.student?.name ?? "";
 
   return (
-    <div className="
+    <div
+      className="
       min-h-screen
       w-full
       overflow-x-hidden
@@ -56,7 +55,8 @@ const Dashboard = () => {
     ">
       <Sidebar />
 
-      <div className="
+      <div
+        className="
         flex
         min-h-screen
         min-w-0
@@ -70,92 +70,76 @@ const Dashboard = () => {
       ">
         <Header />
 
-        <main className="
+        <main
+          className="
           flex
           flex-col
           flex-1
           min-w-0
           w-full
 
-          gap-3
+          gap-4
           px-3
-          py-3
+          py-4
 
-          sm:gap-4
           sm:px-5
-          sm:py-4
-
-          lg:gap-4
-          lg:px-5
-          lg:py-5
-
-          xl:px-6
-          xl:py-5
-
-          2xl:gap-5
+          lg:px-6
           2xl:px-8
-          2xl:py-6
         ">
           {/* Dashboard loading/error feedback */}
           {error && (
             <div
               role="alert"
-              className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between"
-            >
+              className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
               <p>{error}</p>
 
               <button
                 type="button"
                 onClick={fetchDashboard}
                 disabled={loading}
-                className="w-fit rounded-lg bg-red-100 px-4 py-2 font-semibold hover:bg-red-200 disabled:opacity-50"
-              >
+                className="w-fit rounded-lg bg-red-100 px-4 py-2 font-semibold hover:bg-red-200 disabled:opacity-50">
                 {loading ? "Retrying..." : "Retry"}
               </button>
             </div>
           )}
 
           {/* Welcome Banner */}
-          <div className="order-1">
+          <div className="w-full min-w-0">
             <DashboardBanner studentName={studentName} />
           </div>
 
-          {/* KPI Cards */}
-          <div className="order-3 xl:order-2">
-            <KPICards
-              dashboardData={dashboardData}
-              loading={loading}
-            />
-          </div>
-
-          {/* Row 2 */}
-          <div className="order-4 xl:order-3 flex flex-col gap-3 sm:gap-4 w-full min-w-0 xl:grid xl:grid-cols-12 xl:gap-4">
-            <div className="col-span-12 xl:col-span-5">
-              <CGPATrend
-                dashboardData={dashboardData}
-                loading={loading}
-              />
+          {/* Row 1: 2x3 KPI Cards (Left, 8 cols) + Announcements (Right, 4 cols) */}
+          <div className="grid w-full min-w-0 grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
+            <div className="min-w-0 lg:col-span-8">
+              <KPICards dashboardData={dashboardData} loading={loading} />
             </div>
 
-            <div className="col-span-12 xl:col-span-4">
+            <div className="min-w-0 lg:col-span-4">
+              <AnnouncementCards compact />
+            </div>
+          </div>
+
+          {/* Row 2: Attendance Overview + Upcoming Meetings (Equal 50% / 50% width) */}
+          <div className="grid w-full min-w-0 grid-cols-1 gap-4 lg:grid-cols-2 lg:items-stretch">
+            <div className="min-w-0 [&>*]:h-full">
               <AttendanceOverview
                 attendanceData={dashboardData?.attendance}
                 loading={loading}
               />
             </div>
 
-            <div className="col-span-12 xl:col-span-3">
+            <div className="min-w-0 [&>*]:h-full">
               <UpcomingMeetings />
             </div>
           </div>
 
-          {/* Row 3 (Announcements appear right under banner on mobile) */}
-          <div className="contents xl:order-4 xl:grid xl:grid-cols-12 xl:gap-4">
-            <div className="order-2 xl:order-none col-span-12 lg:col-span-6 xl:col-span-4">
-              <AnnouncementCards compact />
+          {/* Row 3: SGPA Trend + Quick Links (Equal 50% / 50% width) */}
+          <div className="grid w-full min-w-0 grid-cols-1 gap-4 lg:grid-cols-2 lg:items-stretch">
+            <div className="min-w-0 [&>*]:h-full">
+              <CGPATrend dashboardData={dashboardData} loading={loading} />
             </div>
 
-            <div className="order-5 xl:order-none col-span-12 xl:col-span-8">
+            <div className="min-w-0 [&>*]:h-full">
               <QuickLinks />
             </div>
           </div>
