@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mentor Details - Department Student Assignment Report</title>
+  <style>
+    :root {
+      --blue: #123b70;
+      --blue-light: #eaf1f8;
+      --ink: #202a22;
+      --muted: #58665b;
+      --line: #c8d4c2;
+      --row: #f5f8f3;
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 12mm 15mm;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #edf0e9;
+      font: 10pt/1.35 "Times New Roman", Times, serif;
+    }
+
+    .page {
+      width: min(100%, 277mm);
+      min-height: 186mm;
+      margin: 18px auto;
+      padding: 0;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .banner {
+      position: relative;
+      min-height: 38mm;
+      padding: 8mm 10mm 6mm;
+      color: #fff;
+      background: var(--blue);
+      text-align: left;
+    }
+
+    .brand-logo {
+      position: absolute;
+      top: 9mm;
+      right: 15mm;
+      display: flex;
+      width: 60mm;
+      height: 19mm;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-logo img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .eyebrow {
+      margin: 0 0 2mm;
+      font-size: 9pt;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22pt;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin: 2mm 0 0;
+      color: #f0f5ec;
+      font-size: 11pt;
+    }
+
+    .report-body {
+      width: 100%;
+      margin: 0 auto;
+      padding: 7mm 10mm 5mm;
+      flex: 1;
+    }
+
+    .section-title {
+      margin: 0 0 3mm;
+      color: var(--blue);
+      font-size: 13pt;
+    }
+
+    .mentor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--line);
+      margin-bottom: 6mm;
+    }
+
+    .detail {
+      display: grid;
+      grid-template-columns: 36mm 1fr;
+      min-height: 10mm;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .detail:nth-last-child(-n+2) { border-bottom: 0; }
+    .detail:nth-child(odd) { border-right: 1px solid var(--line); }
+
+    .detail-label, .detail-value { padding: 2.2mm 3mm; }
+    .detail-label { background: var(--blue-light); font-weight: 700; }
+    .detail-value { overflow-wrap: anywhere; }
+
+    .students-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 0 0 3mm;
+    }
+
+    .count { color: var(--muted); font-size: 9pt; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin: 0 auto;
+      font-size: 8.5pt;
+    }
+
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 2mm 2.1mm;
+      text-align: left;
+      vertical-align: middle;
+      overflow-wrap: anywhere;
+    }
+
+    th {
+      color: white;
+      background: var(--blue);
+      font-weight: 700;
+    }
+
+    tbody tr:nth-child(even) { background: var(--row); }
+    th:nth-child(1), td:nth-child(1) { width: 7mm; text-align: center; }
+    th:nth-child(2), td:nth-child(2) { width: 23mm; }
+    th:nth-child(3), td:nth-child(3) { width: 42mm; }
+    th:nth-child(4), td:nth-child(4) { width: auto; }
+    th:nth-child(5), td:nth-child(5) { width: 17mm; text-align: center; }
+    th:nth-child(6), td:nth-child(6) { width: 17mm; text-align: center; }
+    th:nth-child(7), td:nth-child(7) { width: 22mm; text-align: center; }
+    th:nth-child(8), td:nth-child(8) { width: 18mm; text-align: center; }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 8mm;
+      padding: 3mm 10mm 0;
+      margin-top: 4mm;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 8pt;
+    }
+
+    @media screen {
+      .page { box-shadow: 0 2px 12px #0002; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .page { width: 100%; min-height: 0; margin: 0; box-shadow: none; }
+      .banner, th { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .mentor-grid, .students-heading { break-after: avoid; page-break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!--
+    Reusable Handlebars-style template for the Mentor-Mentee portal report.
+    Provide mentor: { name, designation, department, assignedCount, email, phone }
+    and students: [{ registerNo, name, email, semester, section, attendance, cgpa }].
+    The Status field/column is intentionally omitted. Student rows paginate with
+    a repeated table header; the report body and table are centered on the page.
+  -->
+  <main class="page">
+    <header class="banner">
+      <p class="eyebrow">Mentoring System</p>
+      <h1>MENTOR DETAILS</h1>
+      <p class="subtitle">Department of Artificial Intelligence and Data Science Engineering</p>
+      <div class="brand-logo">
+        <img src="../assets/christ-logo-header.png" alt="CHRIST (Deemed to be University) logo">
+      </div>
+    </header>
+
+    <div class="report-body">
+      <section aria-labelledby="mentor-info-title">
+        <h2 class="section-title" id="mentor-info-title">Mentor Information</h2>
+        <div class="mentor-grid">
+          <div class="detail"><div class="detail-label">Mentor Name</div><div class="detail-value">{{mentor.name}}</div></div>
+          <div class="detail"><div class="detail-label">Designation</div><div class="detail-value">{{mentor.designation}}</div></div>
+          <div class="detail"><div class="detail-label">Department</div><div class="detail-value">{{mentor.department}}</div></div>
+          <div class="detail"><div class="detail-label">Assigned Students</div><div class="detail-value">{{mentor.assignedCount}}</div></div>
+          <div class="detail"><div class="detail-label">Email</div><div class="detail-value">{{mentor.email}}</div></div>
+          <div class="detail"><div class="detail-label">Phone</div><div class="detail-value">{{mentor.phone}}</div></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="students-title">
+        <div class="students-heading">
+          <h2 class="section-title" id="students-title">Assigned Students</h2>
+          <span class="count">{{students.length}} students</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Register No.</th>
+              <th scope="col">Student Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Semester</th>
+              <th scope="col">Section</th>
+              <th scope="col">Attendance</th>
+              <th scope="col">CGPA</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each students}}
+            <tr>
+              <td>{{inc @index}}</td>
+              <td>{{registerNo}}</td>
+              <td>{{name}}</td>
+              <td>{{email}}</td>
+              <td>{{semester}}</td>
+              <td>{{section}}</td>
+              <td>{{attendance}}</td>
+              <td>{{cgpa}}</td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <span>Mentor-Mentee System | Department Report</span>
+      <span>Generated: {{generatedAt}}</span>
+    </footer>
+  </main>
+</body>
+</html>
+

@@ -1,4 +1,9 @@
 import { jsPDF } from "jspdf";
+import {
+  drawMentoringReportFooter,
+  drawMentoringReportHeader,
+  REPORT_COLORS,
+} from "./mentoringReportPdfTemplate";
 
 /* ==========================================================
    HELPERS
@@ -70,13 +75,14 @@ const getRomanSemester = (semester) => {
 ========================================================== */
 
 const drawSectionTitle = (doc, title, y) => {
-  doc.setFillColor(20, 41, 112);
+  const [r, g, b] = REPORT_COLORS.navy;
+  doc.setFillColor(r, g, b);
 
   doc.rect(40, y - 12, 515, 25, "F");
 
   doc.setTextColor(255, 255, 255);
 
-  doc.setFont("helvetica", "bold");
+  doc.setFont("times", "bold");
 
   doc.setFontSize(10);
 
@@ -90,7 +96,7 @@ const drawSectionTitle = (doc, title, y) => {
 ========================================================== */
 
 const drawInfoRow = (doc, label, value, x, y, labelWidth = 90) => {
-  doc.setFont("helvetica", "bold");
+  doc.setFont("times", "bold");
 
   doc.setFontSize(9);
 
@@ -98,7 +104,7 @@ const drawInfoRow = (doc, label, value, x, y, labelWidth = 90) => {
 
   doc.text(label, x, y);
 
-  doc.setFont("helvetica", "normal");
+  doc.setFont("times", "normal");
 
   doc.setTextColor(30, 30, 30);
 
@@ -139,7 +145,7 @@ const drawAttendanceTable = (doc, subjects, startY) => {
 
   doc.rect(x, y, 515, rowHeight);
 
-  doc.setFont("helvetica", "bold");
+  doc.setFont("times", "bold");
 
   doc.setFontSize(8);
 
@@ -167,7 +173,7 @@ const drawAttendanceTable = (doc, subjects, startY) => {
      ROWS
   ======================================================== */
 
-  doc.setFont("helvetica", "normal");
+  doc.setFont("times", "normal");
 
   doc.setFontSize(8);
 
@@ -179,7 +185,7 @@ const drawAttendanceTable = (doc, subjects, startY) => {
     if (y > 760) {
       doc.addPage();
 
-      y = 50;
+      y = 160;
 
       doc.setFillColor(239, 243, 249);
 
@@ -187,7 +193,7 @@ const drawAttendanceTable = (doc, subjects, startY) => {
 
       doc.rect(x, y, 515, rowHeight);
 
-      doc.setFont("helvetica", "bold");
+      doc.setFont("times", "bold");
 
       doc.setFontSize(8);
 
@@ -209,7 +215,7 @@ const drawAttendanceTable = (doc, subjects, startY) => {
 
       y += rowHeight;
 
-      doc.setFont("helvetica", "normal");
+      doc.setFont("times", "normal");
 
       doc.setFontSize(8);
     }
@@ -273,7 +279,7 @@ const drawAttendanceTable = (doc, subjects, startY) => {
 
         doc.setTextColor(255, 255, 255);
 
-        doc.setFont("helvetica", "bold");
+        doc.setFont("times", "bold");
 
         doc.text(value, currentX + width / 2, y + 17, {
           align: "center",
@@ -281,7 +287,7 @@ const drawAttendanceTable = (doc, subjects, startY) => {
       } else {
         doc.setTextColor(40, 50, 65);
 
-        doc.setFont("helvetica", valueIndex === 1 ? "bold" : "normal");
+        doc.setFont("times", valueIndex === 1 ? "bold" : "normal");
 
         const text =
           valueIndex === 2 ? doc.splitTextToSize(value, width - 12) : value;
@@ -314,7 +320,7 @@ const drawAttendanceTable = (doc, subjects, startY) => {
    MAIN PDF GENERATOR
 ========================================================== */
 
-export const generateAttendanceReport = (attendanceData) => {
+export const generateAttendanceReport = async (attendanceData) => {
   if (!attendanceData) {
     return;
   }
@@ -361,55 +367,16 @@ export const generateAttendanceReport = (attendanceData) => {
 
   const missed = Math.max(held - attended, 0);
 
-  /* ========================================================
-       HEADER
-    ======================================================== */
+  await drawMentoringReportHeader(doc, "Academic Attendance Report");
 
-  doc.setTextColor(20, 41, 112);
-
-  doc.setFont("helvetica", "bold");
-
-  doc.setFontSize(18);
-
-  doc.text("CHRIST (DEEMED TO BE UNIVERSITY)", 297.64, 48, {
-    align: "center",
-  });
-
-  doc.setFontSize(9);
-
-  doc.setFont("helvetica", "normal");
-
-  doc.setTextColor(90, 90, 90);
-
-  doc.text("Bengaluru, Karnataka", 297.64, 65, {
-    align: "center",
-  });
-
-  /* ========================================================
-       TITLE
-    ======================================================== */
-
-  doc.setDrawColor(20, 41, 112);
-
-  doc.line(40, 80, 555, 80);
-
-  doc.setTextColor(20, 41, 112);
-
-  doc.setFont("helvetica", "bold");
-
-  doc.setFontSize(16);
-
-  doc.text("ACADEMIC ATTENDANCE REPORT", 297.64, 108, {
-    align: "center",
-  });
-
+  doc.setTextColor(...REPORT_COLORS.navy);
+  doc.setFont("times", "bold");
   doc.setFontSize(11);
-
-  doc.text(`Semester ${getRomanSemester(semester)}`, 297.64, 126, {
+  doc.text(`Semester ${getRomanSemester(semester)}`, 297.64, 145, {
     align: "center",
   });
 
-  let y = 160;
+  let y = 170;
 
   /* ========================================================
        STUDENT INFORMATION
@@ -452,7 +419,7 @@ export const generateAttendanceReport = (attendanceData) => {
   if (y > 690) {
     doc.addPage();
 
-    y = 55;
+    y = 160;
   }
 
   y = drawSectionTitle(doc, "Attendance Summary", y);
@@ -499,7 +466,7 @@ export const generateAttendanceReport = (attendanceData) => {
 
     doc.roundedRect(x, y, boxWidth, boxHeight, 6, 6, "FD");
 
-    doc.setFont("helvetica", "normal");
+    doc.setFont("times", "normal");
 
     doc.setFontSize(8);
 
@@ -507,7 +474,7 @@ export const generateAttendanceReport = (attendanceData) => {
 
     doc.text(item.label, x + 10, y + 19);
 
-    doc.setFont("helvetica", "bold");
+    doc.setFont("times", "bold");
 
     doc.setFontSize(13);
 
@@ -530,7 +497,7 @@ export const generateAttendanceReport = (attendanceData) => {
 
   const status = getAttendanceStatus(percentage);
 
-  doc.setFont("helvetica", "bold");
+  doc.setFont("times", "bold");
 
   doc.setFontSize(10);
 
@@ -552,28 +519,11 @@ export const generateAttendanceReport = (attendanceData) => {
 
   for (let page = 1; page <= pageCount; page++) {
     doc.setPage(page);
-
-    const pageHeight = doc.internal.pageSize.height;
-
-    doc.setDrawColor(220, 225, 232);
-
-    doc.line(40, pageHeight - 55, 555, pageHeight - 55);
-
-    doc.setFont("helvetica", "normal");
-
-    doc.setFontSize(8);
-
-    doc.setTextColor(120, 120, 120);
-
-    doc.text(
-      "Generated from Mentor-Mentee Academic Information System",
-      40,
-      pageHeight - 38,
-    );
-
-    doc.text(`Page ${page} of ${pageCount}`, 555, pageHeight - 38, {
-      align: "right",
-    });
+    await drawMentoringReportHeader(doc, "Academic Attendance Report");
+    drawMentoringReportFooter(doc, new Date().toLocaleString("en-IN", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }));
   }
 
   /* ========================================================
