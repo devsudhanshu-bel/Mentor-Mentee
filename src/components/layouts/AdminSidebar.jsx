@@ -6,7 +6,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 
-import logo from "../../assets/logo.png";
+import logo from "../../assets/ai-department-logo.png";
 
 import {
   LayoutDashboard,
@@ -180,18 +180,23 @@ const AdminSidebar = () => {
   const renderLogo = (mobile = false) => (
     <div className="
       relative
-      flex h-24 shrink-0
-      items-center justify-center
+      flex h-28 shrink-0
+      items-center justify-start gap-3
       border-b border-gray-100
-      px-6
+      px-4
     ">
 
       <img
         src={logo}
-        alt="CHRIST University"
+        alt="Department of Artificial Intelligence, CHRIST University"
         draggable={false}
-        className="h-16 w-auto object-contain"
+        className="h-24 w-24 shrink-0 object-contain"
       />
+
+      <span style={{ fontFamily: '"Times New Roman", Times, serif' }} className="whitespace-nowrap text-[10px] font-semibold leading-[1.2] tracking-normal text-slate-800">
+        DEPARTMENT OF AI AND<br />
+        DATA SCIENCE ENGINEERING
+      </span>
 
       {mobile && (
         <button
@@ -360,7 +365,7 @@ const AdminSidebar = () => {
         hover:shadow-lg
       ">
 
-        <div className="flex items-center gap-3">
+        <NavLink to="/admin/admin-profile" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
 
           <div className="
             h-11
@@ -404,7 +409,7 @@ const AdminSidebar = () => {
 
           </div>
 
-        </div>
+        </NavLink>
 
         <div className="my-3 h-px bg-gray-200" />
 
@@ -567,8 +572,6 @@ const AdminSidebar = () => {
         `}
       >
 
-        {/* SINGLE CHRIST LOGO */}
-
         {renderLogo(true)}
 
         {/* NAVIGATION AND USER CARD */}
@@ -599,7 +602,6 @@ const AdminSidebar = () => {
       ">
 
         {renderLogo(false)}
-
         {renderSidebarBody()}
 
       </aside>

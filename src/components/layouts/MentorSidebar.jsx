@@ -5,7 +5,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 
-import logo from "../../assets/logo.png";
+import logo from "../../assets/ai-department-logo.png";
 import { getMentorProfile } from "../../api/profile.api";
 
 import {
@@ -17,6 +17,7 @@ import {
   Settings,
   LogOut,
   ChevronRight,
+  X,
 } from "lucide-react";
 
 import authStorage from "../../utils/storage";
@@ -134,26 +135,18 @@ const MentorSidebar = () => {
       >
       {/* ================= Header ================= */}
 
-      <div className="flex flex-col flex-1 overflow-hidden">
-        <div
-          className="
-            h-24
-            px-6
-            flex
-            items-center
-            justify-center
-            border-b
-            border-gray-100
-            shrink-0
-          "
-        >
-          <img
-            src={logo}
-            alt="CHRIST University"
-            className="h-16 w-auto object-contain"
-          />
-        </div>
+      <div className="relative flex h-28 shrink-0 items-center justify-start gap-3 border-b border-gray-100 px-4">
+        <img src={logo} alt="Department of Artificial Intelligence, CHRIST University" draggable={false} className="h-24 w-24 shrink-0 object-contain" />
+        <span style={{ fontFamily: '"Times New Roman", Times, serif' }} className="whitespace-nowrap text-[10px] font-semibold leading-[1.2] tracking-normal text-slate-800">
+          DEPARTMENT OF AI AND<br />
+          DATA SCIENCE ENGINEERING
+        </span>
+        <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close navigation menu" className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-blue-600 lg:hidden">
+          <X size={21} />
+        </button>
+      </div>
 
+      <div className="flex flex-col flex-1 overflow-hidden">
         {/* ================= Navigation ================= */}
 
         <nav
@@ -284,7 +277,7 @@ const MentorSidebar = () => {
             hover:shadow-lg
           "
         >
-          <div className="flex items-center gap-3">
+          <NavLink to="/mentor/profile" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
             <div
               className="
                 h-11
@@ -314,7 +307,7 @@ const MentorSidebar = () => {
                 {userRole.toLowerCase()}
               </p>
             </div>
-          </div>
+          </NavLink>
 
           <div className="my-3 h-px bg-gray-200" />
 

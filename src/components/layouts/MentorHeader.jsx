@@ -16,6 +16,7 @@ import {
 import { useNavigate } from "react-router-dom";
 
 import profile from "../../assets/profile.jpg";
+import logo from "../../assets/logo.png";
 import api from "../../api/axios";
 
 import authStorage from "../../utils/storage";
@@ -325,7 +326,7 @@ const MentorHeader = () => {
   // --------------------------------------------------
 
   return (
-    <header className="sticky top-0 z-40 flex h-20 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:gap-3 sm:px-5 lg:px-8">
+    <header className="sticky top-0 z-40 flex h-28 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:gap-3 sm:px-5 lg:px-8">
       {/* MENTOR SIDEBAR HAMBURGER */}
       <button
         type="button"
@@ -621,9 +622,9 @@ const MentorHeader = () => {
           <Bell size={20} />
         </button>
 
-        <div className="hidden h-10 w-px bg-slate-200 sm:block" />
+        <div className="hidden h-10 w-px bg-slate-200" />
 
-        <div className="relative">
+        <div className="relative hidden">
           <button
             type="button"
             aria-label="Open mentor profile menu"
@@ -703,6 +704,7 @@ const MentorHeader = () => {
           )}
         </div>
       </div>
+      <img src={logo} alt="CHRIST University" draggable={false} className="h-24 w-auto max-w-[38vw] shrink-0 object-contain" />
     </header>
   );
 };

@@ -6,7 +6,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 
-import logo from "../../assets/logo.png";
+import logo from "../../assets/ai-department-logo.png";
 import studentProjectsApi from "../../api/studentProjects.api";
 import FontSizeSettings from "../common/FontSizeSettings";
 
@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 
 import authStorage from "../../utils/storage";
+import { logout } from "../../api/auth.api";
 // ==========================================================
 // STUDENT NAVIGATION
 // ==========================================================
@@ -192,15 +193,16 @@ const Sidebar = () => {
   // LOGOUT
   // ========================================================
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setMobileOpen(false);
-
-    authStorage.removeItem("accessToken");
-    authStorage.removeItem("user");
-    authStorage.removeItem("userRole");
-    authStorage.removeItem("isAuthenticated");
-
-    navigate("/login", { replace: true });
+    try {
+      await logout();
+    } catch (error) {
+      console.error("Logout request failed:", error.response?.data?.message || error.message);
+    } finally {
+      ["accessToken", "refreshToken", "user", "userRole", "isAuthenticated"].forEach((key) => authStorage.removeItem(key));
+      navigate("/login", { replace: true });
+    }
   };
 
   // ========================================================
@@ -226,19 +228,24 @@ const Sidebar = () => {
   const renderLogo = (mobile = false) => (
     <div
       className={`
-        flex h-24 shrink-0
-        items-center justify-center
+        flex h-28 shrink-0
+        items-center justify-start gap-3
         border-b border-gray-100
-        px-6
+        px-4
         ${mobile ? "relative" : ""}
       `}
     >
       <img
         src={logo}
-        alt="CHRIST University"
+        alt="Department of Artificial Intelligence, CHRIST University"
         draggable={false}
-        className="h-16 w-auto object-contain"
+        className="h-24 w-24 shrink-0 object-contain"
       />
+
+      <span style={{ fontFamily: '"Times New Roman", Times, serif' }} className="whitespace-nowrap text-[10px] font-semibold leading-[1.2] tracking-normal text-slate-800">
+        DEPARTMENT OF AI AND<br />
+        DATA SCIENCE ENGINEERING
+      </span>
 
       {mobile && (
         <button
@@ -400,7 +407,7 @@ const Sidebar = () => {
         transition-all duration-300
         hover:shadow-lg
       ">
-        <div className="flex items-center gap-3">
+        <NavLink to="/student/profile" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
           <div className="
             flex h-11 w-11 shrink-0
             items-center justify-center
@@ -429,7 +436,7 @@ const Sidebar = () => {
               {role}
             </p>
           </div>
-        </div>
+        </NavLink>
 
         <div className="my-3 h-px bg-gray-200" />
 
@@ -530,8 +537,6 @@ const Sidebar = () => {
           }
         `}
       >
-        {/* ONLY ONE LOGO IN MOBILE DRAWER */}
-
         {renderLogo(true)}
 
         {/* NAVIGATION AND PROFILE */}
@@ -554,7 +559,6 @@ const Sidebar = () => {
         lg:flex
       ">
         {renderLogo(false)}
-
         {renderSidebarBody()}
       </aside>
     </>
