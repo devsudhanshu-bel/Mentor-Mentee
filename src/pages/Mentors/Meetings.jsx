@@ -707,6 +707,7 @@ const Meetings = () => {
     },
     [isDiscussionOpen, discussionsParam, setSearchParams]
   );
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const [isScheduleMeetingOpen, setIsScheduleMeetingOpen] =
     useState(false);
@@ -1364,8 +1365,8 @@ const Meetings = () => {
 
       date: getMeetingStart(meetingToEdit)
         ? getLocalDateString(
-            new Date(getMeetingStart(meetingToEdit))
-          )
+          new Date(getMeetingStart(meetingToEdit))
+        )
         : "",
 
       startTime: getLocalTimeString(
@@ -1502,6 +1503,7 @@ const Meetings = () => {
       <DiscussionDrawer
         isOpen={isDiscussionOpen}
         setIsDiscussionOpen={setIsDiscussionOpen}
+        onUnreadCountChange={setUnreadCount}
       />
 
       <StartMeetingModal
@@ -1512,16 +1514,16 @@ const Meetings = () => {
       />
 
       <MeetingWorkspaceModal
-          groupMembers={
-            meetingGroups.find(
-              (group) => group.groupId === (
-                activeMeeting?.groupId ??
-                activeMeeting?.rawMeeting?.groupId
-              )
-            )?.members ?? []
-          }
+        groupMembers={
+          meetingGroups.find(
+            (group) => group.groupId === (
+              activeMeeting?.groupId ??
+              activeMeeting?.rawMeeting?.groupId
+            )
+          )?.members ?? []
+        }
 
-          key={getMeetingId(activeMeeting) ?? "no-meeting"}
+        key={getMeetingId(activeMeeting) ?? "no-meeting"}
         open={isWorkspaceOpen}
         meeting={activeMeeting}
         onClose={closeWorkspace}
@@ -1572,6 +1574,7 @@ const Meetings = () => {
       <FloatingDiscussionButton
         isOpen={isDiscussionOpen}
         setIsDiscussionOpen={setIsDiscussionOpen}
+        unreadCount={unreadCount}
       />
     </>
   );

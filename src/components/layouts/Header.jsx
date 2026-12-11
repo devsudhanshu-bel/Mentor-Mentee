@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 
 import defaultProfile from "../../assets/profile.jpg";
+import logo from "../../assets/logo.png";
 import api from "../../api/axios";
 import FontSizeSettings from "../common/FontSizeSettings";
 import HeaderProgressPill from "../common/HeaderProgressPill";
@@ -685,7 +686,7 @@ const Header = () => {
     <header className="
         sticky top-0 z-40
         flex
-        h-16 sm:h-[72px] lg:h-20
+        h-28
         w-full
         items-center
         justify-between
@@ -1096,11 +1097,11 @@ const Header = () => {
           )}
         </div>
 
-        <div className="hidden h-8 w-px bg-slate-200 sm:block" />
+        <div className="hidden h-8 w-px bg-slate-200" />
 
         {/* PROFILE MENU */}
 
-        <div className="relative shrink-0">
+        <div className="relative hidden shrink-0">
           <button
             type="button"
             aria-label="Open student profile menu"
@@ -1219,6 +1220,7 @@ const Header = () => {
           )}
         </div>
       </div>
+      <img src={logo} alt="CHRIST University" draggable={false} className="h-24 w-auto max-w-[38vw] shrink-0 object-contain" />
     </header>
   );
 };
