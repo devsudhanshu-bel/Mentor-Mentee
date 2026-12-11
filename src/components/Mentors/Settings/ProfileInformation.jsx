@@ -1,4 +1,3 @@
-import React from "react";
 import { User, Camera } from "lucide-react";
 
 const ProfileInformation = () => {

@@ -1,12 +1,11 @@
 
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   CalendarDays,
   Clock3,
   ClipboardList,
   Save,
   LoaderCircle,
-  CheckCircle2,
 } from "lucide-react";
 
 const FollowUpTab = ({

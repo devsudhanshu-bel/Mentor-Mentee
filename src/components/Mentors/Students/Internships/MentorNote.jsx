@@ -1,4 +1,3 @@
-import React from "react";
 import { MessageSquareQuote } from "lucide-react";
 
 const MentorNote = () => {

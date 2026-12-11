@@ -1,4 +1,3 @@
-import React from "react";
 
 const typeStyles = {
   "Research Paper": "bg-violet-100 text-violet-700",

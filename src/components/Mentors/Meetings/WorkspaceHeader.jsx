@@ -1,4 +1,3 @@
-import React from "react";
 import { Clock3, CalendarDays, Video, MapPin, X } from "lucide-react";
 
 const formatTime = (value) => {

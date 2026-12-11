@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
 

@@ -1,4 +1,3 @@
-import React from "react";
 import { Bell, ChevronRight } from "lucide-react";
 
 const Toggle = ({ enabled = false }) => {

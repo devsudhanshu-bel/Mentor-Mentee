@@ -1,4 +1,3 @@
-import React from "react";
 import { Navigate, Outlet } from "react-router-dom";
 
 import authStorage from "../utils/storage";
@@ -11,7 +10,7 @@ const ProtectedRoute = ({ allowedRoles = [], allowPasswordChange = false }) => {
 
   const isAuthenticated = authStorage.getItem("isAuthenticated") === "true";
 
-  let user = null;
+  let user;
 
   // ========================================================
   // READ STORED USER

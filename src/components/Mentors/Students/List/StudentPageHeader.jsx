@@ -1,4 +1,3 @@
-import React from "react";
 import StudentsBanner from "../../../../assets/my-students.webp";
 
 const StudentPageHeader = () => {

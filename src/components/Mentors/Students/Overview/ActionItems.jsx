@@ -1,4 +1,3 @@
-import React from "react";
 import { ChevronRight, CircleCheck } from "lucide-react";
 
 const actionItems = [

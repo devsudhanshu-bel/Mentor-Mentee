@@ -1,5 +1,4 @@
 
-import React from "react";
 import { Search, SlidersHorizontal, Trophy } from "lucide-react";
 import CoCurricularActivityCard from "./CoCurricularActivityCard";
 

@@ -1,12 +1,12 @@
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   NavLink,
   useLocation,
   useNavigate,
 } from "react-router-dom";
 
-import logo from "../../assets/ai-department-logo.png";
+import logo from "../../assets/ai-department-logo.webp";
 
 import {
   LayoutDashboard,
@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 
 import authStorage from "../../utils/storage";
+import DepartmentWordmark from "../common/DepartmentWordmark";
 // ==========================================================
 // ADMIN NAVIGATION
 // ==========================================================
@@ -193,10 +194,7 @@ const AdminSidebar = () => {
         className="h-24 w-24 shrink-0 object-contain"
       />
 
-      <span style={{ fontFamily: '"Times New Roman", Times, serif' }} className="whitespace-nowrap text-[10px] font-semibold leading-[1.2] tracking-normal text-slate-800">
-        DEPARTMENT OF AI AND<br />
-        DATA SCIENCE ENGINEERING
-      </span>
+      <DepartmentWordmark />
 
       {mobile && (
         <button

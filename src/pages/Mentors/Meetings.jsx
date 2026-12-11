@@ -1330,7 +1330,13 @@ const Meetings = () => {
 
     return meetings
       .filter((meeting) => !(meeting.groupId ?? meeting.rawMeeting?.groupId))
-      .filter((meeting) => isMeetingUpcoming(meeting, now))
+      // In-progress meetings stay listed (with "Continue Meeting") so one
+      // left open after closing the window or logging out can be resumed
+      // or ended. Otherwise it would be in neither list.
+      .filter((meeting) =>
+        isMeetingUpcoming(meeting, now) ||
+        normalizeStatus(meeting?.status) === "IN_PROGRESS"
+      )
       .sort(
         (a, b) =>
           new Date(getMeetingStart(a) || 0) -

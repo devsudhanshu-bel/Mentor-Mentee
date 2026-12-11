@@ -1,4 +1,3 @@
-import React from "react";
 import { Loader2, Save, X } from "lucide-react";
 
 const SaveFooter = ({

@@ -1,4 +1,3 @@
-import React from "react";
 
 import {
   User,
@@ -107,7 +106,6 @@ const WorkspaceRightPanel = ({
   onEndMeeting,
   saving = false,
   ending = false,
-  dirtyNotes = false,
 }) => {
   const status = String(meeting?.status ?? "")
     .trim()

@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import {
   useNavigate,
   useParams,
@@ -17,7 +17,6 @@ import {
 
 const AcademicProgress = ({
   academicProgress = [],
-  student,
 }) => {
   const navigate = useNavigate();
   const { id } = useParams();

@@ -1,4 +1,3 @@
-import React from "react";
 
 import MentorSidebar from "../../components/layouts/MentorSidebar";
 import MentorHeader from "../../components/layouts/MentorHeader";

@@ -1,4 +1,3 @@
-import React from "react";
 import { AlertTriangle, Clock, X } from "lucide-react";
 
 const EndMeetingModal = ({

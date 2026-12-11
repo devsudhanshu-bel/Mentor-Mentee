@@ -1,5 +1,4 @@
 
-import React from "react";
 import { Search, ListFilter, Trophy } from "lucide-react";
 import ExtraCurricularActivityCard from "./ExtraCurricularActivityCard";
 

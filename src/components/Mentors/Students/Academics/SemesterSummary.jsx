@@ -1,5 +1,5 @@
 
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { ShieldCheck } from "lucide-react";
 
 const SemesterSummary = ({ semesterData = null }) => {

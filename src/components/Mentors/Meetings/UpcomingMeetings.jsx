@@ -1,5 +1,5 @@
 
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import {
   CalendarDays,
@@ -95,10 +95,6 @@ const addDays = (date, numberOfDays) => {
   return result;
 };
 
-const isSameDay = (first, second) =>
-  first.getFullYear() === second.getFullYear() &&
-  first.getMonth() === second.getMonth() &&
-  first.getDate() === second.getDate();
 
 const formatDateRange = (start, end) => {
   const sameMonth =
@@ -284,6 +280,9 @@ const UpcomingMeetings = ({
         if (meeting.upcomingGroup) {
           return Boolean(toValidDate(getMeetingStart(meeting)));
         }
+        // An unfinished (in-progress) meeting is always listed, even if its
+        // start time has passed, so the mentor can continue or end it.
+        if (normalizeStatus(meeting?.status) === "IN_PROGRESS") return true;
         if (!isMeetingUpcoming(meeting)) return false;
 
         const startAt = toValidDate(getMeetingStart(meeting));
@@ -291,6 +290,11 @@ const UpcomingMeetings = ({
         return startAt >= now;
       })
       .sort((a, b) => {
+        // Unfinished meetings first.
+        const activeA = normalizeStatus(a?.status) === "IN_PROGRESS" && !a.upcomingGroup;
+        const activeB = normalizeStatus(b?.status) === "IN_PROGRESS" && !b.upcomingGroup;
+        if (activeA !== activeB) return activeA ? -1 : 1;
+
         const dateA = toValidDate(getMeetingStart(a));
         const dateB = toValidDate(getMeetingStart(b));
 
@@ -304,15 +308,27 @@ const UpcomingMeetings = ({
 
   // Every generated recurring occurrence is treated as an
   // ordinary meeting record with its own date and meeting ID.
-  const selectedWeekMeetings = useMemo(() => {
-    const start = new Date(selectedWeekStart);
+  // Plain filter (no useMemo): the week boundaries are Date objects that
+  // are re-created on every render, so a memo here could never be reused.
+  const selectedWeekMeetings = (() => {
+    const weekStart = new Date(selectedWeekStart);
+    const start = new Date(weekStart);
     start.setHours(0, 0, 0, 0);
 
-    const end = addDays(selectedWeekStart, 7);
+    const end = addDays(weekStart, 7);
     end.setHours(0, 0, 0, 0);
 
     return upcomingMeetings.filter((meeting) => {
       const startAt = toValidDate(getMeetingStart(meeting));
+
+      // Unfinished meetings always show in the current week.
+      if (
+        !meeting.upcomingGroup &&
+        weekOffset === 0 &&
+        normalizeStatus(meeting?.status) === "IN_PROGRESS"
+      ) {
+        return true;
+      }
 
       if (
         meeting.upcomingGroup &&
@@ -325,7 +341,7 @@ const UpcomingMeetings = ({
 
       return startAt && startAt >= start && startAt < end;
     });
-  }, [upcomingMeetings, selectedWeekStart, weekOffset]);
+  })();
 
   const displayedMeetings = showAll
     ? selectedWeekMeetings

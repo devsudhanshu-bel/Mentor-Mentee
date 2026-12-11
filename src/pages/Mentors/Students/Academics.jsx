@@ -1,4 +1,4 @@
-import React, {
+import {
   useCallback,
   useEffect,
   useMemo,
@@ -126,7 +126,8 @@ async function apiRequest(url) {
       error.response?.data?.message ||
         error.response?.data?.error ||
         error.message ||
-        "Unable to load student information."
+        "Unable to load student information.",
+      { cause: error }
     );
   }
 }

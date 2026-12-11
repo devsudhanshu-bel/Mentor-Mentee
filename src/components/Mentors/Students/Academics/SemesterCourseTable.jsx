@@ -1,5 +1,5 @@
 
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 const getCourseStatus = (subject) => {
   const grade = String(subject?.grade ?? "").trim().toUpperCase();

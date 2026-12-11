@@ -1,4 +1,3 @@
-import React from "react";
 
 const statusStyles = {
   Approved: "bg-green-100 text-green-700",

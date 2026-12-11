@@ -1,4 +1,3 @@
-import React from "react";
 
 const typeStyles = {
   PDF: "bg-red-100 text-red-700",

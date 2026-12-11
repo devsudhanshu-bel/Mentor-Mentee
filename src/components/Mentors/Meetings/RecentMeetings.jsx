@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   CalendarClock,
   ChevronLeft,
@@ -81,19 +81,6 @@ const formatTime = (date) =>
     minute: "2-digit",
   });
 
-const formatNextMeeting = (value) => {
-  const date = toValidDate(value);
-
-  if (!date) {
-    return value || "Not Scheduled";
-  }
-
-  return `${date.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  })} • ${formatTime(date)}`;
-};
 
 /* =========================================================
    NORMALIZE API MEETING FOR THE RECENT-MEETING CARD

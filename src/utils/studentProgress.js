@@ -210,7 +210,7 @@ export const computeAcademicsProgress = (
     );
     const hasSubjects =
       Array.isArray(record?.subjects || record?.courses) &&
-      (record?.subjects || record?.courses).length > 0;
+      (record?.subjects || record?.courses || []).length > 0;
     if (record?.hasRecord === true || hasSubjects) {
       completedPastCount += 1;
     }

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Search,
   ChevronDown,
@@ -123,14 +123,6 @@ const AdminHeader = () => {
     admin?.profileImage ||
     profileFallback;
 
-  const initials =
-    fullName
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0].toUpperCase())
-      .join("") || "AD";
 
   // --------------------------------------------------
   // SEARCH

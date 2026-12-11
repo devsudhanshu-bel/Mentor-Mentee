@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Search, Filter, ChevronLeft, ChevronRight, X } from "lucide-react";
 
 import DocumentRow from "./DocumentRow";

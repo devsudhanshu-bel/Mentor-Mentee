@@ -1,4 +1,3 @@
-import React from "react";
 import { GitBranch, TrendingUp } from "lucide-react";
 
 import TimelineItem from "./TimelineItem";

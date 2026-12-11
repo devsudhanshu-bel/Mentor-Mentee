@@ -1,27 +1,26 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   NavLink,
   useLocation,
   useNavigate,
 } from "react-router-dom";
 
-import logo from "../../assets/ai-department-logo.png";
+import logo from "../../assets/ai-department-logo.webp";
 import { getMentorProfile } from "../../api/profile.api";
 
 import {
-  LayoutDashboard,
   Users,
   CalendarDays,
   FolderKanban,
   MessageSquare,
   User,
-  Settings,
   LogOut,
   ChevronRight,
   X,
 } from "lucide-react";
 
 import authStorage from "../../utils/storage";
+import DepartmentWordmark from "../common/DepartmentWordmark";
 const menuItems = [
   {
     title: "Dashboard",
@@ -145,10 +144,7 @@ const MentorSidebar = () => {
 
       <div className="relative flex h-32 shrink-0 items-center justify-start gap-3 border-b border-gray-100 px-4 pt-8 lg:h-28 lg:pt-0">
         <img src={logo} alt="Department of Artificial Intelligence, CHRIST University" draggable={false} className="h-24 w-24 shrink-0 object-contain" />
-        <span style={{ fontFamily: '"Times New Roman", Times, serif' }} className="whitespace-nowrap text-[10px] font-semibold leading-[1.2] tracking-normal text-slate-800">
-          DEPARTMENT OF AI AND<br />
-          DATA SCIENCE ENGINEERING
-        </span>
+        <DepartmentWordmark />
         <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close navigation menu" className="absolute right-3 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-slate-50 text-slate-500 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-100 hover:text-blue-600 lg:hidden">
           <X size={21} />
         </button>

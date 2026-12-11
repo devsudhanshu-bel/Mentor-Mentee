@@ -1,4 +1,3 @@
-import React from "react";
 
 const categoryStyles = {
   ACADEMICS: "bg-blue-100 text-blue-700",

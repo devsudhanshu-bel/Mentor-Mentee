@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { X, ShieldCheck, RotateCcw, FileText } from "lucide-react";
 
 const ResearchVerificationModal = ({

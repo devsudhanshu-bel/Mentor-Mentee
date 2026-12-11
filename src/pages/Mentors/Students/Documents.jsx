@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   useLocation,
   useParams,
@@ -149,7 +149,8 @@ const Documents = () => {
         error.response?.data?.message ||
           error.response?.data?.error ||
           error.message ||
-          "The request failed."
+          "The request failed.",
+        { cause: error }
       );
     }
   }, []);

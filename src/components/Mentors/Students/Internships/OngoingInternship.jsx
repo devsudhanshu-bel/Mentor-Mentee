@@ -1,4 +1,3 @@
-import React from "react";
 
 import CompanyHeader from "./CompanyHeader";
 import InternshipTimeline from "./InternshipTimeline";

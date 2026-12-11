@@ -119,8 +119,22 @@ const normalizeMentorProfileResponse = (responseData) => {
  * Get mentor profile.
  * Always returns { profileExists, profile } for the existing profile page.
  */
+// The sidebar and the Profile page ask for the profile at the same moment.
+// Share one in-flight request between simultaneous callers; nothing is
+// cached once it settles, so later loads and saves always get fresh data.
+let mentorProfileInFlight = null;
+
 export const getMentorProfile = async () => {
-  const response = await api.get("/mentor/profile");
+  if (!mentorProfileInFlight) {
+    mentorProfileInFlight = api
+      .get("/mentor/profile")
+      .finally(() => {
+        mentorProfileInFlight = null;
+      });
+  }
+
+  const response = await mentorProfileInFlight;
+  // Normalize per caller so each gets its own objects.
   return normalizeMentorProfileResponse(response.data);
 };
 

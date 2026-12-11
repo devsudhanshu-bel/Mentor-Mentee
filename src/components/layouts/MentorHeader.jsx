@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Search,
   Menu,
@@ -19,7 +19,6 @@ import logo from "../../assets/logo.png";
 import api from "../../api/axios";
 
 import authStorage from "../../utils/storage";
-const MIN_SEARCH_LENGTH = 1;
 
 // Every mentor page renders its own header, so cache header requests
 // across mounts (60 s, per logged-in token) instead of refetching on

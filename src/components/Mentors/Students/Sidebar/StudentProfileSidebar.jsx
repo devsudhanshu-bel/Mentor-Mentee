@@ -1,5 +1,4 @@
 
-import React from "react";
 import {
   Trophy,
   UserRound,
@@ -8,27 +7,13 @@ import {
   Hash,
 } from "lucide-react";
 
-const StudentProfileSidebar = ({ student, mentor }) => {
-  const studentName = student?.fullName || "Student";
-  const registerNumber = student?.registerNumber || "Not available";
-  const programme = student?.programme || "Not available";
-  const semester = student?.semester ?? "Not available";
-  const profileImage = student?.profileImage;
-
-  const getInitials = (name) =>
-    String(name || "Student")
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part.charAt(0).toUpperCase())
-      .join("") || "ST";
-
-  const InfoRow = ({ icon: Icon, label, children, color }) => (
+// Defined at module level so it is not re-created on every render.
+const InfoRow = ({ icon: Icon, label, children, color }) => (
     <div className="flex items-start gap-2.5">
       <div
         className={`rounded-md p-1.5 ${
-          color || "bg-slate-50 text-slate-500"
-        }`}
+        color || "bg-slate-50 text-slate-500"
+      }`}
       >
         <Icon size={15} strokeWidth={1.8} />
       </div>
@@ -44,6 +29,22 @@ const StudentProfileSidebar = ({ student, mentor }) => {
       </div>
     </div>
   );
+
+const StudentProfileSidebar = ({ student }) => {
+  const studentName = student?.fullName || "Student";
+  const registerNumber = student?.registerNumber || "Not available";
+  const programme = student?.programme || "Not available";
+  const semester = student?.semester ?? "Not available";
+  const profileImage = student?.profileImage;
+
+  const getInitials = (name) =>
+    String(name || "Student")
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("") || "ST";
+
 
   return (
     <aside className="h-fit overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">

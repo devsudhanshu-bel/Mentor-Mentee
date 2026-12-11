@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import christLogoUrl from "../../../assets/christ-logo-header.png";
 import {
   X,

@@ -1,4 +1,3 @@
-import React from "react";
 import {
   BookOpen,
   FileText,
@@ -9,6 +8,29 @@ import {
   Hash,
   UserCheck,
 } from "lucide-react";
+
+// Defined at module level so it is not re-created on every render.
+const InfoRow = ({ icon: Icon, label, children, color }) => (
+    <div className="flex items-start gap-2.5">
+      <div
+        className={`rounded-md p-1.5 ${
+        color || "bg-slate-50 text-slate-500"
+      }`}
+      >
+        <Icon size={15} strokeWidth={1.8} />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] leading-4 text-slate-400">
+          {label}
+        </p>
+
+        <p className="mt-0.5 break-words text-[13px] font-medium leading-[18px] text-slate-800">
+          {children}
+        </p>
+      </div>
+    </div>
+  );
 
 const StudentAcademicsProfile = ({ student, mentor }) => {
   // Support common API response field names.
@@ -67,27 +89,6 @@ const StudentAcademicsProfile = ({ student, mentor }) => {
       .map((part) => part.charAt(0).toUpperCase())
       .join("") || "ST";
 
-  const InfoRow = ({ icon: Icon, label, children, color }) => (
-    <div className="flex items-start gap-2.5">
-      <div
-        className={`rounded-md p-1.5 ${
-          color || "bg-slate-50 text-slate-500"
-        }`}
-      >
-        <Icon size={15} strokeWidth={1.8} />
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <p className="text-[11px] leading-4 text-slate-400">
-          {label}
-        </p>
-
-        <p className="mt-0.5 break-words text-[13px] font-medium leading-[18px] text-slate-800">
-          {children}
-        </p>
-      </div>
-    </div>
-  );
 
   return (
     <aside className="h-fit overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">

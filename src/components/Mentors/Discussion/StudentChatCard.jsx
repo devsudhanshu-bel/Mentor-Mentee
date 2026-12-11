@@ -1,5 +1,4 @@
 
-import React from "react";
 import profile from "../../../assets/profile.jpg";
 
 const StudentChatCard = ({ student, active, onClick }) => {

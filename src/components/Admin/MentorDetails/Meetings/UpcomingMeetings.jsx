@@ -19,7 +19,8 @@ import {
   Calendar,
   X,
 } from "lucide-react";
-import DateRangePicker, { isInDateRange, formatDateRange } from "../../../common/DateRangePicker";
+import DateRangePicker from "../../../common/DateRangePicker";
+import { isInDateRange, formatDateRange } from "../../../../utils/dateRange";
 import SearchableSelect from "../../../common/SearchableSelect";
 import { MentorSwitchSelect, useReopenableModal, buildStudentOptions } from "./MentorSwitch";
 
