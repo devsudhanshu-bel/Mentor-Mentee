@@ -7,7 +7,7 @@ const ExtraCurricularBanner = () => {
       <img
         src={banner}
         alt="Extra Curricular Banner"
-        className="h-auto max-h-[220px] w-full rounded-xl object-cover lg:max-h-[260px] lg:rounded-2xl"
+        className="h-auto max-h-[220px] w-full rounded-xl object-cover object-left lg:max-h-[260px] lg:rounded-2xl"
       />
     </div>
   );

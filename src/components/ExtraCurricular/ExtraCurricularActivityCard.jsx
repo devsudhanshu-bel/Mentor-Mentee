@@ -207,10 +207,8 @@ const ExtraCurricularActivityCard = ({
   // ========================================================
   // FILE ICON
   // ========================================================
-
   const iconWrapper =
     "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg";
-
   const renderFileIcon = () => {
     if (fileExtension === "pdf") {
       return (
