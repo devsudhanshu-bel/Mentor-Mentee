@@ -1716,3 +1716,6 @@ const MeetingsService = {
 };
 
 export default MeetingsService;
+
+// Exported for unit tests (tests/meetingLink.test.js).
+export { validateMeetingLink };
