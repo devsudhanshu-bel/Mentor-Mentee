@@ -20,6 +20,7 @@ import FontSizeSettings from "./components/common/FontSizeSettings";
 /* ========================= STUDENT ========================= */
 
 import Dashboard from "./pages/Dashboard";
+import Progress from "./pages/Progress";
 import Profile from "./pages/Profile";
 import Academics from "./pages/Academics";
 import Attendance from "./pages/Attendance";
@@ -125,6 +126,8 @@ function App() {
 
         <Route element={<ProtectedRoute allowedRoles={["STUDENT"]} />}>
           <Route path="/student/dashboard" element={<Dashboard />} />
+
+          <Route path="/student/progress" element={<Progress />} />
 
           <Route path="/student/profile" element={<Profile />} />
 

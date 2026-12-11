@@ -35,6 +35,7 @@ import {
 import defaultProfile from "../../assets/profile.jpg";
 import api from "../../api/axios";
 import FontSizeSettings from "../common/FontSizeSettings";
+import HeaderProgressPill from "../common/HeaderProgressPill";
 import { logout } from "../../api/auth.api";
 import { getDocumentsDashboard } from "../../api/document.api";
 
@@ -1004,7 +1005,7 @@ const Header = () => {
         )}
       </div>
 
-      {/* FONT SIZE, NOTIFICATIONS AND PROFILE */}
+      {/* PROGRESS, FONT SIZE, NOTIFICATIONS AND PROFILE */}
 
       <div className="
         flex
@@ -1012,8 +1013,10 @@ const Header = () => {
         items-center
         gap-1
         sm:gap-2
-        lg:gap-4
+        lg:gap-3
       ">
+        <HeaderProgressPill />
+
         <div className="hidden sm:block">
           <FontSizeSettings compact />
         </div>
