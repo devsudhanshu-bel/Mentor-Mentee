@@ -40,12 +40,21 @@ if errorlevel 1 (
 )
 
 rem ---- 4. Hand over to the Node setup script -------------------
-node "%~dp0scripts\dev-setup.mjs" %*
-if errorlevel 1 goto :end_fail
-echo.
-echo Done. You can close this window.
-"%SystemRoot%\System32\timeout.exe" /t 10 /nobreak >nul 2>nul
-exit /b 0
+rem The setup script may git-pull a newer copy of THIS file. cmd reads a .bat
+rem line by line while running, so everything from here on is one ( ) block:
+rem cmd parses the whole block before running it and exits inside it.
+(
+  node "%~dp0scripts\dev-setup.mjs" %*
+  if errorlevel 1 (
+    echo.
+    pause
+    exit /b 1
+  )
+  echo.
+  echo Done. You can close this window.
+  "%SystemRoot%\System32\timeout.exe" /t 10 /nobreak >nul 2>nul
+  exit /b 0
+)
 
 :install
 where winget >nul 2>nul
