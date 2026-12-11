@@ -58,6 +58,14 @@ const authStorage = {
     );
   },
 
+  getAccessToken() {
+    return (
+      this.getItem("accessToken") ||
+      this.getItem("token") ||
+      this.getItem("access_token")
+    );
+  },
+
   setItem(key, value) {
     if (!AUTH_KEYS.has(key)) {
       safe(() => localStorage.setItem(key, value));

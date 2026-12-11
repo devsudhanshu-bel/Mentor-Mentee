@@ -33,10 +33,21 @@ const unwrapResponse = (response) => {
   return body?.data ?? body ?? null;
 };
 
-const getErrorMessage = (error) =>
-  error?.response?.data?.message ||
-  error?.message ||
-  "Something went wrong. Please try again.";
+const getErrorMessage = (error) => {
+  if (error?.code === "ECONNABORTED" || error?.code === "ETIMEDOUT") {
+    return "The chat service is taking too long to respond. Please try again.";
+  }
+
+  if (error?.code === "ERR_NETWORK") {
+    return "Unable to reach the chat service. Check your connection and try again.";
+  }
+
+  return (
+    error?.response?.data?.message ||
+    error?.message ||
+    "Something went wrong. Please try again."
+  );
+};
 
 const getStoredUser = () => {
   try {
@@ -183,8 +194,8 @@ const DiscussionDrawer = ({
 
   const messagesEndRef = useRef(null);
   const conversationRequestRef = useRef(0);
+  const conversationInFlightRef = useRef(false);
   const messageRequestRef = useRef(0);
-  const initialLoadRef = useRef(false);
 
   const currentUserId = getCurrentUserId();
 
@@ -209,10 +220,15 @@ const DiscussionDrawer = ({
      LOAD CONVERSATIONS
   ======================================================= */
 
-  const loadConversations = useCallback(async () => {
+  const loadConversations = useCallback(async (showLoading = isOpen) => {
+    if (!isOpen || conversationInFlightRef.current) return;
+
+    conversationInFlightRef.current = true;
     const requestId = ++conversationRequestRef.current;
 
-    setLoadingConversations(true);
+    if (showLoading) {
+      setLoadingConversations(true);
+    }
     setConversationError("");
 
     try {
@@ -220,7 +236,9 @@ const DiscussionDrawer = ({
         "[DiscussionDrawer] GET /api/chat/conversations"
       );
 
-      const response = await api.get("/chat/conversations");
+      const response = await api.get("/chat/conversations", {
+        timeout: 20000,
+      });
       const payload = unwrapResponse(response);
 
       console.info(
@@ -272,37 +290,30 @@ const DiscussionDrawer = ({
         setConversationError(getErrorMessage(error));
       }
     } finally {
+      conversationInFlightRef.current = false;
       if (requestId === conversationRequestRef.current) {
         setLoadingConversations(false);
       }
     }
-  }, []);
+  }, [isOpen]);
 
   /* =======================================================
-     INITIAL LOAD AND REFRESH WHEN DRAWER OPENS
+     LOAD AND REFRESH ONLY WHILE THE DRAWER IS OPEN
   ======================================================= */
 
   useEffect(() => {
-    if (isOpen || !initialLoadRef.current) {
-      initialLoadRef.current = true;
-      loadConversations();
-    }
-  }, [isOpen, loadConversations]);
+    if (!isOpen) return undefined;
 
-  /* =======================================================
-     AUTOMATIC REFRESH EVERY 15 SECONDS
-  ======================================================= */
+    loadConversations(true);
 
-  useEffect(() => {
     const intervalId = window.setInterval(() => {
-      // Avoid unnecessary requests when the tab is hidden.
       if (document.visibilityState === "visible") {
-        loadConversations();
+        loadConversations(true);
       }
-    }, 15000);
+    }, 30000);
 
     const handleWindowFocus = () => {
-      loadConversations();
+      loadConversations(true);
     };
 
     window.addEventListener("focus", handleWindowFocus);
@@ -315,10 +326,9 @@ const DiscussionDrawer = ({
         handleWindowFocus
       );
 
-      conversationRequestRef.current += 1;
       messageRequestRef.current += 1;
     };
-  }, [loadConversations]);
+  }, [isOpen, loadConversations]);
 
   /* =======================================================
      LOAD MESSAGES

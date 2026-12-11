@@ -686,7 +686,7 @@ const Header = () => {
     <header className="
         sticky top-0 z-40
         flex
-        h-28
+        h-20 sm:h-24 lg:h-28
         w-full
         items-center
         justify-between
@@ -1220,7 +1220,7 @@ const Header = () => {
           )}
         </div>
       </div>
-      <img src={logo} alt="CHRIST University" draggable={false} className="h-24 w-auto max-w-[38vw] shrink-0 object-contain" />
+      <img src={logo} alt="CHRIST University" draggable={false} className="h-10 w-auto max-w-[30vw] shrink-0 object-contain sm:h-14 sm:max-w-[30vw] lg:h-20 lg:max-w-none" />
     </header>
   );
 };

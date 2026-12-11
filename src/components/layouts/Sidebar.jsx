@@ -228,7 +228,7 @@ const Sidebar = () => {
   const renderLogo = (mobile = false) => (
     <div
       className={`
-        flex h-28 shrink-0
+        flex shrink-0 ${mobile ? "h-32 pt-8" : "h-28"}
         items-center justify-start gap-3
         border-b border-gray-100
         px-4
@@ -253,11 +253,10 @@ const Sidebar = () => {
           onClick={() => setMobileOpen(false)}
           aria-label="Close navigation menu"
           className="
-            absolute right-3 top-1/2
+            absolute right-3 top-2
             flex h-9 w-9
-            -translate-y-1/2
             items-center justify-center
-            rounded-lg
+            rounded-full bg-slate-50 shadow-sm ring-1 ring-slate-200
             text-slate-500
             transition
             hover:bg-slate-100

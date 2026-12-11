@@ -3,6 +3,7 @@ import axios from "axios";
 import authStorage from "../utils/storage";
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+  withCredentials: true,
 });
 
 // ==========================================================
@@ -21,8 +22,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token =
-      authStorage.getItem("accessToken");
+    const token = authStorage.getAccessToken();
 
     if (token) {
       config.headers.Authorization =
@@ -70,6 +70,9 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       authStorage.removeItem("accessToken"
       );
+      authStorage.removeItem("token");
+      authStorage.removeItem("access_token");
+      authStorage.removeItem("refreshToken");
 
       authStorage.removeItem("user"
       );

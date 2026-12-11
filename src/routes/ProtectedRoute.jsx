@@ -7,7 +7,7 @@ const ProtectedRoute = ({ allowedRoles = [], allowPasswordChange = false }) => {
   // GET AUTHENTICATION DATA
   // ========================================================
 
-  const token = authStorage.getItem("accessToken");
+  const token = authStorage.getAccessToken();
 
   const isAuthenticated = authStorage.getItem("isAuthenticated") === "true";
 

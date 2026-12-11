@@ -22,7 +22,7 @@ const DASHBOARD_BY_ROLE = {
 
 const getSignedInUser = () => {
   if (
-    !authStorage.getItem("accessToken") ||
+    !authStorage.getAccessToken() ||
     authStorage.getItem("isAuthenticated") !== "true"
   ) {
     return null;

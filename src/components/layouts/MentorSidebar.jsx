@@ -143,13 +143,13 @@ const MentorSidebar = () => {
       >
       {/* ================= Header ================= */}
 
-      <div className="relative flex h-28 shrink-0 items-center justify-start gap-3 border-b border-gray-100 px-4">
+      <div className="relative flex h-32 shrink-0 items-center justify-start gap-3 border-b border-gray-100 px-4 pt-8 lg:h-28 lg:pt-0">
         <img src={logo} alt="Department of Artificial Intelligence, CHRIST University" draggable={false} className="h-24 w-24 shrink-0 object-contain" />
         <span style={{ fontFamily: '"Times New Roman", Times, serif' }} className="whitespace-nowrap text-[10px] font-semibold leading-[1.2] tracking-normal text-slate-800">
           DEPARTMENT OF AI AND<br />
           DATA SCIENCE ENGINEERING
         </span>
-        <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close navigation menu" className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-blue-600 lg:hidden">
+        <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close navigation menu" className="absolute right-3 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-slate-50 text-slate-500 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-100 hover:text-blue-600 lg:hidden">
           <X size={21} />
         </button>
       </div>

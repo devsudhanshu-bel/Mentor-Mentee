@@ -182,7 +182,7 @@ const AdminHeader = () => {
   // --------------------------------------------------
 
   return (
-    <header className="sticky top-0 z-40 flex h-28 items-center justify-between gap-3 border-b border-slate-200 bg-white py-0 pl-[72px] pr-4 sm:pr-5 lg:px-8">
+    <header className="sticky top-0 z-40 flex h-20 items-center justify-between gap-3 border-b border-slate-200 bg-white py-0 pl-[72px] pr-4 sm:h-24 sm:pr-5 lg:h-28 lg:px-8">
       {/* SEARCH */}
       <div
         ref={searchContainerRef}
@@ -334,12 +334,11 @@ const AdminHeader = () => {
           )}
         </div>
       </div>
-
       <img
         src={logo}
         alt="CHRIST University"
         draggable={false}
-        className="h-24 w-auto max-w-[38vw] shrink-0 object-contain"
+        className="h-10 w-auto max-w-[30vw] shrink-0 object-contain sm:h-14 sm:max-w-[30vw] lg:h-20 lg:max-w-none"
       />
     </header>
   );
