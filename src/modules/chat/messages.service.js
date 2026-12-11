@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { Prisma } from "../../generated/prisma-hod/index.js";
 import prisma from "../../config/prisma.hod.js";
 
 const DEFAULT_PAGE_SIZE = 30;
@@ -147,12 +148,10 @@ export const getMyConversations = async (authenticatedUserId) => {
   const [teacher, student] = await Promise.all([
     prisma.teachers.findUnique({
       where: { userAccountId: userId },
-      select: { id: true },
     }),
 
     prisma.students.findUnique({
       where: { userAccountId: userId },
-      select: { id: true },
     }),
   ]);
 
@@ -191,7 +190,7 @@ export const getMyConversations = async (authenticatedUserId) => {
     });
   }
 
-  const results = [];
+  const uniqueAssignments = new Map();
 
   for (const assignment of assignments) {
     const assignedTeacher = teacher
@@ -202,19 +201,8 @@ export const getMyConversations = async (authenticatedUserId) => {
       ? null
       : assignment.students;
 
-    const [teacherProfile, studentProfile] = await Promise.all([
-      teacher
-        ? prisma.teachers.findUnique({
-            where: { id: teacher.id },
-          })
-        : Promise.resolve(assignedTeacher),
-
-      student
-        ? prisma.students.findUnique({
-            where: { id: student.id },
-          })
-        : Promise.resolve(assignedStudent),
-    ]);
+    const teacherProfile = teacher || assignedTeacher;
+    const studentProfile = student || assignedStudent;
 
     const mentorUserAccountId =
       teacherProfile?.userAccountId;
@@ -226,70 +214,110 @@ export const getMyConversations = async (authenticatedUserId) => {
       continue;
     }
 
-    const conversation = await prisma.conversations.upsert({
-      where: {
-        mentorUserAccountId_menteeUserAccountId: {
-          mentorUserAccountId,
-          menteeUserAccountId,
-        },
-      },
-
-      update: {},
-
-      create: {
-        id: randomUUID(),
-        mentorUserAccountId,
-        menteeUserAccountId,
-      },
+    const pairKey = `${mentorUserAccountId}:${menteeUserAccountId}`;
+    const existingPair = uniqueAssignments.get(pairKey);
+    uniqueAssignments.set(pairKey, {
+      ...existingPair,
+      teacherProfile,
+      studentProfile,
+      mentorUserAccountId,
+      menteeUserAccountId,
+      // When a pair has multiple term assignments, any active one keeps the
+      // conversation writable; otherwise it remains available as history.
+      readOnly:
+        (existingPair?.readOnly ?? true) &&
+        assignment.status !== "ACTIVE",
     });
+  }
 
-    const recipientLastReadAt = teacher
-      ? conversation.mentorLastReadAt
-      : conversation.menteeLastReadAt;
+  const pairs = [...uniqueAssignments.values()];
+  if (pairs.length === 0) return [];
 
-    const [latestMessage, unreadCount] = await Promise.all([
-      prisma.messages.findFirst({
-        where: {
-          conversationId: conversation.id,
-          deletedAt: null,
-        },
-        orderBy: [
-          { createdAt: "desc" },
-          { id: "desc" },
-        ],
-      }),
+  // Create all missing conversations in one statement. The unique constraint
+  // makes this safe when another request creates the same pair concurrently.
+  await prisma.conversations.createMany({
+    data: pairs.map(({ mentorUserAccountId, menteeUserAccountId }) => ({
+      id: randomUUID(),
+      mentorUserAccountId,
+      menteeUserAccountId,
+    })),
+    skipDuplicates: true,
+  });
 
-      prisma.messages.count({
-        where: {
-          conversationId: conversation.id,
-          deletedAt: null,
-          senderId: teacher
-            ? menteeUserAccountId
-            : mentorUserAccountId,
-          createdAt: {
-            gt: recipientLastReadAt ?? new Date(0),
-          },
-        },
-      }),
-    ]);
+  const peerUserAccountIds = pairs.map((pair) =>
+    teacher ? pair.menteeUserAccountId : pair.mentorUserAccountId
+  );
+  const conversationWhere = teacher
+    ? {
+        mentorUserAccountId: userId,
+        menteeUserAccountId: { in: peerUserAccountIds },
+      }
+    : {
+        menteeUserAccountId: userId,
+        mentorUserAccountId: { in: peerUserAccountIds },
+      };
 
-    const studentName = [
-      studentProfile?.firstName,
-      studentProfile?.lastName,
-    ]
+  const conversations = await prisma.conversations.findMany({
+    where: conversationWhere,
+    include: {
+      messages: {
+        where: { deletedAt: null },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        take: 1,
+      },
+    },
+  });
+
+  const conversationIds = conversations.map((conversation) => conversation.id);
+  const unreadRows = conversationIds.length
+    ? await prisma.$queryRaw`
+        SELECT m."conversationId", COUNT(*)::int AS "unreadCount"
+        FROM "messages" AS m
+        INNER JOIN "conversations" AS c ON c."id" = m."conversationId"
+        WHERE c."id" IN (${Prisma.join(conversationIds)})
+          AND m."deletedAt" IS NULL
+          AND m."senderId" = CASE
+            WHEN c."mentorUserAccountId" = ${userId}
+              THEN c."menteeUserAccountId"
+            ELSE c."mentorUserAccountId"
+          END
+          AND m."createdAt" > COALESCE(
+            CASE
+              WHEN c."mentorUserAccountId" = ${userId}
+                THEN c."mentorLastReadAt"
+              ELSE c."menteeLastReadAt"
+            END,
+            TIMESTAMP 'epoch'
+          )
+        GROUP BY m."conversationId"
+      `
+    : [];
+  const unreadCounts = new Map(
+    unreadRows.map((row) => [row.conversationId, Number(row.unreadCount)])
+  );
+  const profilesByPair = new Map(
+    pairs.map((pair) => [
+      `${pair.mentorUserAccountId}:${pair.menteeUserAccountId}`,
+      pair,
+    ])
+  );
+
+  const results = conversations.map((conversation) => {
+    const pair = profilesByPair.get(
+      `${conversation.mentorUserAccountId}:${conversation.menteeUserAccountId}`
+    );
+    const teacherProfile = pair?.teacherProfile;
+    const studentProfile = pair?.studentProfile;
+    const studentName = [studentProfile?.firstName, studentProfile?.lastName]
+      .filter(Boolean)
+      .join(" ");
+    const mentorName = [teacherProfile?.firstName, teacherProfile?.lastName]
       .filter(Boolean)
       .join(" ");
 
-    const mentorName = [
-      teacherProfile?.firstName,
-      teacherProfile?.lastName,
-    ]
-      .filter(Boolean)
-      .join(" ");
-
-    results.push({
+    return {
       ...conversation,
-
+      messages: undefined,
       mentee: {
         ...(studentProfile || {}),
         name:
@@ -303,7 +331,6 @@ export const getMyConversations = async (authenticatedUserId) => {
           studentProfile?.avatar ||
           null,
       },
-
       mentor: {
         ...(teacherProfile || {}),
         name:
@@ -312,30 +339,13 @@ export const getMyConversations = async (authenticatedUserId) => {
           mentorName ||
           "Mentor",
       },
+      lastMessage: conversation.messages[0] || null,
+      unreadCount: unreadCounts.get(conversation.id) || 0,
+      readOnly: pair?.readOnly ?? true,
+    };
+  });
 
-      lastMessage: latestMessage,
-      unreadCount,
-      // Past (non-ACTIVE) assignments stay visible as read-only history.
-      readOnly: assignment.status !== "ACTIVE",
-    });
-  }
-
-  // Avoid duplicate conversations when assignments contain
-  // multiple rows for the same mentor/mentee pair.
-  // If any row for the pair is ACTIVE, the conversation is writable.
-  const byId = new Map();
-  for (const item of results) {
-    const existing = byId.get(item.id);
-    byId.set(
-      item.id,
-      existing
-        ? { ...existing, readOnly: existing.readOnly && item.readOnly }
-        : item
-    );
-  }
-  const uniqueConversations = Array.from(byId.values());
-
-  return uniqueConversations.sort(
+  return results.sort(
     (a, b) =>
       new Date(b.updatedAt).getTime() -
       new Date(a.updatedAt).getTime()
