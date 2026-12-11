@@ -903,6 +903,11 @@ const MentorDiscussions = ({ onClose }) => {
                   </p>
                 )}
 
+                {selectedConversation?.readOnly ? (
+                  <p className="shrink-0 border-t border-slate-200 bg-slate-50 p-4 text-center text-sm text-slate-500 sm:p-5">
+                    This student is no longer assigned to you. The conversation is read-only.
+                  </p>
+                ) : (
                 <form
                   onSubmit={handleSend}
                   className="flex shrink-0 items-end gap-3 border-t border-slate-200 bg-white p-4 sm:p-5"
@@ -938,6 +943,7 @@ const MentorDiscussions = ({ onClose }) => {
                     <span className="hidden sm:inline">Send</span>
                   </button>
                 </form>
+                )}
               </>
             )}
           </main>

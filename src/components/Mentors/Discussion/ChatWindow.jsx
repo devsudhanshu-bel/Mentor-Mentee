@@ -10,7 +10,8 @@ import ChatInput from "./ChatInput";
 
 import authStorage from "../../../utils/storage";
 const SOCKET_URL =
-  import.meta.env.VITE_SOCKET_URL || "http://localhost:5000";
+  import.meta.env.VITE_SOCKET_URL ||
+  (import.meta.env.DEV ? "http://localhost:5000" : window.location.origin);
 
 // Fallback refresh while the live connection is down.
 const POLL_INTERVAL_MS = 15000;

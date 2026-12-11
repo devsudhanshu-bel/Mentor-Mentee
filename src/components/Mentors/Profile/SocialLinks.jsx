@@ -261,10 +261,6 @@ const SocialLinks = ({ mentor, onSave }) => {
       setIsSaving(true);
       setError("");
 
-      console.log(
-        "Saving social links:",
-        updatedData
-      );
 
       await onSave(updatedData);
 

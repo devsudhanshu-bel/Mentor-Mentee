@@ -13,7 +13,8 @@ import authStorage from "../../utils/storage";
 const PAGE_SIZE = 30;
 const GROUPING_WINDOW_MS = 15 * 60 * 1000;
 const SOCKET_URL =
-  import.meta.env.VITE_SOCKET_URL || "http://localhost:5000";
+  import.meta.env.VITE_SOCKET_URL ||
+  (import.meta.env.DEV ? "http://localhost:5000" : window.location.origin);
 
 const getCurrentUser = () => {
   try {
@@ -248,7 +249,10 @@ const Discussion = () => {
         return;
       }
 
-      const selectedConversation = conversations[0];
+      // Prefer the active mentor; past mentors are read-only history.
+      const selectedConversation =
+        conversations.find((item) => !item.readOnly) ||
+        conversations[0];
 
       conversationRef.current = selectedConversation;
       setConversation(selectedConversation);
@@ -902,9 +906,13 @@ const Discussion = () => {
             setMessageText(event.target.value)
           }
           onKeyDown={handleKeyDown}
-          placeholder="Write a message..."
+          placeholder={
+            conversation?.readOnly
+              ? "This conversation is read-only."
+              : "Write a message..."
+          }
           maxLength={10000}
-          disabled={loading || !conversation}
+          disabled={loading || !conversation || conversation?.readOnly}
           aria-label="Write a message"
           className="
             flex-1
@@ -930,6 +938,7 @@ const Discussion = () => {
           type="submit"
           disabled={
             !conversation ||
+            conversation?.readOnly ||
             !messageText.trim() ||
             loading
           }

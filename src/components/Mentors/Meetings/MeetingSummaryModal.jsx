@@ -16,6 +16,7 @@ import {
 import StudentDetailsCard from "./StudentDetailsCard";
 import MeetingSummaryCard from "./MeetingSummaryCard";
 import meetingsService from "../../../services/meetingsService";
+import { notifyError } from "../../../utils/notify";
 
 // =========================================================
 // HELPERS
@@ -835,7 +836,7 @@ const MeetingSummaryModal = ({ open, onClose, meeting }) => {
     );
 
     if (!reportWindow) {
-      window.alert(
+      notifyError(
         "The report window was blocked. Allow pop-ups for this site and try again."
       );
       return;

@@ -10,6 +10,7 @@ import {
 import { useNavigate } from "react-router-dom";
 
 import profileFallback from "../../assets/profile.jpg";
+import logo from "../../assets/logo.png";
 import { getAdminProfile } from "../../api/profile.api";
 
 import authStorage from "../../utils/storage";
@@ -181,7 +182,7 @@ const AdminHeader = () => {
   // --------------------------------------------------
 
   return (
-    <header className="sticky top-0 z-40 flex h-20 items-center justify-between gap-3 border-b border-slate-200 bg-white py-0 pl-[72px] pr-4 sm:pr-5 lg:px-8">
+    <header className="sticky top-0 z-40 flex h-28 items-center justify-between gap-3 border-b border-slate-200 bg-white py-0 pl-[72px] pr-4 sm:pr-5 lg:px-8">
       {/* SEARCH */}
       <div
         ref={searchContainerRef}
@@ -245,7 +246,7 @@ const AdminHeader = () => {
       {/* PROFILE */}
       <div className="ml-2 flex shrink-0 items-center sm:ml-4">
         {/* ADMIN PROFILE DROPDOWN */}
-        <div className="relative">
+        <div className="relative hidden">
           <button
             type="button"
             aria-label="Open admin profile menu"
@@ -333,6 +334,13 @@ const AdminHeader = () => {
           )}
         </div>
       </div>
+
+      <img
+        src={logo}
+        alt="CHRIST University"
+        draggable={false}
+        className="h-24 w-auto max-w-[38vw] shrink-0 object-contain"
+      />
     </header>
   );
 };

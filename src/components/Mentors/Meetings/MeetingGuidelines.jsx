@@ -1,7 +1,7 @@
 import React from "react";
 import { Check } from "lucide-react";
 
-import illustration from "../../../assets/meeting-guidelines.png";
+import illustration from "../../../assets/meeting-guidelines.webp";
 
 const guidelines = [
   "Be prepared and come on time for meetings.",

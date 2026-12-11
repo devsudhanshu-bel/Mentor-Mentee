@@ -1,6 +1,6 @@
 
 import React from "react";
-import researchBanner from "../../assets/research.png";
+import researchBanner from "../../assets/research.webp";
 
 const ResearchBanner = () => {
   return (

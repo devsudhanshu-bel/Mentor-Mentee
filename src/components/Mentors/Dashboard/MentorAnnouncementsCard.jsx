@@ -196,7 +196,7 @@ export default function MentorAnnouncementsCard() {
 
   return (
     <section className="flex h-full min-h-[280px] w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-      <div className="mb-4 flex shrink-0 min-w-0 items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-3 sm:p-3.5">
+      <div className="mb-4 flex shrink-0 min-w-0 items-center justify-between gap-3 py-1">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-white text-blue-700 shadow-sm">
             <Megaphone size={19} />

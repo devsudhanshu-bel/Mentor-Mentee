@@ -1,6 +1,7 @@
 import React from "react";
 import { Phone, Video, MoreVertical, UserRound } from "lucide-react";
 import profile from "../../../assets/profile.png";
+import { notifyInfo } from "../../../utils/notify";
 
 const getDisplayName = (conversation) => {
   const student =
@@ -98,7 +99,7 @@ const ChatHeader = ({ conversation = null }) => {
           title="Call"
           aria-label="Call"
           onClick={() =>
-            alert("Voice calling is not implemented yet.")
+            notifyInfo("Voice calling is not implemented yet.")
           }
           className="rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100 sm:p-2"
         >
@@ -110,7 +111,7 @@ const ChatHeader = ({ conversation = null }) => {
           title="Video call"
           aria-label="Video call"
           onClick={() =>
-            alert("Video calling is not implemented yet.")
+            notifyInfo("Video calling is not implemented yet.")
           }
           className="rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100 sm:p-2"
         >
@@ -122,7 +123,7 @@ const ChatHeader = ({ conversation = null }) => {
           title="More options"
           aria-label="More options"
           onClick={() =>
-            alert("More chat options are not implemented yet.")
+            notifyInfo("More chat options are not implemented yet.")
           }
           className="rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100 sm:p-2"
         >

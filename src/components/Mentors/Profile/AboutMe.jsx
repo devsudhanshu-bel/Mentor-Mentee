@@ -201,10 +201,6 @@ const AboutMe = ({ mentor, loading, onSave }) => {
           cleanedInterests.join(", "),
       };
 
-      console.log(
-        "About Me data being saved:",
-        updatedData
-      );
 
       await onSave(updatedData);
 

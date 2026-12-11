@@ -15,10 +15,37 @@ import {
 import { useNavigate } from "react-router-dom";
 
 import profile from "../../assets/profile.jpg";
+import logo from "../../assets/logo.png";
 import api from "../../api/axios";
 
 import authStorage from "../../utils/storage";
 const MIN_SEARCH_LENGTH = 1;
+
+// Every mentor page renders its own header, so cache header requests
+// across mounts (60 s, per logged-in token) instead of refetching on
+// every navigation. Search data is only loaded when search is opened.
+const HEADER_CACHE_MS = 60_000;
+const headerCache = new Map();
+
+const cachedRequest = (key, loader) => {
+  const token = authStorage.getItem("accessToken") || "";
+  const cacheKey = `${token}:${key}`;
+  const entry = headerCache.get(cacheKey);
+
+  if (entry && Date.now() - entry.at < HEADER_CACHE_MS) {
+    return entry.promise;
+  }
+
+  if (headerCache.size > 10) headerCache.clear();
+
+  const promise = loader().catch((error) => {
+    headerCache.delete(cacheKey);
+    throw error;
+  });
+
+  headerCache.set(cacheKey, { at: Date.now(), promise });
+  return promise;
+};
 
 const MentorHeader = () => {
   const navigate = useNavigate();
@@ -62,7 +89,9 @@ const MentorHeader = () => {
       }
 
       try {
-        const response = await api.get("/mentor/dashboard/banner");
+        const response = await cachedRequest("banner", () =>
+          api.get("/mentor/dashboard/banner")
+        );
         const teacher = response.data?.data;
 
         if (!teacher || cancelled) return;
@@ -103,6 +132,9 @@ const MentorHeader = () => {
   // --------------------------------------------------
 
   useEffect(() => {
+    // Load only when the search box is opened (not on every page).
+    if (!searchOpen) return undefined;
+
     let cancelled = false;
 
     const loadSearchData = async () => {
@@ -110,10 +142,14 @@ const MentorHeader = () => {
       setSearchError("");
 
       try {
-        const [studentsResult, meetingsResult] = await Promise.all([
-          api.get("/mentor/students"),
-          api.get("/mentor/meetings"),
-        ]);
+        const [studentsResult, meetingsResult] = await cachedRequest(
+          "search",
+          () =>
+            Promise.all([
+              api.get("/mentor/students"),
+              api.get("/mentor/meetings"),
+            ])
+        );
 
         if (cancelled) return;
 
@@ -155,7 +191,7 @@ const MentorHeader = () => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [searchOpen]);
 
   // --------------------------------------------------
   // CLOSE SEARCH WHEN CLICKING OUTSIDE
@@ -324,7 +360,7 @@ const MentorHeader = () => {
   // --------------------------------------------------
 
   return (
-    <header className="sticky top-0 z-40 flex h-20 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:gap-3 sm:px-5 lg:px-8">
+    <header className="sticky top-0 z-40 flex h-28 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:gap-3 sm:px-5 lg:px-8">
       {/* MENTOR SIDEBAR HAMBURGER */}
       <button
         type="button"
@@ -608,7 +644,7 @@ const MentorHeader = () => {
 
       {/* PROFILE */}
       <div className="ml-2 flex shrink-0 items-center sm:ml-4">
-        <div className="relative">
+        <div className="relative hidden">
           <button
             type="button"
             aria-label="Open mentor profile menu"
@@ -688,6 +724,13 @@ const MentorHeader = () => {
           )}
         </div>
       </div>
+
+      <img
+        src={logo}
+        alt="CHRIST University"
+        draggable={false}
+        className="h-24 w-auto max-w-[38vw] shrink-0 object-contain"
+      />
     </header>
   );
 };

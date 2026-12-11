@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 /* ========================= AUTH ========================= */
@@ -9,6 +10,7 @@ import ChangePassword from "./pages/auth/ChangePassword";
 
 /* ========================= PROTECTED ROUTE ========================= */
 
+import AdminProjectsLayout from "./components/layouts/AdminProjectsLayout";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import PublicOnlyRoute from "./routes/PublicOnlyRoute";
 
@@ -19,71 +21,78 @@ import FontSizeSettings from "./components/common/FontSizeSettings";
 
 /* ========================= STUDENT ========================= */
 
-import Dashboard from "./pages/Dashboard";
-import Progress from "./pages/Progress";
-import Profile from "./pages/Profile";
-import Academics from "./pages/Academics";
-import Attendance from "./pages/Attendance";
-import Mentor from "./pages/Mentor";
-import Internships from "./pages/Internships";
-import Research from "./pages/Research";
-import CoCurricular from "./pages/CoCurricular";
-import ExtraCurricular from "./pages/ExtraCurricular";
-import Awards from "./pages/Awards";
-import Certificates from "./pages/Certificates";
-import Documents from "./pages/Documents";
-import Settings from "./pages/Settings";
-import StudentProjects from "./pages/StudentProjects";
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Progress = lazy(() => import("./pages/Progress"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Academics = lazy(() => import("./pages/Academics"));
+const Attendance = lazy(() => import("./pages/Attendance"));
+const Mentor = lazy(() => import("./pages/Mentor"));
+const Internships = lazy(() => import("./pages/Internships"));
+const Research = lazy(() => import("./pages/Research"));
+const CoCurricular = lazy(() => import("./pages/CoCurricular"));
+const ExtraCurricular = lazy(() => import("./pages/ExtraCurricular"));
+const Awards = lazy(() => import("./pages/Awards"));
+const Certificates = lazy(() => import("./pages/Certificates"));
+const Documents = lazy(() => import("./pages/Documents"));
+const Settings = lazy(() => import("./pages/Settings"));
+const StudentProjects = lazy(() => import("./pages/StudentProjects"));
 
 /* ========================= MENTOR ========================= */
 
-import MentorStudents from "./pages/Mentors/Students/Students";
-import MentorMeetings from "./pages/Mentors/Meetings";
-import MentorProfile from "./pages/Mentors/Profile";
-import MentorProjects from "./pages/Mentors/Projects/Projects";
-import MentorStudentProjects from "./pages/Mentors/Projects/StudentProjects";
+const MentorStudents = lazy(() => import("./pages/Mentors/Students/Students"));
+const MentorMeetings = lazy(() => import("./pages/Mentors/Meetings"));
+const MentorProfile = lazy(() => import("./pages/Mentors/Profile"));
+const MentorProjects = lazy(() => import("./pages/Mentors/Projects/Projects"));
+const MentorStudentProjects = lazy(() => import("./pages/Mentors/Projects/StudentProjects"));
 
 /* ========================= MENTOR STUDENT ========================= */
 
-import StudentOverview from "./pages/Mentors/Students/Overview";
-import StudentAcademics from "./pages/Mentors/Students/Academics";
-import StudentAttendance from "./pages/Mentors/Students/Attendance";
-import StudentInternships from "./pages/Mentors/Students/Internships";
-import StudentResearch from "./pages/Mentors/Students/Research";
-import StudentCoCurricular from "./pages/Mentors/Students/CoCurricular";
-import MentorStudentExtraCurricular from "./pages/Mentors/Students/ExtraCurricular";
-import StudentDocuments from "./pages/Mentors/Students/Documents";
-import StudentCertificates from "./pages/Mentors/Students/Certificates";
-import MentorStudentAwardsAchievements from "./pages/Mentors/Students/AwardsAchievements";
+const StudentOverview = lazy(() => import("./pages/Mentors/Students/Overview"));
+const StudentAcademics = lazy(() => import("./pages/Mentors/Students/Academics"));
+const StudentAttendance = lazy(() => import("./pages/Mentors/Students/Attendance"));
+const StudentInternships = lazy(() => import("./pages/Mentors/Students/Internships"));
+const StudentResearch = lazy(() => import("./pages/Mentors/Students/Research"));
+const StudentCoCurricular = lazy(() => import("./pages/Mentors/Students/CoCurricular"));
+const MentorStudentExtraCurricular = lazy(() => import("./pages/Mentors/Students/ExtraCurricular"));
+const StudentDocuments = lazy(() => import("./pages/Mentors/Students/Documents"));
+const StudentCertificates = lazy(() => import("./pages/Mentors/Students/Certificates"));
+const MentorStudentAwardsAchievements = lazy(() => import("./pages/Mentors/Students/AwardsAchievements"));
 
 /* ========================= ADMIN ========================= */
 
-import AdminDashboard from "./pages/Admin/Dashboard";
-import AdminMentors from "./pages/Admin/Mentors";
-import AdminStudents from "./pages/Admin/Students";
-import MentorDetails from "./pages/Admin/MentorDetails";
+const AdminDashboard = lazy(() => import("./pages/Admin/Dashboard"));
+const AdminMentors = lazy(() => import("./pages/Admin/Mentors"));
+const AdminStudents = lazy(() => import("./pages/Admin/Students"));
+const MentorDetails = lazy(() => import("./pages/Admin/MentorDetails"));
 
-import AdminStudentDetails from "./pages/Admin/AdminStudentDetails";
-import AdminStudentAcademics from "./pages/Admin/AdminStudentAcademics";
-import AdminStudentAttendance from "./pages/Admin/AdminStudentAttendance";
-import AdminStudentInternships from "./pages/Admin/AdminStudentInternships";
-import AdminStudentResearch from "./pages/Admin/AdminStudentResearch";
-import AdminStudentCoCurricular from "./pages/Admin/AdminStudentCoCurricular";
-import AdminStudentDocuments from "./pages/Admin/AdminStudentDocuments";
-import AdminStudentExtraCurricular from "./pages/Admin/AdminStudentExtraCurricular";
-import AdminStudentAwardsAchievements from "./pages/Admin/AdminStudentAwardsAchievements";
-import AdminStudentCertificates from "./pages/Admin/AdminStudentCertificates";
+const AdminStudentDetails = lazy(() => import("./pages/Admin/AdminStudentDetails"));
+const AdminStudentAcademics = lazy(() => import("./pages/Admin/AdminStudentAcademics"));
+const AdminStudentAttendance = lazy(() => import("./pages/Admin/AdminStudentAttendance"));
+const AdminStudentInternships = lazy(() => import("./pages/Admin/AdminStudentInternships"));
+const AdminStudentResearch = lazy(() => import("./pages/Admin/AdminStudentResearch"));
+const AdminStudentCoCurricular = lazy(() => import("./pages/Admin/AdminStudentCoCurricular"));
+const AdminStudentDocuments = lazy(() => import("./pages/Admin/AdminStudentDocuments"));
+const AdminStudentExtraCurricular = lazy(() => import("./pages/Admin/AdminStudentExtraCurricular"));
+const AdminStudentAwardsAchievements = lazy(() => import("./pages/Admin/AdminStudentAwardsAchievements"));
+const AdminStudentCertificates = lazy(() => import("./pages/Admin/AdminStudentCertificates"));
 
-import Assignments from "./pages/Admin/Assignments.jsx";
-import AdminProfile from "./pages/Admin/Profile";
-import AdminAnnouncements from "./pages/Admin/Announcements";
+const Assignments = lazy(() => import("./pages/Admin/Assignments.jsx"));
+const AdminProfile = lazy(() => import("./pages/Admin/Profile"));
+const AdminAnnouncements = lazy(() => import("./pages/Admin/Announcements"));
 
 /* ========================= ADMIN PROJECTS ========================= */
 
-import AdminProjects from "./pages/Admin/Projects/Projects";
-import AdminStudentProjects from "./pages/Admin/Projects/StudentProjects";
-import AdminProjectDetails from "./pages/Admin/Projects/ProjectDetails";
-import AdminProjectsLayout from "./components/layouts/AdminProjectsLayout";
+const AdminProjects = lazy(() => import("./pages/Admin/Projects/Projects"));
+const AdminStudentProjects = lazy(() => import("./pages/Admin/Projects/StudentProjects"));
+const AdminProjectDetails = lazy(() => import("./pages/Admin/Projects/ProjectDetails"));
+
+// Pages load on demand (code splitting); shown while a page chunk loads.
+const PageFallback = () => (
+  <div className="flex min-h-screen items-center justify-center" role="status" aria-live="polite">
+    <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600" />
+    <span className="sr-only">Loading…</span>
+  </div>
+);
 
 function App() {
   return (
@@ -91,6 +100,7 @@ function App() {
       <ScrollToTop />
       <FontSizeSettings initializerOnly />
 
+      <Suspense fallback={<PageFallback />}>
       <Routes>
         {/* ========================= DEFAULT ========================= */}
 
@@ -430,6 +440,7 @@ function App() {
 
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

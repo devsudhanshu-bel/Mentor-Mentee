@@ -18,6 +18,7 @@ import defaultProfile from "../../../assets/profile.jpg";
 import StudentList from "./StudentList";
 
 import authStorage from "../../../utils/storage";
+
 /* =========================================================
    HELPERS
 ========================================================= */
@@ -137,6 +138,18 @@ const getMessageTime = (message) => {
   });
 };
 
+// Safely calculate total unread messages.
+const calculateUnreadCount = (conversations) =>
+  conversations.reduce((total, conversation) => {
+    const count = Number(conversation?.unreadCount);
+
+    return total + (
+      Number.isFinite(count) && count > 0
+        ? count
+        : 0
+    );
+  }, 0);
+
 /* =========================================================
    DISCUSSION DRAWER
 ========================================================= */
@@ -144,8 +157,10 @@ const getMessageTime = (message) => {
 const DiscussionDrawer = ({
   isOpen,
   setIsDiscussionOpen,
+  onUnreadCountChange,
 }) => {
   const [conversations, setConversations] = useState([]);
+
   const [selectedConversationId, setSelectedConversationId] =
     useState(null);
 
@@ -169,6 +184,7 @@ const DiscussionDrawer = ({
   const messagesEndRef = useRef(null);
   const conversationRequestRef = useRef(0);
   const messageRequestRef = useRef(0);
+  const initialLoadRef = useRef(false);
 
   const currentUserId = getCurrentUserId();
 
@@ -178,6 +194,16 @@ const DiscussionDrawer = ({
         String(conversation.id) ===
         String(selectedConversationId)
     ) || null;
+
+  /* =======================================================
+     REPORT TOTAL UNREAD COUNT TO PARENT
+  ======================================================= */
+
+  useEffect(() => {
+    const totalUnread = calculateUnreadCount(conversations);
+
+    onUnreadCountChange?.(totalUnread);
+  }, [conversations, onUnreadCountChange]);
 
   /* =======================================================
      LOAD CONVERSATIONS
@@ -252,16 +278,47 @@ const DiscussionDrawer = ({
     }
   }, []);
 
-  useEffect(() => {
-    if (!isOpen) return;
+  /* =======================================================
+     INITIAL LOAD AND REFRESH WHEN DRAWER OPENS
+  ======================================================= */
 
-    loadConversations();
+  useEffect(() => {
+    if (isOpen || !initialLoadRef.current) {
+      initialLoadRef.current = true;
+      loadConversations();
+    }
+  }, [isOpen, loadConversations]);
+
+  /* =======================================================
+     AUTOMATIC REFRESH EVERY 15 SECONDS
+  ======================================================= */
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      // Avoid unnecessary requests when the tab is hidden.
+      if (document.visibilityState === "visible") {
+        loadConversations();
+      }
+    }, 15000);
+
+    const handleWindowFocus = () => {
+      loadConversations();
+    };
+
+    window.addEventListener("focus", handleWindowFocus);
 
     return () => {
+      window.clearInterval(intervalId);
+
+      window.removeEventListener(
+        "focus",
+        handleWindowFocus
+      );
+
       conversationRequestRef.current += 1;
       messageRequestRef.current += 1;
     };
-  }, [isOpen, loadConversations]);
+  }, [loadConversations]);
 
   /* =======================================================
      LOAD MESSAGES
@@ -438,11 +495,11 @@ const DiscussionDrawer = ({
         previous.map((conversation) =>
           String(conversation.id) === String(conversationId)
             ? {
-                ...conversation,
-                lastMessage: savedMessage,
-                updatedAt: savedMessage.createdAt,
-                unreadCount: 0,
-              }
+              ...conversation,
+              lastMessage: savedMessage,
+              updatedAt: savedMessage.createdAt,
+              unreadCount: 0,
+            }
             : conversation
         )
       );
@@ -682,34 +739,31 @@ const DiscussionDrawer = ({
                       currentUserId != null &&
                       senderId != null &&
                       String(senderId) ===
-                        String(currentUserId);
+                      String(currentUserId);
 
                     return (
                       <div
                         key={message.id ?? `${message.createdAt}-${index}`}
-                        className={`flex ${
-                          ownMessage
+                        className={`flex ${ownMessage
                             ? "justify-end"
                             : "justify-start"
-                        }`}
+                          }`}
                       >
                         <div
-                          className={`max-w-[85%] break-words rounded-2xl px-4 py-2.5 text-sm ${
-                            ownMessage
+                          className={`max-w-[85%] break-words rounded-2xl px-4 py-2.5 text-sm ${ownMessage
                               ? "rounded-br-sm bg-blue-600 text-white"
                               : "rounded-bl-sm border border-slate-200 bg-white text-slate-700"
-                          }`}
+                            }`}
                         >
                           <p className="whitespace-pre-wrap">
                             {getMessageContent(message)}
                           </p>
 
                           <p
-                            className={`mt-1 text-[10px] ${
-                              ownMessage
+                            className={`mt-1 text-[10px] ${ownMessage
                                 ? "text-blue-100"
                                 : "text-slate-400"
-                            }`}
+                              }`}
                           >
                             {getMessageTime(message)}
                           </p>
