@@ -46,11 +46,24 @@ const poolSsl = isPrivateDockerHost
 const hodPrisma =
   globalForPrisma.hodPrisma ??
   (() => {
+    const isDevelopment = process.env.NODE_ENV === "development";
+
     const pool = new Pool({
       connectionString: url.toString(),
       ssl: poolSsl,
-      max: process.env.NODE_ENV === "development" ? 1 : 3,
+      max: isDevelopment ? 1 : 3,
       connectionTimeoutMillis: 20000,
+      // Development only: the shared dev database allows 3 connections per
+      // role, and sessions of a backend killed mid-request (e.g. a nodemon
+      // restart) stay open behind the SSH tunnel. Release idle connections
+      // quickly and let the server drop stuck or abandoned sessions.
+      ...(isDevelopment
+        ? {
+            idleTimeoutMillis: 10000,
+            options:
+              "-c idle_in_transaction_session_timeout=30000 -c idle_session_timeout=60000",
+          }
+        : {}),
     });
 
     pool.on("error", (error) => {
