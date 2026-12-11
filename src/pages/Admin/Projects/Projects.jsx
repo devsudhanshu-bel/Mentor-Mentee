@@ -1,10 +1,20 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FolderKanban, Search, RefreshCw, Eye, Users, UserRound } from "lucide-react";
+import {
+  Download,
+  Eye,
+  FolderKanban,
+  RefreshCw,
+  Search,
+  UserRound,
+  Users,
+} from "lucide-react";
 import { getAdminProjectStudents } from "../../../api/adminProjects.api";
 import ListPagination from "../../../components/common/ListPagination";
 
 const PAGE_SIZE = 25;
+import ProjectRosterExportModal from "../../../components/Admin/Projects/ProjectRosterExportModal";
+import { generateProjectRosterReport } from "../../../utils/generateProjectRosterReport";
 
 export default function AdminProjects() {
   const navigate = useNavigate();
@@ -20,17 +30,27 @@ export default function AdminProjects() {
   const [onlyWithProjects, setOnlyWithProjects] = useState(true);
   const [sortBy, setSortBy] = useState("projects");
   const [page, setPage] = useState(1);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
 
   const load = async () => {
-    setLoading(true); setError("");
+    setLoading(true);
+    setError("");
     try {
       const data = await getAdminProjectStudents();
       setStudents(Array.isArray(data.students) ? data.students : []);
       setMentors(Array.isArray(data.mentors) ? data.mentors : []);
-    } catch (e) {
-      setError(e.response?.data?.message || "Could not load the student project directory.");
-    } finally { setLoading(false); }
+    } catch (requestError) {
+      setError(
+        requestError.response?.data?.message ||
+          "Could not load the student project directory."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
+
   useEffect(() => { load(); }, []);
 
   // Mentors who have assigned at least one project (mentor_projects.mentorId).
@@ -78,10 +98,40 @@ export default function AdminProjects() {
   useEffect(() => { setPage(1); }, [search, mentorFilter, onlyWithProjects, sortBy, assignmentFilter]);
   const paged = useMemo(() => filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), [filtered, page]);
 
+  const exportRoster = async (projectAssignment, selectedMentorId) => {
+    setExporting(true);
+    setExportError("");
+    try {
+      const selectedMentor = mentors.find(
+        (mentor) => mentor.id === selectedMentorId
+      );
+      const roster =
+        selectedMentorId === "ALL"
+          ? students
+          : students.filter((student) => student.mentorId === selectedMentorId);
+      await generateProjectRosterReport(
+        roster,
+        projectAssignment,
+        selectedMentor?.name ||
+          (selectedMentorId === "ALL" ? "All Mentors" : "Selected Mentor")
+      );
+      setExportOpen(false);
+    } catch (exportFailure) {
+      setExportError(
+        exportFailure.message || "Could not generate the project report."
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return <div className="min-w-0 space-y-5 p-3 sm:space-y-6 sm:p-6 lg:p-8">
     <div className="flex min-w-0 flex-col items-start justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
       <div><h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Projects</h1><p className="mt-1 text-sm text-slate-500">Review student projects and submissions across mentors.</p></div>
-      <button onClick={load} className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 sm:w-auto"><RefreshCw size={16}/> Refresh</button>
+      <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+        <button type="button" disabled={loading || students.length === 0} onClick={() => { setExportError(""); setExportOpen(true); }} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"><Download size={16}/> Export student list</button>
+        <button type="button" disabled={loading} onClick={load} className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:w-auto"><RefreshCw size={16}/> Refresh</button>
+      </div>
     </div>
     <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
       <Stat icon={<Users size={18}/>} label="Students" value={students.length}/>
@@ -105,6 +155,17 @@ export default function AdminProjects() {
       </div>)}</div>}
       {!loading && filtered.length > PAGE_SIZE && <div className="border-t border-slate-100 px-3 py-3 sm:px-5"><ListPagination totalItems={filtered.length} currentPage={page} pageSize={PAGE_SIZE} onPageChange={setPage} label="students" /></div>}
     </div>
+    {exportOpen && (
+      <ProjectRosterExportModal
+        defaultMentorId={mentorFilter}
+        error={exportError}
+        exporting={exporting}
+        mentors={mentors}
+        onClose={() => setExportOpen(false)}
+        onExport={exportRoster}
+        students={students}
+      />
+    )}
   </div>;
 }
 

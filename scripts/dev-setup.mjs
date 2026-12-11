@@ -10,11 +10,21 @@
  *  5. Opens the SSH tunnel window (you type your key passphrase there)
  *  6. Starts backend + frontend in their own windows and opens the browser
  *
- * Flags: --reinstall (force npm ci)  --no-browser  --setup-only
+ * Every run first pulls the latest pushed code for both branches (only when the
+ * repo has no local changes), then reinstalls packages only if package-lock.json
+ * changed and regenerates Prisma only if the schema changed.
+ *
+ * Default: production build of the LATEST source (vite build + vite preview)
+ *          on http://127.0.0.1:5173.
+ * Flags: --dev        editable source with instant reload (vite dev server)
+ *        --snapshot   frozen production capture (live-release/, npm run dev:live)
+ *        --no-pull    don't update to the latest pushed code
+ *        --reinstall  force npm ci + prisma generate
+ *        --no-browser  --setup-only
  * Never commits or prints secrets. All generated files are git-ignored.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import net from "node:net";
@@ -24,6 +34,10 @@ import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 
 const ARGS = new Set(process.argv.slice(2));
+// Default mode = production build of the latest code ("live"); --dev = source with hot reload.
+const LIVE = !ARGS.has("--dev");
+const SNAPSHOT = LIVE && ARGS.has("--snapshot");
+const PULL = !ARGS.has("--no-pull");
 const PORTS = { db: 5433, api: 5000, web: 5173 };
 const MIRROR = "https://registry.npmmirror.com";
 const BRANCH = { frontend: "vps-frontend-latest", backend: "vps-backend-latest" };
@@ -73,6 +87,22 @@ const readEnv = (file) =>
       .filter((l) => /^[A-Z0-9_]+=/.test(l))
       .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).replace(/^"|"$/g, "")])
   );
+// Installed packages differ from package-lock.json? (npm keeps node_modules/.package-lock.json)
+const depsOutdated = (dir) => {
+  try {
+    const want = JSON.parse(fs.readFileSync(path.join(dir, "package-lock.json"), "utf8")).packages || {};
+    const have = JSON.parse(fs.readFileSync(path.join(dir, "node_modules", ".package-lock.json"), "utf8")).packages || {};
+    for (const [name, pkg] of Object.entries(want)) {
+      if (!name || pkg.optional) continue; // root entry / platform-specific optional packages
+      if (have[name]?.version !== pkg.version) return true;
+    }
+    return false;
+  } catch {
+    return true;
+  }
+};
+const fileHash = (file) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+
 const writeEnv = (file, obj, header) =>
   fs.writeFileSync(file, `${header}\n` + Object.entries(obj).map(([k, v]) => `${k}=${v}`).join("\n") + "\n");
 
@@ -126,13 +156,41 @@ if (!fs.existsSync(path.join(dirs[other], "package.json"))) {
     fail(`git clone of ${BRANCH[other]} failed. Check you have access to the repository.`);
 } else say("  Found.");
 
+/* 1b. update both repos to the latest pushed code (never touches local changes) */
+const gitOut = (r, args) => spawnSync("git", args, { cwd: dirs[r], encoding: "utf8" });
+if (PULL) {
+  for (const r of ["frontend", "backend"]) {
+    const status = gitOut(r, ["status", "--porcelain", "--untracked-files=no"]);
+    if (status.status !== 0) {
+      say(`  ${r}: not a git checkout, skipping update`);
+      continue;
+    }
+    if (status.stdout.trim()) {
+      say(`  ${r}: has local changes, so it was NOT updated (commit or stash them to get the latest).`);
+      continue;
+    }
+    const before = gitOut(r, ["rev-parse", "--short", "HEAD"]).stdout.trim();
+    const pull = gitOut(r, ["pull", "--ff-only", "-q"]);
+    const after = gitOut(r, ["rev-parse", "--short", "HEAD"]).stdout.trim();
+    if (pull.status !== 0)
+      say(`  ${r}: could not update (${(pull.stderr || "").trim().split(/\r?\n/)[0] || "git pull failed"}). Using current code ${after}.`);
+    else say(before === after ? `  ${r}: already up to date (${after})` : `  ${r}: updated ${before} → ${after}`);
+  }
+} else say("  Skipping update (--no-pull).");
+
 /* 2. dependencies */
 step(2, "Installing dependencies (first run takes a few minutes)");
 for (const r of ["backend", "frontend"]) {
   const nm = path.join(dirs[r], "node_modules");
-  if (fs.existsSync(nm) && !ARGS.has("--reinstall")) {
-    say(`  ${r}: already installed (use --reinstall to force)`);
+  if (fs.existsSync(nm) && !ARGS.has("--reinstall") && !depsOutdated(dirs[r])) {
+    say(`  ${r}: up to date`);
     continue;
+  }
+  if (fs.existsSync(nm)) {
+    // Windows locks files of a running server, so npm ci would fail mid-way.
+    const port = r === "backend" ? PORTS.api : PORTS.web;
+    if ((await httpBody(`http://127.0.0.1:${port}/`)) || (await httpBody(`http://[::1]:${port}/`)))
+      fail(`${r} packages changed. Close the "Mentor ${r}" window, then run this again.`);
   }
   say(`  ${r}: npm ci …`);
   const base = ["ci", "--no-audit", "--no-fund"];
@@ -191,10 +249,23 @@ if (!/@(127\.0\.0\.1|localhost):\d+\/mentor_mentee_dev\b/.test(dbUrl))
 
 /* 3. prisma */
 step(4, "Generating the Prisma client");
-if (!fs.existsSync(path.join(dirs.backend, "src", "generated", "prisma-hod")) || ARGS.has("--reinstall")) {
+const generatedDir = path.join(dirs.backend, "src", "generated", "prisma-hod");
+const schemaFile = path.join(dirs.backend, "prisma", "schema.hod.prisma");
+const schemaMarker = path.join(generatedDir, ".schema-hash");
+const schemaHash = fileHash(schemaFile);
+const hasClient = fs.existsSync(generatedDir);
+const knownHash = fs.existsSync(schemaMarker) ? fs.readFileSync(schemaMarker, "utf8").trim() : null;
+if (hasClient && !ARGS.has("--reinstall") && (knownHash === schemaHash || knownHash === null)) {
+  // knownHash === null: client generated before this check existed; remember the current schema.
+  if (knownHash === null) fs.writeFileSync(schemaMarker, schemaHash);
+  say("  Up to date.");
+} else {
+  if (hasClient && ((await httpBody(`http://127.0.0.1:${PORTS.api}/`)) || (await httpBody(`http://[::1]:${PORTS.api}/`))))
+    fail('The database schema changed. Close the "Mentor backend" window, then run this again.');
   if (!run("npx", ["prisma", "generate", "--schema=prisma/schema.hod.prisma"], { cwd: dirs.backend, env: { ...process.env, NEW_DATABASE_URL: dbUrl } }))
     fail("prisma generate failed.");
-} else say("  Already generated.");
+  fs.writeFileSync(schemaMarker, schemaHash);
+}
 
 if (ARGS.has("--setup-only")) {
   say("\nSetup complete (--setup-only). Double-click start-mentor-mentee.bat to run.");
@@ -232,26 +303,41 @@ if (await postgresUp(PORTS.db)) {
 
 /* 6. servers */
 step(6, "Starting backend and frontend");
-const api = await httpBody(`http://localhost:${PORTS.api}/`);
+const api = await httpBody(`http://127.0.0.1:${PORTS.api}/`);
 if (api?.body?.includes("Mentor-Mentee Backend")) say(`  Backend already running on :${PORTS.api}.`);
 else if (api) fail(`Port ${PORTS.api} is used by another program. Close it and run again.`);
 else {
   openWindow("Mentor backend", dirs.backend, "npm run dev");
-  if (!(await waitFor(async () => (await httpBody(`http://localhost:${PORTS.api}/`))?.status === 200, 120, "the backend")))
+  if (!(await waitFor(async () => (await httpBody(`http://127.0.0.1:${PORTS.api}/`))?.status === 200, 120, "the backend")))
     fail('Backend did not start. Check the "Mentor backend" window for the error.');
   say(`  ✔ Backend running: http://localhost:${PORTS.api}`);
 }
-const web = await httpBody(`http://localhost:${PORTS.web}/`);
-if (web) say(`  Frontend already running on :${PORTS.web}.`);
+const WEB_URL = LIVE ? `http://127.0.0.1:${PORTS.web}` : `http://localhost:${PORTS.web}`;
+// Check IPv4 and IPv6 loopback: the source dev server may listen on ::1 only,
+// the live preview on 127.0.0.1 only. Both could otherwise run at once on :5173.
+const web =
+  (await httpBody(`http://127.0.0.1:${PORTS.web}/`)) ||
+  (await httpBody(`http://[::1]:${PORTS.web}/`));
+if (web)
+  say(`  Frontend already running on :${PORTS.web}. To switch mode${LIVE ? " or rebuild with the latest code" : ""}, close the "Mentor frontend" window and run this again.`);
 else {
-  openWindow("Mentor frontend", dirs.frontend, `npm run dev -- --port ${PORTS.web} --strictPort`);
-  if (!(await waitFor(async () => !!(await httpBody(`http://localhost:${PORTS.web}/`)), 120, "the frontend")))
+  openWindow(
+    SNAPSHOT ? "Mentor frontend (LIVE production snapshot)" : LIVE ? "Mentor frontend (LIVE build of latest code)" : "Mentor frontend",
+    dirs.frontend,
+    SNAPSHOT
+      ? "npm run dev:live"
+      : LIVE
+        ? // quotes keep && inside the new window's cmd, not the launcher's
+          '"npx vite build && npx vite preview --config vite.live.config.js"'
+        : `npm run dev -- --port ${PORTS.web} --strictPort`
+  );
+  if (!(await waitFor(async () => !!(await httpBody(`http://127.0.0.1:${PORTS.web}/`)), LIVE ? 240 : 120, "the frontend")))
     fail('Frontend did not start. Check the "Mentor frontend" window for the error.');
-  say(`  ✔ Frontend running: http://localhost:${PORTS.web}`);
+  say(`  ✔ Frontend running: ${WEB_URL}${SNAPSHOT ? "  (frozen production snapshot)" : LIVE ? "  (production build of the latest code)" : ""}`);
 }
 
-if (!ARGS.has("--no-browser")) spawn("cmd.exe", ["/c", "start", "", `http://localhost:${PORTS.web}/login`], { detached: true, stdio: "ignore" }).unref();
-say(`\nAll set → http://localhost:${PORTS.web}/login`);
+if (!ARGS.has("--no-browser")) spawn("cmd.exe", ["/c", "start", "", `${WEB_URL}/login`], { detached: true, stdio: "ignore" }).unref();
+say(`\nAll set → ${WEB_URL}/login${LIVE ? "  [LIVE mode]" : ""}`);
 say("Keep the tunnel, backend and frontend windows open. Close them to stop.");
 rl.close();
 process.exit(0);

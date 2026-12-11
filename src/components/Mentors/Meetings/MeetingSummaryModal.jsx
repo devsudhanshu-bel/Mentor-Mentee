@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import christLogoUrl from "../../../assets/christ-logo-header.png";
 import {
   X,
   CalendarDays,
@@ -839,6 +840,7 @@ const MeetingSummaryModal = ({ open, onClose, meeting }) => {
       );
       return;
     }
+    const reportLogoUrl = new URL(christLogoUrl, window.location.origin).href;
 
     reportWindow.document.open();
 
@@ -853,46 +855,59 @@ const MeetingSummaryModal = ({ open, onClose, meeting }) => {
 
           <style>
             :root {
-              --primary: #2563eb;
-              --primary-light: #eff6ff;
-              --heading: #0f172a;
-              --text: #334155;
-              --muted: #64748b;
-              --border: #dbe5f1;
-              --surface: #f8fafc;
+              --primary: #123b70;
+              --primary-light: #eaf1f8;
+              --heading: #123b70;
+              --text: #243247;
+              --muted: #52657a;
+              --border: #d8e2ee;
+              --surface: #ffffff;
             }
 
             * { box-sizing: border-box; }
 
             body {
               margin: 0;
-              padding: 36px;
+              padding: 0;
               background: var(--surface);
               color: var(--text);
-              font-family: Inter, ui-sans-serif, system-ui,
-                -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-              font-size: 13px;
-              line-height: 1.65;
+              font-family: "Times New Roman", Times, serif;
+              font-size: 12px;
+              line-height: 1.5;
             }
 
             .report {
-              max-width: 1000px;
+              max-width: 1200px;
               margin: 0 auto;
-              padding: 38px;
+              padding: 0 28px 28px;
               background: #fff;
-              border: 1px solid var(--border);
-              border-radius: 16px;
-              box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+              border: none;
+              border-radius: 0;
+              box-shadow: none;
             }
 
             .report-header {
-              padding-bottom: 24px;
-              border-bottom: 2px solid var(--primary);
+              position: relative;
+              min-height: 112px;
+              margin: 0 -28px 24px;
+              padding: 18px 190px 16px 28px;
+              background: #123b70;
+              border-bottom: 4px solid #e2c37f;
+              color: #fff;
+            }
+
+            .report-logo {
+              position: absolute;
+              top: 20px;
+              right: 28px;
+              width: 140px;
+              height: 68px;
+              object-fit: contain;
             }
 
             .eyebrow {
               margin: 0 0 8px;
-              color: var(--primary);
+              color: #e2c37f;
               font-size: 11px;
               font-weight: 800;
               letter-spacing: 1.6px;
@@ -901,7 +916,7 @@ const MeetingSummaryModal = ({ open, onClose, meeting }) => {
 
             h1 {
               margin: 0;
-              color: var(--heading);
+              color: #fff;
               font-size: 28px;
               line-height: 1.3;
               overflow-wrap: anywhere;
@@ -909,7 +924,7 @@ const MeetingSummaryModal = ({ open, onClose, meeting }) => {
 
             .subtitle {
               margin: 8px 0 0;
-              color: var(--muted);
+              color: rgba(255,255,255,.85);
               font-size: 12px;
             }
 
@@ -1071,6 +1086,11 @@ const MeetingSummaryModal = ({ open, onClose, meeting }) => {
                 box-shadow: none;
               }
 
+              .report-header {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+              }
+
               .section-heading,
               tr,
               .content-section {
@@ -1087,6 +1107,7 @@ const MeetingSummaryModal = ({ open, onClose, meeting }) => {
             <header class="report-header">
               <p class="eyebrow">Mentor–Mentee Programme</p>
               <h1>${escapeHtml(meetingTitle)}</h1>
+              <img class="report-logo" src="${escapeHtml(reportLogoUrl)}" alt="CHRIST University" />
 
               <p class="subtitle">
                 Meeting report generated on

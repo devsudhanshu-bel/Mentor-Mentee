@@ -1,8 +1,5 @@
 import React from "react";
-import {
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const StudentPagination = ({
   currentPage = 1,
@@ -10,71 +7,45 @@ const StudentPagination = ({
   rowsPerPage = 8,
   onPageChange,
   onRowsPerPageChange,
+  rowsPerPageOptions = [8, 12, 16, 24],
+  showRowsPerPage = true,
 }) => {
-  /* ==========================================================
-     CALCULATE PAGINATION
-  ========================================================== */
-
   const totalPages = Math.max(
     1,
-    Math.ceil(totalStudents / rowsPerPage)
+    Math.ceil(totalStudents / rowsPerPage),
+  );
+
+  const safeCurrentPage = Math.min(
+    Math.max(1, Number(currentPage) || 1),
+    totalPages,
   );
 
   const startIndex =
     totalStudents === 0
       ? 0
-      : (currentPage - 1) * rowsPerPage + 1;
+      : (safeCurrentPage - 1) * rowsPerPage + 1;
 
   const endIndex = Math.min(
-    currentPage * rowsPerPage,
-    totalStudents
+    safeCurrentPage * rowsPerPage,
+    totalStudents,
   );
 
-  /* ==========================================================
-     PAGE CHANGE
-  ========================================================== */
-
   const handlePageChange = (page) => {
-    if (page < 1 || page > totalPages) {
-      return;
-    }
-
+    if (page < 1 || page > totalPages) return;
     onPageChange?.(page);
   };
 
-  /* ==========================================================
-     ROWS PER PAGE
-  ========================================================== */
-
   const handleRowsPerPageChange = (event) => {
-    const newRowsPerPage = Number(
-      event.target.value
-    );
-
-    onRowsPerPageChange?.(newRowsPerPage);
+    onRowsPerPageChange?.(Number(event.target.value));
   };
 
-  /* ==========================================================
-     PAGE NUMBERS
-  ========================================================== */
-
-  const pageNumbers = [];
-
-  for (
-    let page = 1;
-    page <= totalPages;
-    page++
-  ) {
-    pageNumbers.push(page);
-  }
+  const pageNumbers = Array.from(
+    { length: totalPages },
+    (_, index) => index + 1,
+  );
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm md:flex-row md:items-center md:justify-between">
-
-      {/* ======================================================
-          LEFT — SHOWING
-      ====================================================== */}
-
       <p className="text-[12px] text-slate-500">
         Showing{" "}
         <span className="font-semibold text-slate-700">
@@ -91,90 +62,74 @@ const StudentPagination = ({
         students
       </p>
 
-      {/* ======================================================
-          CENTER — PAGE CONTROLS
-      ====================================================== */}
-
-      <div className="flex items-center justify-center gap-1">
-
-        {/* Previous */}
-
+      <nav
+        aria-label="Student pagination"
+        className="flex items-center justify-center gap-1"
+      >
         <button
           type="button"
-          onClick={() =>
-            handlePageChange(currentPage - 1)
-          }
-          disabled={currentPage === 1}
-          className={`flex h-8 w-8 items-center justify-center rounded-lg border transition ${
-            currentPage === 1
-              ? "cursor-not-allowed border-slate-200 text-slate-300"
-              : "border-slate-300 text-slate-500 hover:bg-slate-100"
-          }`}
+          onClick={() => handlePageChange(safeCurrentPage - 1)}
+          disabled={safeCurrentPage === 1}
+          className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 text-slate-500 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300"
           aria-label="Previous page"
         >
           <ChevronLeft size={15} />
         </button>
 
-        {/* Page Numbers */}
-
         {pageNumbers.map((page) => (
           <button
             key={page}
             type="button"
-            onClick={() =>
-              handlePageChange(page)
-            }
-            className={`h-8 w-8 rounded-lg text-[12px] font-medium transition ${
-              currentPage === page
+            onClick={() => handlePageChange(page)}
+            aria-label={`Go to page ${page}`}
+            aria-current={safeCurrentPage === page ? "page" : undefined}
+            className={`h-8 w-8 rounded-lg text-[12px] font-medium transition ${safeCurrentPage === page
                 ? "bg-blue-600 font-semibold text-white"
                 : "border border-slate-300 text-slate-600 hover:bg-slate-100"
-            }`}
+              }`}
           >
             {page}
           </button>
         ))}
 
-        {/* Next */}
-
         <button
           type="button"
-          onClick={() =>
-            handlePageChange(currentPage + 1)
-          }
-          disabled={
-            currentPage === totalPages
-          }
-          className={`flex h-8 w-8 items-center justify-center rounded-lg border transition ${
-            currentPage === totalPages
-              ? "cursor-not-allowed border-slate-200 text-slate-300"
-              : "border-slate-300 text-slate-500 hover:bg-slate-100"
-          }`}
+          onClick={() => handlePageChange(safeCurrentPage + 1)}
+          disabled={safeCurrentPage === totalPages}
+          className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 text-slate-500 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300"
           aria-label="Next page"
         >
           <ChevronRight size={15} />
         </button>
-      </div>
+      </nav>
 
-      {/* ======================================================
-          RIGHT — ROWS PER PAGE
-      ====================================================== */}
+      {showRowsPerPage ? (
+        <div className="flex items-center gap-2">
+          <label
+            htmlFor="student-rows-per-page"
+            className="text-[12px] text-slate-500"
+          >
+            Rows per page
+          </label>
 
-      <div className="flex items-center gap-2">
-        <span className="text-[12px] text-slate-500">
-          Rows per page
+          <select
+            id="student-rows-per-page"
+            value={rowsPerPage}
+            onChange={handleRowsPerPageChange}
+            className="h-8 rounded-lg border border-slate-300 bg-white px-3 text-[12px] text-slate-700 outline-none transition focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+          >
+            {rowsPerPageOptions.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : (
+        <span className="text-center text-[12px] text-slate-500 md:text-right">
+          {rowsPerPage} per page
         </span>
-
-        <select
-          value={rowsPerPage}
-          onChange={handleRowsPerPageChange}
-          className="h-8 rounded-lg border border-slate-300 bg-white px-3 text-[12px] text-slate-700 outline-none transition focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
-        >
-          <option value={8}>8</option>
-          <option value={12}>12</option>
-          <option value={16}>16</option>
-          <option value={24}>24</option>
-        </select>
-      </div>
+      )}
     </div>
   );
 };

@@ -13,6 +13,11 @@ import {
 } from "lucide-react";
 
 import { jsPDF } from "jspdf";
+import {
+  drawMentoringReportFooter,
+  drawMentoringReportHeader,
+  REPORT_COLORS,
+} from "../../utils/mentoringReportPdfTemplate";
 
 import profile from "../../assets/profile.jpg";
 
@@ -468,7 +473,7 @@ const AcademicBanner = ({
   // DOWNLOAD SELECTED SEMESTER MARKS CARD
   // =========================================================
 
-  const handleDownloadTranscript = () => {
+  const handleDownloadTranscript = async () => {
     try {
       const subjects = getSelectedSemesterSubjects();
 
@@ -524,41 +529,23 @@ const AcademicBanner = ({
 
       const pageHeight = pdf.internal.pageSize.getHeight();
 
-      // =====================================================
-      // HEADER
-      // =====================================================
-
-      pdf.setFillColor(8, 43, 115);
-
-      pdf.rect(0, 0, pageWidth, 32, "F");
-
-      pdf.setTextColor(255, 255, 255);
-
-      pdf.setFont("helvetica", "bold");
-
-      pdf.setFontSize(18);
-
-      pdf.text("ACADEMIC MARKS CARD", pageWidth / 2, 13, {
-        align: "center",
-      });
-
+      await drawMentoringReportHeader(pdf, "Academic Marks Card");
+      pdf.setTextColor(...REPORT_COLORS.navy);
+      pdf.setFont("times", "bold");
       pdf.setFontSize(10);
-
-      pdf.setFont("helvetica", "normal");
-
-      pdf.text(`Semester ${selectedSemesterLabel}`, pageWidth / 2, 21, {
+      pdf.text(`Semester ${selectedSemesterLabel}`, pageWidth / 2, 43, {
         align: "center",
       });
 
-      let y = 43;
+      let y = 52;
 
       // =====================================================
       // STUDENT INFORMATION
       // =====================================================
 
-      pdf.setTextColor(8, 43, 115);
+      pdf.setTextColor(...REPORT_COLORS.navy);
 
-      pdf.setFont("helvetica", "bold");
+      pdf.setFont("times", "bold");
 
       pdf.setFontSize(11);
 
@@ -576,39 +563,39 @@ const AcademicBanner = ({
 
       pdf.setTextColor(70, 80, 100);
 
-      pdf.setFont("helvetica", "bold");
+      pdf.setFont("times", "bold");
 
       pdf.text("Student Name:", 15, y);
 
-      pdf.setFont("helvetica", "normal");
+      pdf.setFont("times", "normal");
 
       pdf.text(String(academicData?.fullName ?? academicData?.data?.fullName ?? "Student"), 48, y);
 
-      pdf.setFont("helvetica", "bold");
+      pdf.setFont("times", "bold");
 
       pdf.text("Register No.:", 120, y);
 
-      pdf.setFont("helvetica", "normal");
+      pdf.setFont("times", "normal");
 
       pdf.text(String(academicData?.registerNumber ?? academicData?.data?.registerNumber ?? "Unavailable"), 151, y);
 
       y += 7;
 
-      pdf.setFont("helvetica", "bold");
+      pdf.setFont("times", "bold");
 
       pdf.text("Programme:", 15, y);
 
-      pdf.setFont("helvetica", "normal");
+      pdf.setFont("times", "normal");
 
       pdf.text(String(academicData?.programmeName ?? academicData?.data?.programmeName ?? "Programme not available"), 48, y);
 
       y += 7;
 
-      pdf.setFont("helvetica", "bold");
+      pdf.setFont("times", "bold");
 
       pdf.text("Semester:", 15, y);
 
-      pdf.setFont("helvetica", "normal");
+      pdf.setFont("times", "normal");
 
       pdf.text(`Semester ${selectedSemesterLabel}`, 48, y);
 
@@ -618,11 +605,11 @@ const AcademicBanner = ({
       // COURSE DETAILS
       // =====================================================
 
-      pdf.setFont("helvetica", "bold");
+      pdf.setFont("times", "bold");
 
       pdf.setFontSize(11);
 
-      pdf.setTextColor(8, 43, 115);
+      pdf.setTextColor(...REPORT_COLORS.navy);
 
       pdf.text("Course Details", 15, y);
 
@@ -666,7 +653,7 @@ const AcademicBanner = ({
       // TABLE HEADER
       // =====================================================
 
-      pdf.setFillColor(11, 99, 246);
+      pdf.setFillColor(...REPORT_COLORS.navy);
 
       pdf.rect(tableX, y, tableWidth, rowHeight, "F");
 
@@ -674,7 +661,7 @@ const AcademicBanner = ({
 
       pdf.setFontSize(7);
 
-      pdf.setFont("helvetica", "bold");
+      pdf.setFont("times", "bold");
 
       let x = tableX;
 
@@ -696,16 +683,16 @@ const AcademicBanner = ({
         if (y > 250) {
           pdf.addPage();
 
-          y = 20;
+          y = 45;
 
           // Re-draw header on new page
-          pdf.setFillColor(11, 99, 246);
+          pdf.setFillColor(...REPORT_COLORS.navy);
 
           pdf.rect(tableX, y, tableWidth, rowHeight, "F");
 
           pdf.setTextColor(255, 255, 255);
 
-          pdf.setFont("helvetica", "bold");
+          pdf.setFont("times", "bold");
 
           pdf.setFontSize(7);
 
@@ -760,7 +747,7 @@ const AcademicBanner = ({
           subject?.gradePoint ?? "-",
         ];
 
-        pdf.setFont("helvetica", "normal");
+        pdf.setFont("times", "normal");
 
         pdf.setFontSize(6.5);
 
@@ -811,13 +798,13 @@ const AcademicBanner = ({
 
       pdf.setTextColor(50, 60, 75);
 
-      pdf.setFont("helvetica", "bold");
+      pdf.setFont("times", "bold");
 
       pdf.setFontSize(7);
 
       pdf.text("Total Marks (In Words):", tableX + 3, y + 7);
 
-      pdf.setFont("helvetica", "normal");
+      pdf.setFont("times", "normal");
 
       pdf.text(totalMarksInWords, tableX + 43, y + 7);
 
@@ -832,7 +819,7 @@ const AcademicBanner = ({
       // Total Obtained
       const obtainedX = tableX + totalLabelWidth;
 
-      pdf.setFont("helvetica", "bold");
+      pdf.setFont("times", "bold");
 
       pdf.text(
         String(totalMarksObtained),
@@ -876,7 +863,7 @@ const AcademicBanner = ({
 
       pdf.setTextColor(8, 43, 115);
 
-      pdf.setFont("helvetica", "bold");
+      pdf.setFont("times", "bold");
 
       pdf.setFontSize(10);
 
@@ -884,7 +871,7 @@ const AcademicBanner = ({
 
       pdf.setFontSize(8.5);
 
-      pdf.setFont("helvetica", "normal");
+      pdf.setFont("times", "normal");
 
       pdf.text(
         `Total Marks: ${totalMarksObtained} / ${maximumMarks}`,
@@ -906,13 +893,13 @@ const AcademicBanner = ({
 
       pdf.setTextColor(8, 43, 115);
 
-      pdf.setFont("helvetica", "bold");
+      pdf.setFont("times", "bold");
 
       pdf.setFontSize(10);
 
       pdf.text("Semester Summary", 22, y + 8);
 
-      pdf.setFont("helvetica", "normal");
+      pdf.setFont("times", "normal");
 
       pdf.setFontSize(9);
 
@@ -928,32 +915,18 @@ const AcademicBanner = ({
       );
 
       // Row 2 — CGPA
-      pdf.setFont("helvetica", "bold");
+      pdf.setFont("times", "bold");
 
       pdf.text(`CGPA: ${displayedCGPA} / 4`, 22, y + 25);
 
-      // =====================================================
-      // FOOTER
-      // =====================================================
-
-      pdf.setDrawColor(220, 226, 235);
-
-      pdf.line(15, pageHeight - 18, pageWidth - 15, pageHeight - 18);
-
-      pdf.setFont("helvetica", "normal");
-
-      pdf.setFontSize(7);
-
-      pdf.setTextColor(120, 130, 145);
-
-      pdf.text(
-        "Generated from Mentor-Mentee Academic Information System",
-        pageWidth / 2,
-        pageHeight - 11,
-        {
-          align: "center",
-        },
-      );
+      for (let page = 1; page <= pdf.getNumberOfPages(); page += 1) {
+        pdf.setPage(page);
+        await drawMentoringReportHeader(pdf, "Academic Marks Card");
+        drawMentoringReportFooter(pdf, new Date().toLocaleString("en-IN", {
+          dateStyle: "medium",
+          timeStyle: "short",
+        }));
+      }
 
       // =====================================================
       // SAVE PDF

@@ -2,6 +2,11 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import {
+  drawMentoringReportFooter,
+  drawMentoringReportHeader,
+  REPORT_COLORS,
+} from "../../../../utils/mentoringReportPdfTemplate";
 
 import {
   getMentorDetails,
@@ -193,8 +198,8 @@ const StudentsTab = () => {
 
           setError(
             err?.response?.data?.message ||
-              err?.message ||
-              "Failed to load assigned students."
+            err?.message ||
+            "Failed to load assigned students."
           );
         }
       } finally {
@@ -341,8 +346,8 @@ const StudentsTab = () => {
   const availableSections = useMemo(() => {
     const relevantStudents = selectedYear
       ? students.filter(
-          (student) => getYearLabel(student) === selectedYear
-        )
+        (student) => getYearLabel(student) === selectedYear
+      )
       : students;
 
     return [
@@ -401,8 +406,7 @@ const StudentsTab = () => {
   // EXPORT COMPLETE MENTOR REPORT AS PDF
   // ========================================================
 
-  const handleExportPDF = () => {
-    // Export all assigned students, not only filtered rows.
+  const handleExportPDF = async () => {
     if (students.length === 0) {
       alert("There are no assigned students to export.");
       return;
@@ -414,9 +418,7 @@ const StudentsTab = () => {
     }
 
     if (!mentor) {
-      alert(
-        "Mentor details could not be loaded. Please refresh and try again."
-      );
+      alert("Mentor details could not be loaded. Please refresh and try again.");
       return;
     }
 
@@ -427,16 +429,9 @@ const StudentsTab = () => {
         format: "a4",
       });
 
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-
-      const navy = [18, 59, 112];
-      const blue = [37, 99, 166];
-      const muted = [82, 101, 122];
-      const border = [216, 226, 238];
+      const { navy, blueLight, rowFill, border, pageMargin } = REPORT_COLORS;
 
       const mentorName = getMentorName(mentor);
-
       const designation =
         mentor.designation ??
         mentor.profile?.designation ??
@@ -444,11 +439,8 @@ const StudentsTab = () => {
         mentor.title ??
         mentor.role ??
         "N/A";
-
       const department = getDepartmentName(mentor);
-
       const email = mentor.email ?? "N/A";
-
       const phone =
         mentor.phone ??
         mentor.phoneNumber ??
@@ -460,58 +452,18 @@ const StudentsTab = () => {
         timeStyle: "short",
       });
 
-      // ------------------------------------------------------
-      // REPORT HEADER
-      // ------------------------------------------------------
+      await drawMentoringReportHeader(pdf, "MENTOR DETAILS");
 
-      pdf.setFillColor(...navy);
-      pdf.rect(0, 0, pageWidth, 37, "F");
-
-      pdf.setTextColor(255, 255, 255);
-      pdf.setFont("helvetica", "bold");
-      pdf.setFontSize(9);
-      pdf.text("MENTOR–MENTEE SYSTEM", 14, 10);
-
-      pdf.setFontSize(20);
-      pdf.text("Mentor Details", 14, 21);
-
-      pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(9);
-      pdf.text(
-        "Department Student Assignment Report",
-        14,
-        29
-      );
-
-      pdf.setFontSize(8);
-      pdf.text(
-        `Generated: ${generatedAt}`,
-        pageWidth - 14,
-        15,
-        { align: "right" }
-      );
-
-      // ------------------------------------------------------
-      // MENTOR INFORMATION
-      // ------------------------------------------------------
-
+      // Mentor information
       pdf.setTextColor(...navy);
-      pdf.setFont("helvetica", "bold");
+      pdf.setFont("times", "bold");
       pdf.setFontSize(12);
-      pdf.text("Mentor Information", 14, 47);
+      pdf.text("Mentor Information", pageMargin, 47);
 
       autoTable(pdf, {
         startY: 52,
         theme: "grid",
-        margin: { left: 14, right: 14 },
-
-        head: [[
-          "Field",
-          "Details",
-          "Field",
-          "Details",
-        ]],
-
+        margin: { left: pageMargin, right: pageMargin },
         body: [
           [
             "Mentor Name",
@@ -532,170 +484,116 @@ const StudentsTab = () => {
             formatPDFValue(phone),
           ],
         ],
-
         styles: {
-          font: "helvetica",
+        font: "times",
           fontSize: 8,
-          cellPadding: 3,
+          cellPadding: 2.5,
           textColor: [30, 41, 59],
           lineColor: border,
           lineWidth: 0.2,
           overflow: "linebreak",
+          valign: "middle",
         },
-
-        headStyles: {
-          fillColor: blue,
-          textColor: [255, 255, 255],
-          fontStyle: "bold",
+        didParseCell: ({ section, column, cell }) => {
+          if (section === "body" && [0, 2].includes(column.index)) {
+            cell.styles.fillColor = blueLight;
+            cell.styles.fontStyle = "bold";
+          }
         },
-
-        alternateRowStyles: {
-          fillColor: [247, 250, 253],
-        },
-
         columnStyles: {
-          0: { cellWidth: 30, fontStyle: "bold" },
-          1: { cellWidth: 85 },
-          2: { cellWidth: 30, fontStyle: "bold" },
+          0: { cellWidth: 32 },
+          1: { cellWidth: 100 },
+          2: { cellWidth: 32 },
           3: { cellWidth: "auto" },
         },
       });
 
-      // ------------------------------------------------------
-      // STUDENT TABLE
-      // ------------------------------------------------------
-
+      // Assigned students are split into separate tables per semester.
       const tableStartY = pdf.lastAutoTable.finalY + 12;
-
       pdf.setTextColor(...navy);
-      pdf.setFont("helvetica", "bold");
+      pdf.setFont("times", "bold");
       pdf.setFontSize(12);
-      pdf.text("Assigned Students", 14, tableStartY);
+      pdf.text("Assigned Students", pageMargin, tableStartY);
 
-      const studentRows = students.map((student, index) => [
-        index + 1,
-        formatPDFValue(student.registerNumber),
-        formatPDFValue(student.name ?? student.fullName),
-        formatPDFValue(student.email),
-        formatPDFValue(student.semester),
-        formatPDFValue(student.section),
-        isMissingValue(
-          student.attendance ?? student.overallAttendance
-        )
-          ? "N/A"
-          : `${student.attendance ?? student.overallAttendance}%`,
-        formatPDFValue(student.currentCGPA),
-        formatPDFValue(student.status),
-      ]);
-
-      autoTable(pdf, {
-        startY: tableStartY + 5,
-
-        head: [[
-          "#",
-          "Register No.",
-          "Student Name",
-          "Email",
-          "Semester",
-          "Section",
-          "Attendance",
-          "CGPA",
-          "Status",
-        ]],
-
-        body: studentRows,
-
-        theme: "grid",
-
-        margin: {
-          top: 14,
-          left: 10,
-          right: 10,
-          bottom: 17,
-        },
-
-        showHead: "everyPage",
-
-        styles: {
-          font: "helvetica",
-          fontSize: 7,
-          cellPadding: 2.5,
-          overflow: "linebreak",
-          textColor: [30, 41, 59],
-          lineColor: border,
-          lineWidth: 0.2,
-          valign: "middle",
-        },
-
-        headStyles: {
-          fillColor: navy,
-          textColor: [255, 255, 255],
-          fontStyle: "bold",
-        },
-
-        alternateRowStyles: {
-          fillColor: [247, 250, 253],
-        },
-
-        columnStyles: {
-          0: { cellWidth: 8, halign: "center" },
-          1: { cellWidth: 26 },
-          2: { cellWidth: 39 },
-          3: { cellWidth: 47 },
-          4: { cellWidth: 17 },
-          5: { cellWidth: 17 },
-          6: { cellWidth: 23 },
-          7: { cellWidth: 15 },
-          8: { cellWidth: 24 },
-        },
-
-        didDrawPage: () => {
-          pdf.setDrawColor(...border);
-          pdf.setLineWidth(0.3);
-
-          pdf.line(
-            10,
-            pageHeight - 12,
-            pageWidth - 10,
-            pageHeight - 12
-          );
-
-          pdf.setFont("helvetica", "normal");
-          pdf.setFontSize(7);
-          pdf.setTextColor(...muted);
-
-          pdf.text(
-            "Mentor–Mentee System | Department Report",
-            10,
-            pageHeight - 7
-          );
-
-          pdf.text(
-            `Page ${pdf.internal.getNumberOfPages()}`,
-            pageWidth - 10,
-            pageHeight - 7,
-            { align: "right" }
-          );
-        },
+      const semesterLabel = (student) => {
+        const value = String(student.semester ?? "").trim();
+        if (!value) return "Semester not specified";
+        return /^semester\b/i.test(value) ? value : `Semester ${value}`;
+      };
+      const semesterGroups = new Map();
+      students.forEach((student) => {
+        const label = semesterLabel(student);
+        if (!semesterGroups.has(label)) semesterGroups.set(label, []);
+        semesterGroups.get(label).push(student);
+      });
+      const sortedSemesterGroups = [...semesterGroups.entries()].sort(([left], [right]) => {
+        if (left === "Semester not specified") return 1;
+        if (right === "Semester not specified") return -1;
+        return (Number(left.match(/\d+/)?.[0]) || 999) - (Number(right.match(/\d+/)?.[0]) || 999);
       });
 
-      // ------------------------------------------------------
-      // DOWNLOAD PDF
-      // ------------------------------------------------------
+      let semesterTableY = tableStartY + 5;
+      for (const [label, semesterStudents] of sortedSemesterGroups) {
+        if (semesterTableY + 25 > pdf.internal.pageSize.getHeight() - 17) {
+          pdf.addPage();
+          semesterTableY = 45;
+        }
+        pdf.setTextColor(...navy);
+        pdf.setFont("times", "bold");
+        pdf.setFontSize(10);
+        pdf.text(label, pageMargin, semesterTableY + 3);
+
+        const studentRows = semesterStudents.map((student, index) => [
+          index + 1,
+          formatPDFValue(student.registerNumber),
+          formatPDFValue(student.name ?? student.fullName),
+          formatPDFValue(student.email),
+          formatPDFValue(student.section),
+          isMissingValue(student.attendance ?? student.overallAttendance)
+            ? "N/A"
+            : `${student.attendance ?? student.overallAttendance}%`,
+          formatPDFValue(student.currentCGPA),
+        ]);
+
+        autoTable(pdf, {
+          startY: semesterTableY + 6,
+          head: [["#", "Register No.", "Student Name", "Email", "Section", "Attendance", "CGPA"]],
+          body: studentRows,
+          theme: "grid",
+          margin: { top: 45, left: pageMargin, right: pageMargin, bottom: 17 },
+          showHead: "everyPage",
+          styles: {
+            font: "times", fontSize: 7, cellPadding: 2.5, overflow: "linebreak",
+            textColor: [30, 41, 59], lineColor: border, lineWidth: 0.2, valign: "middle",
+          },
+          headStyles: { fillColor: navy, textColor: [255, 255, 255], fontStyle: "bold" },
+          alternateRowStyles: { fillColor: rowFill },
+          columnStyles: {
+            0: { cellWidth: 8, halign: "center" }, 1: { cellWidth: 26 },
+            2: { cellWidth: 42 }, 3: { cellWidth: "auto" },
+            4: { cellWidth: 22, halign: "center" }, 5: { cellWidth: 25, halign: "center" },
+            6: { cellWidth: 18, halign: "center" },
+          },
+        });
+        semesterTableY = pdf.lastAutoTable.finalY + 9;
+      }
+
+      for (let pageNumber = 1; pageNumber <= pdf.getNumberOfPages(); pageNumber += 1) {
+        pdf.setPage(pageNumber);
+        await drawMentoringReportHeader(pdf, "MENTOR DETAILS");
+        drawMentoringReportFooter(pdf, generatedAt);
+      }
 
       const safeName = mentorName
         .replace(/[^a-z0-9_-]+/gi, "_")
         .replace(/^_+|_+$/g, "");
 
-      pdf.save(
-        `Mentor_Report_${safeName || mentorId}.pdf`
-      );
+      pdf.save(`Mentor_Report_${safeName || mentorId}.pdf`);
     } catch (err) {
       console.error("Failed to generate mentor PDF:", err);
       alert("Unable to generate the PDF. Please try again.");
     }
   };
-
   // ========================================================
   // RENDER
   // ========================================================
@@ -780,19 +678,19 @@ const StudentsTab = () => {
                     selectedYear ||
                     selectedSection ||
                     selectedGroup) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearch("");
-                        setSelectedYear("");
-                        setSelectedSection("");
-                        setSelectedGroup(null);
-                      }}
-                      className="font-medium text-blue-600 transition hover:text-blue-800"
-                    >
-                      Clear all filters
-                    </button>
-                  )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearch("");
+                          setSelectedYear("");
+                          setSelectedSection("");
+                          setSelectedGroup(null);
+                        }}
+                        className="font-medium text-blue-600 transition hover:text-blue-800"
+                      >
+                        Clear all filters
+                      </button>
+                    )}
                 </div>
 
                 <StudentTable students={filteredStudents} />
