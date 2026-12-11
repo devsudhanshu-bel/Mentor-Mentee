@@ -11,6 +11,8 @@
  *  6. Starts backend + frontend in their own windows and opens the browser
  *
  * Flags: --reinstall (force npm ci)  --no-browser  --setup-only
+ *        --live  serve the captured production frontend (live-release/, npm run dev:live)
+ *                instead of the editable React source. Source fixes are NOT in live mode.
  * Never commits or prints secrets. All generated files are git-ignored.
  */
 import { spawn, spawnSync } from "node:child_process";
@@ -24,6 +26,7 @@ import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 
 const ARGS = new Set(process.argv.slice(2));
+const LIVE = ARGS.has("--live");
 const PORTS = { db: 5433, api: 5000, web: 5173 };
 const MIRROR = "https://registry.npmmirror.com";
 const BRANCH = { frontend: "vps-frontend-latest", backend: "vps-backend-latest" };
@@ -232,26 +235,35 @@ if (await postgresUp(PORTS.db)) {
 
 /* 6. servers */
 step(6, "Starting backend and frontend");
-const api = await httpBody(`http://localhost:${PORTS.api}/`);
+const api = await httpBody(`http://127.0.0.1:${PORTS.api}/`);
 if (api?.body?.includes("Mentor-Mentee Backend")) say(`  Backend already running on :${PORTS.api}.`);
 else if (api) fail(`Port ${PORTS.api} is used by another program. Close it and run again.`);
 else {
   openWindow("Mentor backend", dirs.backend, "npm run dev");
-  if (!(await waitFor(async () => (await httpBody(`http://localhost:${PORTS.api}/`))?.status === 200, 120, "the backend")))
+  if (!(await waitFor(async () => (await httpBody(`http://127.0.0.1:${PORTS.api}/`))?.status === 200, 120, "the backend")))
     fail('Backend did not start. Check the "Mentor backend" window for the error.');
   say(`  ✔ Backend running: http://localhost:${PORTS.api}`);
 }
-const web = await httpBody(`http://localhost:${PORTS.web}/`);
-if (web) say(`  Frontend already running on :${PORTS.web}.`);
+const WEB_URL = LIVE ? `http://127.0.0.1:${PORTS.web}` : `http://localhost:${PORTS.web}`;
+// Check IPv4 and IPv6 loopback: the source dev server may listen on ::1 only,
+// the live preview on 127.0.0.1 only. Both could otherwise run at once on :5173.
+const web =
+  (await httpBody(`http://127.0.0.1:${PORTS.web}/`)) ||
+  (await httpBody(`http://[::1]:${PORTS.web}/`));
+if (web) say(`  Frontend already running on :${PORTS.web} (close its window first to switch between live and source mode).`);
 else {
-  openWindow("Mentor frontend", dirs.frontend, `npm run dev -- --port ${PORTS.web} --strictPort`);
-  if (!(await waitFor(async () => !!(await httpBody(`http://localhost:${PORTS.web}/`)), 120, "the frontend")))
+  openWindow(
+    LIVE ? "Mentor frontend (LIVE snapshot)" : "Mentor frontend",
+    dirs.frontend,
+    LIVE ? "npm run dev:live" : `npm run dev -- --port ${PORTS.web} --strictPort`
+  );
+  if (!(await waitFor(async () => !!(await httpBody(`http://127.0.0.1:${PORTS.web}/`)), 120, "the frontend")))
     fail('Frontend did not start. Check the "Mentor frontend" window for the error.');
-  say(`  ✔ Frontend running: http://localhost:${PORTS.web}`);
+  say(`  ✔ Frontend running: ${WEB_URL}${LIVE ? "  (LIVE production snapshot: source fixes not included)" : ""}`);
 }
 
-if (!ARGS.has("--no-browser")) spawn("cmd.exe", ["/c", "start", "", `http://localhost:${PORTS.web}/login`], { detached: true, stdio: "ignore" }).unref();
-say(`\nAll set → http://localhost:${PORTS.web}/login`);
+if (!ARGS.has("--no-browser")) spawn("cmd.exe", ["/c", "start", "", `${WEB_URL}/login`], { detached: true, stdio: "ignore" }).unref();
+say(`\nAll set → ${WEB_URL}/login${LIVE ? "  [LIVE mode]" : ""}`);
 say("Keep the tunnel, backend and frontend windows open. Close them to stop.");
 rl.close();
 process.exit(0);
