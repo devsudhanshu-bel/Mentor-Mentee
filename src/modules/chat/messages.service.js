@@ -39,7 +39,11 @@ const getPagination = (page, limit) => {
  * Conversations store user-account IDs.
  * Mentor assignments store teacher/student profile IDs.
  */
-const hasAnyAssignment = async (conversation, tx = prisma) => {
+const hasAnyAssignment = async (
+  conversation,
+  tx = prisma,
+  { activeOnly = false } = {}
+) => {
   const [mentor, mentee] = await Promise.all([
     tx.teachers.findUnique({
       where: {
@@ -64,6 +68,7 @@ const hasAnyAssignment = async (conversation, tx = prisma) => {
     where: {
       teacherId: mentor.id,
       studentId: mentee.id,
+      ...(activeOnly ? { status: "ACTIVE" } : {}),
     },
     select: { id: true },
   });
@@ -73,12 +78,15 @@ const hasAnyAssignment = async (conversation, tx = prisma) => {
 
 /**
  * Validate conversation existence, participant access,
- * and assignment existence regardless of status.
+ * and assignment existence. Reading allows any past assignment
+ * (read-only history); pass { requireActive: true } for writes so
+ * a mentor cannot message a student who was transferred away.
  */
 export const getConversationForUser = async (
   conversationId,
   userId,
-  tx = prisma
+  tx = prisma,
+  { requireActive = false } = {}
 ) => {
   const conversation = await tx.conversations.findUnique({
     where: { id: conversationId },
@@ -109,6 +117,19 @@ export const getConversationForUser = async (
       "No assignment exists between this mentor and mentee.",
       403
     );
+  }
+
+  if (requireActive) {
+    const activeExists = await hasAnyAssignment(conversation, tx, {
+      activeOnly: true,
+    });
+
+    if (!activeExists) {
+      throw createError(
+        "This mentoring assignment is no longer active. The conversation is read-only.",
+        403
+      );
+    }
   }
 
   return conversation;
@@ -294,14 +315,25 @@ export const getMyConversations = async (authenticatedUserId) => {
 
       lastMessage: latestMessage,
       unreadCount,
+      // Past (non-ACTIVE) assignments stay visible as read-only history.
+      readOnly: assignment.status !== "ACTIVE",
     });
   }
 
   // Avoid duplicate conversations when assignments contain
   // multiple rows for the same mentor/mentee pair.
-  const uniqueConversations = Array.from(
-    new Map(results.map((item) => [item.id, item])).values()
-  );
+  // If any row for the pair is ACTIVE, the conversation is writable.
+  const byId = new Map();
+  for (const item of results) {
+    const existing = byId.get(item.id);
+    byId.set(
+      item.id,
+      existing
+        ? { ...existing, readOnly: existing.readOnly && item.readOnly }
+        : item
+    );
+  }
+  const uniqueConversations = Array.from(byId.values());
 
   return uniqueConversations.sort(
     (a, b) =>
@@ -393,7 +425,8 @@ export const sendMessage = async (
       const conversation = await getConversationForUser(
         conversationId,
         userId,
-        tx
+        tx,
+        { requireActive: true }
       );
 
       const message = await tx.messages.create({

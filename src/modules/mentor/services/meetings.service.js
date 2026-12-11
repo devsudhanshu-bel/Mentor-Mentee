@@ -342,6 +342,40 @@ function buildMeetingData(input, { creating = false } = {}) {
   return data;
 }
 
+// Optional allow-list, e.g. MEETING_LINK_DOMAINS=meet.google.com,zoom.us
+const MEETING_LINK_DOMAINS = (process.env.MEETING_LINK_DOMAINS || "")
+  .split(",")
+  .map((item) => item.trim().toLowerCase())
+  .filter(Boolean);
+
+function validateMeetingLink(link) {
+  let url;
+
+  try {
+    url = new URL(link.trim());
+  } catch {
+    throw new ApiError(400, "meetingLink must be a valid URL");
+  }
+
+  ensure(
+    url.protocol === "https:",
+    400,
+    "meetingLink must start with https://"
+  );
+
+  if (MEETING_LINK_DOMAINS.length > 0) {
+    const host = url.hostname.toLowerCase();
+
+    ensure(
+      MEETING_LINK_DOMAINS.some(
+        (domain) => host === domain || host.endsWith(`.${domain}`)
+      ),
+      400,
+      `meetingLink domain is not allowed (${host})`
+    );
+  }
+}
+
 function validateModeDetails(data, existing = null) {
   const mode = data.mode ?? existing?.mode;
 
@@ -360,6 +394,15 @@ function validateModeDetails(data, existing = null) {
       400,
       "meetingLink is required for online meetings"
     );
+  }
+
+  // Validate only links being set now, so older saved links do not
+  // block unrelated edits.
+  if (
+    typeof data.meetingLink === "string" &&
+    data.meetingLink.trim().length > 0
+  ) {
+    validateMeetingLink(data.meetingLink);
   }
 
   if (mode === "IN_PERSON") {
@@ -917,10 +960,34 @@ const MeetingsService = {
       );
     }
 
+    // Optional paging (opt-in, so existing callers are unchanged):
+    // ?limit=50&page=1. Response stays a plain array.
+    const paging = {};
+
+    if (query.limit !== undefined) {
+      const limit = Number.parseInt(query.limit, 10);
+      const page = Number.parseInt(query.page ?? "1", 10);
+
+      ensure(
+        Number.isInteger(limit) && limit >= 1 && limit <= 200,
+        400,
+        "limit must be between 1 and 200"
+      );
+      ensure(
+        Number.isInteger(page) && page >= 1,
+        400,
+        "page must be 1 or more"
+      );
+
+      paging.take = limit;
+      paging.skip = (page - 1) * limit;
+    }
+
     return prisma.mentor_meetings.findMany({
       where,
       include: meetingInclude,
       orderBy: { startAt: "asc" },
+      ...paging,
     });
   },
 
