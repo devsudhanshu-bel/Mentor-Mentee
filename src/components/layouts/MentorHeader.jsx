@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { Menu, Search } from "lucide-react";
 
+import universityLogo from "../../assets/logo.png";
 import ThemeToggle from "../common/ThemeToggle";
 import CommandPalette from "./CommandPalette";
 import { BackToTop, ScrollProgress } from "../common/Motion";
@@ -36,30 +37,50 @@ const MentorHeader = () => {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-bg/85 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 grid h-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-line bg-bg/85 px-4 backdrop-blur-md sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,40rem)_minmax(0,1fr)] lg:px-8">
+      {/* Left: menu (small screens) + page title */}
+      <div className="flex min-w-0 items-center gap-2">
+        <button
+          type="button"
+          aria-label="Open navigation menu"
+          onClick={() => window.dispatchEvent(new Event("mentor-sidebar-toggle"))}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-fg-muted hover:bg-surface-2 lg:hidden"
+        >
+          <Menu size={20} />
+        </button>
+        <h1 className="min-w-0 truncate font-display text-2xl font-bold text-navy sm:text-3xl">{title}</h1>
+      </div>
+
+      {/* Centre: search */}
       <button
         type="button"
-        aria-label="Open navigation menu"
-        onClick={() => window.dispatchEvent(new Event("mentor-sidebar-toggle"))}
-        className="flex h-9 w-9 items-center justify-center rounded-lg text-fg-muted hover:bg-surface-2 lg:hidden"
+        onClick={() => setPaletteOpen(true)}
+        aria-label="Search (Ctrl+K)"
+        className="hidden h-14 w-full items-center gap-3.5 rounded-2xl border border-line bg-surface px-5 text-base text-fg-subtle shadow-[var(--app-shadow)] transition hover:border-fg-subtle/40 hover:text-fg-muted md:flex"
       >
-        <Menu size={20} />
+        <Search size={22} />
+        <span className="flex-1 truncate text-left">Search students, meetings or pages…</span>
+        <kbd className="rounded-md border border-line px-2.5 py-1 text-xs">Ctrl K</kbd>
       </button>
 
-      <h1 className="min-w-0 truncate font-display text-xl font-bold text-navy sm:text-2xl">{title}</h1>
-
-      <div className="ml-auto flex items-center gap-1.5">
+      {/* Right: theme + university logo */}
+      <div className="flex items-center justify-end gap-1.5 sm:gap-3">
         <button
           type="button"
           onClick={() => setPaletteOpen(true)}
-          aria-label="Search (Ctrl+K)"
-          className="flex h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm text-fg-subtle transition hover:border-fg-subtle/40 hover:text-fg-muted sm:w-64"
+          aria-label="Search"
+          className="flex h-10 w-10 items-center justify-center rounded-lg text-fg-muted hover:bg-surface-2 md:hidden"
         >
-          <Search size={16} />
-          <span className="hidden flex-1 text-left sm:inline">Search…</span>
-          <kbd className="hidden rounded border border-line px-1.5 text-[10px] sm:inline">Ctrl K</kbd>
+          <Search size={19} />
         </button>
         <ThemeToggle />
+        {/* White plate in dark mode keeps the blue lettering readable. */}
+        <img
+          src={universityLogo}
+          alt="CHRIST University"
+          draggable={false}
+          className="h-11 w-auto shrink-0 object-contain sm:h-16 dark:rounded-lg dark:bg-white dark:px-2 dark:py-1"
+        />
       </div>
 
       {/* Rendered at <body>: the header's backdrop blur would otherwise trap

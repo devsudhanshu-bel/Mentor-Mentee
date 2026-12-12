@@ -42,7 +42,7 @@ const Profile = () => {
         const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
         if (visible[0]) setActiveSection(visible[0].target.id);
       },
-      { rootMargin: "-90px 0px -55% 0px" }
+      { rootMargin: "-115px 0px -55% 0px" }
     );
     const timer = setTimeout(() => {
       PROFILE_SECTIONS.forEach(([id]) => {
@@ -238,7 +238,7 @@ const Profile = () => {
             <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
               {/* Sticky section menu */}
               <nav aria-label="Profile sections" className="hidden lg:block">
-                <ul className="sticky top-24 space-y-0.5 border-l border-line">
+                <ul className="sticky top-28 space-y-0.5 border-l border-line">
                   {PROFILE_SECTIONS.map(([id, label]) => (
                     <li key={id}>
                       <a
@@ -256,16 +256,16 @@ const Profile = () => {
               </nav>
 
               <div className="min-w-0 space-y-6">
-                <section id="overview" className="grid min-w-0 scroll-mt-24 grid-cols-1 gap-4 xl:grid-cols-12">
+                <section id="overview" className="grid min-w-0 scroll-mt-28 grid-cols-1 gap-4 xl:grid-cols-12">
                   <div className="min-w-0 xl:col-span-5"><MentorProfileCard mentor={mentor} /></div>
                   <div className="min-w-0 xl:col-span-7"><MentoringOverview mentor={mentor} /></div>
                 </section>
-                <section id="professional" className="scroll-mt-24"><ProfessionalInformation mentor={mentor} onSave={handleProfileSave} /></section>
-                <section id="about" className="scroll-mt-24"><AboutMe mentor={mentor} onSave={handleProfileSave} /></section>
-                <section id="social" className="scroll-mt-24"><SocialLinks mentor={mentor} onSave={handleProfileSave} /></section>
-                <section id="expertise" className="scroll-mt-24"><MentoringExpertise mentor={mentor} /></section>
+                <section id="professional" className="scroll-mt-28"><ProfessionalInformation mentor={mentor} onSave={handleProfileSave} /></section>
+                <section id="about" className="scroll-mt-28"><AboutMe mentor={mentor} onSave={handleProfileSave} /></section>
+                <section id="social" className="scroll-mt-28"><SocialLinks mentor={mentor} onSave={handleProfileSave} /></section>
+                <section id="expertise" className="scroll-mt-28"><MentoringExpertise mentor={mentor} /></section>
 
-                <section id="preferences" className="scroll-mt-24 space-y-4 rounded-xl border border-line bg-surface p-5">
+                <section id="preferences" className="scroll-mt-28 space-y-4 rounded-xl border border-line bg-surface p-5">
                   <h2 className="text-base font-semibold text-fg">Preferences</h2>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
