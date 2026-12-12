@@ -24,6 +24,21 @@ const emptySummary = {
   percentage: 0,
 };
 
+const summarizeStudents = (students) => {
+  const present = students.filter((student) => student.status === "PRESENT").length;
+  const absent = students.filter((student) => student.status === "ABSENT").length;
+  const marked = present + absent;
+
+  return {
+    total: students.length,
+    marked,
+    present,
+    absent,
+    unmarked: students.length - marked,
+    percentage: marked ? Math.round((present / marked) * 100) : 0,
+  };
+};
+
 // PRESENT = LEFT + GREEN
 // ABSENT  = RIGHT + RED
 const Toggle = ({ value, onChange, disabled, name }) => {
@@ -92,10 +107,23 @@ export default function MentoringAttendancePanel() {
 
         const payload = response.data?.data ?? response.data;
 
-        setStudents(Array.isArray(payload?.students) ? payload.students : []);
-        setSummary(payload?.summary ?? emptySummary);
-
         const submitted = Boolean(payload?.submitted);
+        const loadedStudents = Array.isArray(payload?.students)
+          ? payload.students
+          : [];
+        const initializedStudents = submitted
+          ? loadedStudents
+          : loadedStudents.map((student) => ({
+              ...student,
+              status: student.status === "ABSENT" ? "ABSENT" : "PRESENT",
+            }));
+
+        setStudents(initializedStudents);
+        setSummary(
+          submitted
+            ? payload?.summary ?? summarizeStudents(initializedStudents)
+            : summarizeStudents(initializedStudents),
+        );
         setIsSubmitted(submitted);
 
         if (submitted) {
@@ -130,30 +158,7 @@ export default function MentoringAttendancePanel() {
         student.id === studentId ? { ...student, status } : student,
       );
 
-      const marked = updated.filter(
-        (student) =>
-          student.status === "PRESENT" || student.status === "ABSENT",
-      );
-
-      const present = marked.filter(
-        (student) => student.status === "PRESENT",
-      ).length;
-
-      const absent = marked.filter(
-        (student) => student.status === "ABSENT",
-      ).length;
-
-      setSummary({
-        total: updated.length,
-        marked: marked.length,
-        present,
-        absent,
-        unmarked: updated.length - marked.length,
-        percentage: marked.length
-          ? Math.round((present / marked.length) * 100)
-          : 0,
-      });
-
+      setSummary(summarizeStudents(updated));
       return updated;
     });
 

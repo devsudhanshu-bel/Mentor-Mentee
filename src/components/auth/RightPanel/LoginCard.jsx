@@ -11,7 +11,7 @@ import {
   Headphones,
 } from "lucide-react";
 
-const LoginCard = ({ onLogin }) => {
+const LoginCard = ({ onLogin, mobile = false }) => {
   //---------------------------------------------------------
   // React Router
   //---------------------------------------------------------
@@ -116,7 +116,7 @@ const LoginCard = ({ onLogin }) => {
 
       {/* Card */}
 
-      <div className="relative z-10 w-full min-w-0 max-w-[448px] rounded-2xl border border-slate-200 bg-white p-5 shadow-xl sm:rounded-3xl sm:p-7 lg:p-8 xl:py-8">
+      <div className={`relative z-10 w-full min-w-0 max-w-[448px] border bg-white shadow-xl ${mobile ? "rounded-[30px] border-white/90 p-6 shadow-[0_18px_45px_rgba(33,69,130,0.12)]" : "rounded-2xl border-slate-200 p-5 sm:rounded-3xl sm:p-7 lg:p-8 xl:py-8"}`}>
         {/* Header */}
 
         <div className="mb-5 flex flex-col items-center sm:mb-6">
