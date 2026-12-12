@@ -1,21 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   User,
   LogOut,
   X,
   PanelLeftClose,
   PanelLeftOpen,
-  Sun,
-  Moon,
-  Monitor,
   ChevronUp,
 } from "lucide-react";
 
 import logo from "../../assets/ai-department-logo.webp";
 import { getMentorProfile } from "../../api/profile.api";
 import authStorage from "../../utils/storage";
-import { useTheme } from "../../utils/theme";
 import DepartmentWordmark from "../common/DepartmentWordmark";
 import { MENTOR_NAV } from "./mentorNav";
 
@@ -30,16 +27,9 @@ const readCollapsed = () => {
   }
 };
 
-const THEME_OPTIONS = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
-];
-
 const MentorSidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { preference, setPreference } = useTheme();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
@@ -153,7 +143,7 @@ const MentorSidebar = () => {
 
         {/* Navigation */}
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-3" aria-label="Mentor navigation">
-          {MENTOR_NAV.map((item) => {
+          {MENTOR_NAV.filter((item) => item.inSidebar !== false).map((item) => {
             const Icon = item.icon;
             const active = isActive(item.path);
 
@@ -167,16 +157,22 @@ const MentorSidebar = () => {
                 className={`group relative flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium transition-colors ${
                   compact ? "justify-center px-0" : "px-3"
                 } ${
-                  active
-                    ? "bg-accent-soft text-accent"
-                    : "text-fg-muted hover:bg-surface-2 hover:text-fg"
+                  active ? "text-accent" : "text-fg-muted hover:bg-surface-2 hover:text-fg"
                 }`}
               >
                 {active && (
-                  <span aria-hidden="true" className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-gold" />
+                  // One shared highlight that glides between items.
+                  <motion.span
+                    layoutId="mentor-nav-active"
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-lg bg-accent-soft"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  >
+                    <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-gold" />
+                  </motion.span>
                 )}
-                <Icon size={18} strokeWidth={active ? 2.2 : 1.8} className="shrink-0" />
-                {!compact && <span className="truncate">{item.title}</span>}
+                <Icon size={18} strokeWidth={active ? 2.2 : 1.8} className="relative shrink-0" />
+                {!compact && <span className="relative truncate">{item.title}</span>}
               </NavLink>
             );
           })}
@@ -212,24 +208,6 @@ const MentorSidebar = () => {
               >
                 <User size={16} /> Profile
               </button>
-
-              <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">Theme</div>
-              <div className="grid grid-cols-3 gap-1 px-1.5 pb-1.5" role="group" aria-label="Theme">
-                {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={preference === value}
-                    onClick={() => setPreference(value)}
-                    className={`flex flex-col items-center gap-1 rounded-lg py-2 text-[11px] font-medium ${
-                      preference === value ? "bg-accent-soft text-accent" : "text-fg-muted hover:bg-surface-2"
-                    }`}
-                  >
-                    <Icon size={15} />
-                    {label}
-                  </button>
-                ))}
-              </div>
 
               <div className="my-1 h-px bg-line" />
               <button
@@ -280,10 +258,20 @@ const MentorSidebar = () => {
               key={item.path}
               to={item.path}
               aria-current={active ? "page" : undefined}
-              className={`flex flex-col items-center gap-0.5 py-2.5 text-[10.5px] font-medium ${active ? "text-accent" : "text-fg-subtle"}`}
+              className={`relative flex flex-col items-center gap-0.5 py-2.5 text-[10.5px] font-medium ${active ? "text-accent" : "text-fg-subtle"}`}
             >
-              <Icon size={20} strokeWidth={active ? 2.2 : 1.8} />
-              {item.short}
+              {active && (
+                <motion.span
+                  layoutId="mentor-tab-active"
+                  aria-hidden="true"
+                  className="absolute inset-x-4 top-0 h-[3px] rounded-b-full bg-gold"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                />
+              )}
+              <motion.span whileTap={{ scale: 0.85 }} className="flex flex-col items-center gap-0.5">
+                <Icon size={20} strokeWidth={active ? 2.2 : 1.8} />
+                {item.short}
+              </motion.span>
             </NavLink>
           );
         })}

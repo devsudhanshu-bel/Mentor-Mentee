@@ -14,5 +14,6 @@ export const MENTOR_NAV = [
   { title: "Meetings", path: "/mentor/meetings", icon: CalendarDays, short: "Meetings" },
   { title: "Discussions", path: "/mentor/discussions", icon: MessageSquare, short: "Chat" },
   { title: "Projects", path: "/mentor/projects", icon: FolderKanban },
-  { title: "Profile", path: "/mentor/profile", icon: User, short: "Me" },
+  // inSidebar: false -> reached from the account menu at the bottom instead.
+  { title: "Profile", path: "/mentor/profile", icon: User, short: "Me", inSidebar: false },
 ];

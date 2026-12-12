@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { getAdapter } from "axios";
 
 import authStorage from "../utils/storage";
 const api = axios.create({
@@ -89,5 +89,82 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+// ==========================================================
+// PAGE-OPEN CACHE (mentor read endpoints)
+// ==========================================================
+//
+// Returning to a page (e.g. the dashboard) re-used to download everything
+// again, which is slow on the test server. GET requests made while a page
+// is opening (within 3 s of a route change) are answered from memory when
+// the same data was fetched in the last 2 minutes. Later requests (refresh
+// buttons, polling) always hit the server and update the memory. Any
+// POST/PUT/PATCH/DELETE clears it, so saved changes show immediately.
+// Identical simultaneous GETs share one request.
+// ==========================================================
+
+const CACHE_TTL_MS = 120_000;
+const PAGE_OPEN_WINDOW_MS = 3_000;
+const CACHEABLE = /^\/mentor\/(students|meetings|dashboard\/(overview|banner)|announcements|mentoring-attendance|profile|overview)\/?(\?|$)/;
+
+const responseCache = new Map();
+const inFlight = new Map();
+let lastRouteChangeAt = Date.now();
+
+export const markRouteChange = () => {
+  lastRouteChangeAt = Date.now();
+};
+
+export const clearApiCache = () => {
+  responseCache.clear();
+};
+
+window.addEventListener("api-cache-clear", clearApiCache);
+
+const baseAdapter = getAdapter(axios.defaults.adapter);
+
+const copy = (response, config) => ({
+  ...response,
+  config,
+  data: typeof structuredClone === "function" ? structuredClone(response.data) : JSON.parse(JSON.stringify(response.data)),
+});
+
+api.defaults.adapter = async (config) => {
+  const method = String(config.method || "get").toLowerCase();
+
+  if (method !== "get") {
+    clearApiCache();
+    return baseAdapter(config);
+  }
+
+  const query = config.params ? `?${new URLSearchParams(config.params)}` : "";
+  const path = `${config.url || ""}${query}`;
+
+  if (!CACHEABLE.test(path)) return baseAdapter(config);
+
+  const key = `${authStorage.getAccessToken() || ""}|${path}`;
+  const cached = responseCache.get(key);
+  const pageOpening = Date.now() - lastRouteChangeAt < PAGE_OPEN_WINDOW_MS;
+
+  if (pageOpening && cached && Date.now() - cached.at < CACHE_TTL_MS) {
+    return copy(cached.response, config);
+  }
+
+  if (inFlight.has(key)) {
+    return copy(await inFlight.get(key), config);
+  }
+
+  const request = baseAdapter(config)
+    .then((response) => {
+      if (response.status >= 200 && response.status < 300) {
+        responseCache.set(key, { at: Date.now(), response });
+      }
+      return response;
+    })
+    .finally(() => inFlight.delete(key));
+
+  inFlight.set(key, request);
+  return copy(await request, config);
+};
 
 export default api;

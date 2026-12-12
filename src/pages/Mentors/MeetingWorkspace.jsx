@@ -170,7 +170,7 @@ Encouraged to participate in upcoming hackathon.`);
     );
   };
     return (
-    <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
+    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-slate-100">
       {/* ================= Header ================= */}
       <div className="border-b border-slate-200 bg-surface px-3 py-4 shadow-sm sm:px-5 lg:px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

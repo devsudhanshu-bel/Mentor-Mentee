@@ -168,7 +168,7 @@ const Overview = () => {
   };
 
   return (
-    <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
+    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-slate-100">
       {/* ================= Sidebar ================= */}
 
       {isAdminRoute ? <AdminSidebar /> : <MentorSidebar />}

@@ -1097,10 +1097,10 @@ const Research = ({ studentId: studentIdProp }) => {
   // --------------------------------------------------------
 
   return (
-    <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
+    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-slate-100">
       {isAdminRoute ? <AdminSidebar /> : <MentorSidebar />}
 
-      <div className="ml-0 min-h-screen w-full min-w-0 overflow-x-hidden lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">
+      <div className="ml-0 min-h-screen w-full min-w-0 overflow-x-clip lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">
         {isAdminRoute ? <AdminHeader /> : <MentorHeader />}
 
         <main className="w-full min-w-0 space-y-4 p-3 sm:space-y-5 sm:p-4 md:p-5 lg:p-6">

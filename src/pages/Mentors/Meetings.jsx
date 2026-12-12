@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { CalendarPlus, ChevronDown, Plus, RefreshCw, Repeat, Zap } from "lucide-react";
+import { motion } from "framer-motion";
 import { useSearchParams } from "react-router-dom";
 
 import MentorSidebar from "../../components/layouts/MentorSidebar";
@@ -731,6 +732,8 @@ const Meetings = () => {
     }
   };
 
+  const isCoarsePointer = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
+
   const [newMenuOpen, setNewMenuOpen] = useState(false);
   const newMenuRef = useRef(null);
 
@@ -1438,7 +1441,7 @@ const Meetings = () => {
 
   return (
     <>
-      <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-bg">
+      <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-bg">
         <MentorSidebar />
 
         <div className="ml-0 min-h-screen w-full min-w-0 overflow-x-clip lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">
@@ -1450,8 +1453,11 @@ const Meetings = () => {
               <div className="inline-flex rounded-lg border border-line bg-surface p-0.5" role="tablist" aria-label="Meetings view">
                 {[["agenda", "Agenda"], ["week", "Week"], ["list", "List"]].map(([value, label]) => (
                   <button key={value} type="button" role="tab" aria-selected={meetingView === value} onClick={() => changeMeetingView(value)}
-                    className={`rounded-md px-3.5 py-1.5 text-sm font-medium transition ${meetingView === value ? "bg-accent-soft text-accent" : "text-fg-muted hover:text-fg"}`}>
-                    {label}
+                    className={`relative rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${meetingView === value ? "text-accent" : "text-fg-muted hover:text-fg"}`}>
+                    {meetingView === value && (
+                      <motion.span layoutId="meetings-view-pill" className="absolute inset-0 rounded-md bg-accent-soft" transition={{ type: "spring", stiffness: 420, damping: 34 }} />
+                    )}
+                    <span className="relative">{label}</span>
                   </button>
                 ))}
               </div>
@@ -1550,6 +1556,23 @@ const Meetings = () => {
               </div>
             ) : (
               <>
+                <motion.div
+                  key={meetingView}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  // Touch: swipe left/right to switch Agenda / Week / List.
+                  drag={isCoarsePointer ? "x" : false}
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.18}
+                  onDragEnd={(_, info) => {
+                    if (Math.abs(info.offset.x) < 70) return;
+                    const order = ["agenda", "week", "list"];
+                    const next = order.indexOf(meetingView) + (info.offset.x < 0 ? 1 : -1);
+                    if (next >= 0 && next < order.length) changeMeetingView(order[next]);
+                  }}
+                  className="space-y-4"
+                >
                 {meetingView === "week" && (
                   <MeetingWeekView meetings={meetings} getStart={getMeetingStart} onOpen={handleViewMeeting} />
                 )}
@@ -1583,6 +1606,7 @@ const Meetings = () => {
                     onRefresh={refreshMeetings}
                   />
                 </div>
+                </motion.div>
 
                 <div className="grid w-full min-w-0 max-w-full grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                   <MeetingSummary

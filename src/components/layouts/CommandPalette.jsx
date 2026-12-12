@@ -113,7 +113,7 @@ const CommandPalette = ({ onClose }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[9000] flex items-start justify-center bg-ink/40 px-4 pt-[12vh] backdrop-blur-[2px]"
+      className="fixed inset-0 z-[9000] flex items-start justify-center px-4 pt-[12vh]"
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
       <div role="dialog" aria-modal="true" aria-label="Search" className="w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">

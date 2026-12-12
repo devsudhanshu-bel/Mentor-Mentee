@@ -130,7 +130,7 @@ export default function MentorProjects() {
   };
 
   return (
-    <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-50">
+    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-slate-50">
       <MentorSidebar />
       <div className="ml-0 min-h-screen w-full min-w-0 overflow-x-clip lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">
         <MentorHeader />

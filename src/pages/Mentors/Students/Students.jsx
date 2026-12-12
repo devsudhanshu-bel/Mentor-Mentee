@@ -11,6 +11,7 @@ import StudentFilters from "../../../components/Mentors/Students/List/StudentFil
 import StudentGridHeader from "../../../components/Mentors/Students/List/StudentGridHeader";
 import StudentCard from "../../../components/Mentors/Students/List/StudentCard";
 import StudentTable from "../../../components/Mentors/Students/List/StudentTable";
+import { Stagger, StaggerItem } from "../../../components/common/Motion";
 
 import api from "../../../api/axios";
 
@@ -233,7 +234,7 @@ const Students = () => {
   // ==========================================================
 
   return (
-    <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-bg">
+    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-bg">
       {/* Sidebar */}
 
       <MentorSidebar />
@@ -396,14 +397,13 @@ const Students = () => {
                 view === "table" ? (
                   <StudentTable students={currentStudents} />
                 ) : (
-                <section className="grid min-w-0 grid-cols-1 items-stretch gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <Stagger key={`${currentPage}-${view}`} className="grid min-w-0 grid-cols-1 items-stretch gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3" gap={0.04}>
                   {currentStudents.map((student) => (
-                    <StudentCard
-                      key={student.assignmentId}
-                      student={student}
-                    />
+                    <StaggerItem key={student.assignmentId} className="h-full">
+                      <StudentCard student={student} />
+                    </StaggerItem>
                   ))}
-                </section>
+                </Stagger>
                 )
               )}
 

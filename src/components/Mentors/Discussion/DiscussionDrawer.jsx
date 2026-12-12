@@ -688,7 +688,7 @@ const DiscussionDrawer = ({
 
   return (
     <div className={variant === "page"
-      ? "flex h-[calc(100dvh-4rem-2rem)] min-h-[480px] w-full flex-col overflow-hidden rounded-xl border border-line bg-surface lg:h-[calc(100dvh-4rem-4rem)]"
+      ? "no-lift flex h-[calc(100dvh-4rem-2rem)] min-h-[480px] w-full flex-col overflow-hidden rounded-xl border border-line bg-surface lg:h-[calc(100dvh-4rem-4rem)]"
       : "fixed inset-x-2 bottom-2 top-2 z-[9998] flex min-h-0 w-auto flex-col overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-2xl sm:inset-x-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[650px] sm:max-h-[calc(100vh-120px)] sm:w-[min(920px,calc(100vw-48px))] sm:rounded-3xl"}>
       {/* Header */}
       <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-surface px-3 sm:h-16 sm:px-6">

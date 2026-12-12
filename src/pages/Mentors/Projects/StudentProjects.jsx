@@ -51,7 +51,7 @@ export default function StudentProjects() {
     finally { setUpdatingId(""); }
   };
 
-  return <div className="min-h-screen w-full overflow-x-hidden bg-slate-50"><MentorSidebar /><div className="min-h-screen min-w-0 w-full lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]"><MentorHeader /><main className="mx-auto w-full max-w-7xl min-w-0 p-3 sm:p-5 md:p-6 lg:p-8">
+  return <div className="min-h-screen w-full overflow-x-clip bg-slate-50"><MentorSidebar /><div className="min-h-screen min-w-0 w-full lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]"><MentorHeader /><main className="mx-auto w-full max-w-7xl min-w-0 p-3 sm:p-5 md:p-6 lg:p-8">
     <button onClick={() => navigate("/mentor/projects")} className="mb-5 inline-flex items-center gap-2 rounded-lg text-xs font-semibold text-slate-600 transition hover:text-indigo-700 sm:text-sm"><ArrowLeft size={17} /> Back to Projects</button>
     <div className="mb-6 flex min-w-0 flex-col gap-4 sm:mb-7 sm:flex-row sm:items-end sm:justify-between"><div><div className="mb-2 flex items-center gap-2 text-xs font-semibold text-indigo-600 sm:text-sm"><FolderKanban size={17} /> Student project portfolio</div><h1 className="break-words text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{studentName}</h1>{registerNumber && <p className="mt-1 text-sm text-slate-500">{registerNumber}</p>}<p className="mt-2 text-xs leading-5 text-slate-500 sm:text-sm">Review assigned work and update project progress.</p></div><button onClick={loadProjects} disabled={loading} className="
                 inline-flex w-full shrink-0 items-center

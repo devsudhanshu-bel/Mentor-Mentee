@@ -31,9 +31,32 @@ import {
 
 const Profile = () => {
   const { preference: themePreference, setPreference: setThemePreference } = useTheme();
-  const [mentor, setMentor] = useState(null);
 
   const [loading, setLoading] = useState(true);
+
+  // Highlight the section currently in view in the sticky menu.
+  const [activeSection, setActiveSection] = useState("overview");
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActiveSection(visible[0].target.id);
+      },
+      { rootMargin: "-90px 0px -55% 0px" }
+    );
+    const timer = setTimeout(() => {
+      PROFILE_SECTIONS.forEach(([id]) => {
+        const element = document.getElementById(id);
+        if (element) observer.observe(element);
+      });
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [loading]);
+  const [mentor, setMentor] = useState(null);
+
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
@@ -174,7 +197,7 @@ const Profile = () => {
 
   return (
     <>
-      <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-bg">
+      <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-bg">
 
         {/* ====================================================
             SIDEBAR
@@ -218,7 +241,13 @@ const Profile = () => {
                 <ul className="sticky top-24 space-y-0.5 border-l border-line">
                   {PROFILE_SECTIONS.map(([id, label]) => (
                     <li key={id}>
-                      <a href={`#${id}`} className="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-sm text-fg-muted hover:border-accent hover:text-fg">
+                      <a
+                        href={`#${id}`}
+                        aria-current={activeSection === id ? "true" : undefined}
+                        className={`-ml-px block border-l-2 py-1.5 pl-4 text-sm transition-colors ${
+                          activeSection === id ? "border-gold font-semibold text-accent" : "border-transparent text-fg-muted hover:border-line hover:text-fg"
+                        }`}
+                      >
                         {label}
                       </a>
                     </li>

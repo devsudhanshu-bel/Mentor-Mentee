@@ -20,6 +20,11 @@ const getToken = () =>
 // =========================================================
 
 async function request(path, options = {}) {
+  // Saving through fetch must also clear the page-open API cache.
+  if (options.method && options.method.toUpperCase() !== "GET") {
+    window.dispatchEvent(new Event("api-cache-clear"));
+  }
+
   const token = getToken();
 
   const headers = {

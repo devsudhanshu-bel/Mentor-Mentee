@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { Menu, Search } from "lucide-react";
 
 import ThemeToggle from "../common/ThemeToggle";
 import CommandPalette from "./CommandPalette";
+import { BackToTop, ScrollProgress } from "../common/Motion";
 
 // Page title from the route (serif display title on the left of the top bar).
 const TITLES = [
@@ -60,7 +62,16 @@ const MentorHeader = () => {
         <ThemeToggle />
       </div>
 
-      {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
+      {/* Rendered at <body>: the header's backdrop blur would otherwise trap
+          fixed-position overlays inside the header strip. */}
+      {createPortal(
+        <>
+          {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
+          <ScrollProgress />
+          <BackToTop />
+        </>,
+        document.body
+      )}
     </header>
   );
 };

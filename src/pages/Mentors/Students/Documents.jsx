@@ -343,7 +343,7 @@ const Documents = () => {
 
   if (!studentId) {
     return (
-      <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
+      <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-slate-100">
         {isAdminRoute ? <AdminSidebar /> : <MentorSidebar />}
 
         <div className="min-h-screen w-full min-w-0 lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">
@@ -371,7 +371,7 @@ const Documents = () => {
   // ==========================================================
 
   return (
-    <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-100">
+    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-slate-100">
       {isAdminRoute ? <AdminSidebar /> : <MentorSidebar />}
 
       <div className="ml-0 min-h-screen w-full min-w-0 lg:ml-[var(--sidebar-w)] lg:w-[calc(100%-var(--sidebar-w))]">

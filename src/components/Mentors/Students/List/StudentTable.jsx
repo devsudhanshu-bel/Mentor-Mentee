@@ -16,7 +16,7 @@ const StudentTable = ({ students = [] }) => {
     navigate(`/mentor/students/${encodeURIComponent(student.studentId)}/overview`);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface">
+    <div className="no-lift overflow-hidden rounded-xl border border-line bg-surface">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
           <thead>

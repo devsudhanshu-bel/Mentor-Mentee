@@ -31,145 +31,154 @@
   --app-gold: #b7791f;
   --app-navy: #13294b;
   --app-ink: #0f172a;
+  --app-glow-1: rgba(183, 121, 31, 0.07);
+  --app-glow-2: rgba(29, 78, 216, 0.06);
+  --app-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -10px rgba(15, 23, 42, 0.10);
+  --app-shadow-hover: 0 2px 4px rgba(15, 23, 42, 0.05), 0 18px 40px -18px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(183, 121, 31, 0.16);
   color-scheme: light;
 }
 
 .dark {
-  --app-bg: #0b1220;
-  --app-surface: #111a2e;
-  --app-surface-2: #16213a;
-  --app-surface-3: #1b2742;
-  --app-line: #22304d;
-  --app-fg: #e6eaf2;
-  --app-fg-muted: #93a1b8;
-  --app-fg-subtle: #8a97ae;
-  --app-accent: #5b8cff;
-  --app-accent-strong: #82a8ff;
-  --app-accent-soft: #17264a;
-  --app-accent-solid: #3563e9;
-  --app-accent-solid-hover: #2d5bd8;
-  --app-gold: #e3b25a;
-  --app-navy: #c9d6f2;
-  --app-ink: #1e293b;
+  /* "Midnight Gold": warm charcoal + university gold, royal blue buttons. */
+  --app-bg: #0e0e11;
+  --app-surface: #16161b;
+  --app-surface-2: #1d1d23;
+  --app-surface-3: #24242b;
+  --app-line: #2c2c35;
+  --app-fg: #ededef;
+  --app-fg-muted: #a3a3b0;
+  --app-fg-subtle: #8e8e9c;
+  --app-accent: #e3b65f;
+  --app-accent-strong: #f0c97a;
+  --app-accent-soft: #2a2416;
+  --app-accent-solid: #3a5bd9;
+  --app-accent-solid-hover: #3557d0;
+  --app-gold: #e3b65f;
+  --app-navy: #ecd3a0;
+  --app-ink: #1d1d23;
+  --app-glow-1: rgba(227, 182, 95, 0.10);
+  --app-glow-2: rgba(58, 91, 217, 0.10);
+  --app-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  --app-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 18px 40px -16px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(227, 182, 95, 0.18);
   color-scheme: dark;
 
-  /* Neutral scales inverted so existing slate/gray classes adapt. */
-  --color-slate-50: #16213a;  --color-gray-50: #16213a;
-  --color-slate-100: #1b2742; --color-gray-100: #1b2742;
-  --color-slate-200: #22304d; --color-gray-200: #22304d;
-  --color-slate-300: #2e3d5c; --color-gray-300: #2e3d5c;
-  --color-slate-400: #6b7a95; --color-gray-400: #6b7a95;
-  --color-slate-500: #93a1b8; --color-gray-500: #93a1b8;
-  --color-slate-600: #a9b5c8; --color-gray-600: #a9b5c8;
-  --color-slate-700: #c3cddb; --color-gray-700: #c3cddb;
-  --color-slate-800: #dbe2ec; --color-gray-800: #dbe2ec;
-  --color-slate-900: #e6eaf2; --color-gray-900: #e6eaf2;
-  --color-slate-950: #f1f4f9; --color-gray-950: #f1f4f9;
+  /* Neutral scales: warm charcoal so existing slate/gray classes adapt. */
+  --color-slate-50: #1d1d23;  --color-gray-50: #1d1d23;
+  --color-slate-100: #222229; --color-gray-100: #222229;
+  --color-slate-200: #2c2c35; --color-gray-200: #2c2c35;
+  --color-slate-300: #3a3a45; --color-gray-300: #3a3a45;
+  --color-slate-400: #77778a; --color-gray-400: #77778a;
+  --color-slate-500: #9a9aa8; --color-gray-500: #9a9aa8;
+  --color-slate-600: #b0b0bc; --color-gray-600: #b0b0bc;
+  --color-slate-700: #c8c8d2; --color-gray-700: #c8c8d2;
+  --color-slate-800: #dcdce3; --color-gray-800: #dcdce3;
+  --color-slate-900: #ededef; --color-gray-900: #ededef;
+  --color-slate-950: #f5f5f7; --color-gray-950: #f5f5f7;
 
   /* Accent (blue) tuned for dark backgrounds. */
-  --color-blue-50: #17264a;
-  --color-blue-100: #1c2f5c;
-  --color-blue-200: #253c73;
-  --color-blue-300: #3554a0;
-  --color-blue-600: #3563e9; /* button backgrounds (white text 5.1:1) */
-  --color-blue-700: #2d5bd8;
+  --color-blue-50: #1a1f33;
+  --color-blue-100: #1f2640;
+  --color-blue-200: #29335a;
+  --color-blue-300: #3a4a85;
+  --color-blue-600: #3a5bd9; /* button backgrounds (white text 5.7:1) */
+  --color-blue-700: #3557d0;
   --color-blue-800: #a9c3ff;
   --color-blue-900: #cfdcff;
 
   /* Status/tint scales: light tints become dark tints, dark text becomes light. */
-  --color-red-50: color-mix(in oklab, var(--color-red-500) 14%, #0b1220);
-  --color-red-100: color-mix(in oklab, var(--color-red-500) 22%, #0b1220);
-  --color-red-200: color-mix(in oklab, var(--color-red-500) 34%, #0b1220);
+  --color-red-50: color-mix(in oklab, var(--color-red-500) 14%, #0e0e11);
+  --color-red-100: color-mix(in oklab, var(--color-red-500) 22%, #0e0e11);
+  --color-red-200: color-mix(in oklab, var(--color-red-500) 34%, #0e0e11);
   --color-red-700: var(--color-red-300);
   --color-red-800: color-mix(in oklab, var(--color-red-300) 70%, white);
   --color-red-900: color-mix(in oklab, var(--color-red-300) 45%, white);
-  --color-orange-50: color-mix(in oklab, var(--color-orange-500) 14%, #0b1220);
-  --color-orange-100: color-mix(in oklab, var(--color-orange-500) 22%, #0b1220);
-  --color-orange-200: color-mix(in oklab, var(--color-orange-500) 34%, #0b1220);
+  --color-orange-50: color-mix(in oklab, var(--color-orange-500) 14%, #0e0e11);
+  --color-orange-100: color-mix(in oklab, var(--color-orange-500) 22%, #0e0e11);
+  --color-orange-200: color-mix(in oklab, var(--color-orange-500) 34%, #0e0e11);
   --color-orange-700: var(--color-orange-300);
   --color-orange-800: color-mix(in oklab, var(--color-orange-300) 70%, white);
   --color-orange-900: color-mix(in oklab, var(--color-orange-300) 45%, white);
-  --color-amber-50: color-mix(in oklab, var(--color-amber-500) 14%, #0b1220);
-  --color-amber-100: color-mix(in oklab, var(--color-amber-500) 22%, #0b1220);
-  --color-amber-200: color-mix(in oklab, var(--color-amber-500) 34%, #0b1220);
+  --color-amber-50: color-mix(in oklab, var(--color-amber-500) 14%, #0e0e11);
+  --color-amber-100: color-mix(in oklab, var(--color-amber-500) 22%, #0e0e11);
+  --color-amber-200: color-mix(in oklab, var(--color-amber-500) 34%, #0e0e11);
   --color-amber-700: var(--color-amber-300);
   --color-amber-800: color-mix(in oklab, var(--color-amber-300) 70%, white);
   --color-amber-900: color-mix(in oklab, var(--color-amber-300) 45%, white);
-  --color-yellow-50: color-mix(in oklab, var(--color-yellow-500) 14%, #0b1220);
-  --color-yellow-100: color-mix(in oklab, var(--color-yellow-500) 22%, #0b1220);
-  --color-yellow-200: color-mix(in oklab, var(--color-yellow-500) 34%, #0b1220);
+  --color-yellow-50: color-mix(in oklab, var(--color-yellow-500) 14%, #0e0e11);
+  --color-yellow-100: color-mix(in oklab, var(--color-yellow-500) 22%, #0e0e11);
+  --color-yellow-200: color-mix(in oklab, var(--color-yellow-500) 34%, #0e0e11);
   --color-yellow-700: var(--color-yellow-300);
   --color-yellow-800: color-mix(in oklab, var(--color-yellow-300) 70%, white);
   --color-yellow-900: color-mix(in oklab, var(--color-yellow-300) 45%, white);
-  --color-lime-50: color-mix(in oklab, var(--color-lime-500) 14%, #0b1220);
-  --color-lime-100: color-mix(in oklab, var(--color-lime-500) 22%, #0b1220);
-  --color-lime-200: color-mix(in oklab, var(--color-lime-500) 34%, #0b1220);
+  --color-lime-50: color-mix(in oklab, var(--color-lime-500) 14%, #0e0e11);
+  --color-lime-100: color-mix(in oklab, var(--color-lime-500) 22%, #0e0e11);
+  --color-lime-200: color-mix(in oklab, var(--color-lime-500) 34%, #0e0e11);
   --color-lime-700: var(--color-lime-300);
   --color-lime-800: color-mix(in oklab, var(--color-lime-300) 70%, white);
   --color-lime-900: color-mix(in oklab, var(--color-lime-300) 45%, white);
-  --color-green-50: color-mix(in oklab, var(--color-green-500) 14%, #0b1220);
-  --color-green-100: color-mix(in oklab, var(--color-green-500) 22%, #0b1220);
-  --color-green-200: color-mix(in oklab, var(--color-green-500) 34%, #0b1220);
+  --color-green-50: color-mix(in oklab, var(--color-green-500) 14%, #0e0e11);
+  --color-green-100: color-mix(in oklab, var(--color-green-500) 22%, #0e0e11);
+  --color-green-200: color-mix(in oklab, var(--color-green-500) 34%, #0e0e11);
   --color-green-700: var(--color-green-300);
   --color-green-800: color-mix(in oklab, var(--color-green-300) 70%, white);
   --color-green-900: color-mix(in oklab, var(--color-green-300) 45%, white);
-  --color-emerald-50: color-mix(in oklab, var(--color-emerald-500) 14%, #0b1220);
-  --color-emerald-100: color-mix(in oklab, var(--color-emerald-500) 22%, #0b1220);
-  --color-emerald-200: color-mix(in oklab, var(--color-emerald-500) 34%, #0b1220);
+  --color-emerald-50: color-mix(in oklab, var(--color-emerald-500) 14%, #0e0e11);
+  --color-emerald-100: color-mix(in oklab, var(--color-emerald-500) 22%, #0e0e11);
+  --color-emerald-200: color-mix(in oklab, var(--color-emerald-500) 34%, #0e0e11);
   --color-emerald-700: var(--color-emerald-300);
   --color-emerald-800: color-mix(in oklab, var(--color-emerald-300) 70%, white);
   --color-emerald-900: color-mix(in oklab, var(--color-emerald-300) 45%, white);
-  --color-teal-50: color-mix(in oklab, var(--color-teal-500) 14%, #0b1220);
-  --color-teal-100: color-mix(in oklab, var(--color-teal-500) 22%, #0b1220);
-  --color-teal-200: color-mix(in oklab, var(--color-teal-500) 34%, #0b1220);
+  --color-teal-50: color-mix(in oklab, var(--color-teal-500) 14%, #0e0e11);
+  --color-teal-100: color-mix(in oklab, var(--color-teal-500) 22%, #0e0e11);
+  --color-teal-200: color-mix(in oklab, var(--color-teal-500) 34%, #0e0e11);
   --color-teal-700: var(--color-teal-300);
   --color-teal-800: color-mix(in oklab, var(--color-teal-300) 70%, white);
   --color-teal-900: color-mix(in oklab, var(--color-teal-300) 45%, white);
-  --color-cyan-50: color-mix(in oklab, var(--color-cyan-500) 14%, #0b1220);
-  --color-cyan-100: color-mix(in oklab, var(--color-cyan-500) 22%, #0b1220);
-  --color-cyan-200: color-mix(in oklab, var(--color-cyan-500) 34%, #0b1220);
+  --color-cyan-50: color-mix(in oklab, var(--color-cyan-500) 14%, #0e0e11);
+  --color-cyan-100: color-mix(in oklab, var(--color-cyan-500) 22%, #0e0e11);
+  --color-cyan-200: color-mix(in oklab, var(--color-cyan-500) 34%, #0e0e11);
   --color-cyan-700: var(--color-cyan-300);
   --color-cyan-800: color-mix(in oklab, var(--color-cyan-300) 70%, white);
   --color-cyan-900: color-mix(in oklab, var(--color-cyan-300) 45%, white);
-  --color-sky-50: color-mix(in oklab, var(--color-sky-500) 14%, #0b1220);
-  --color-sky-100: color-mix(in oklab, var(--color-sky-500) 22%, #0b1220);
-  --color-sky-200: color-mix(in oklab, var(--color-sky-500) 34%, #0b1220);
+  --color-sky-50: color-mix(in oklab, var(--color-sky-500) 14%, #0e0e11);
+  --color-sky-100: color-mix(in oklab, var(--color-sky-500) 22%, #0e0e11);
+  --color-sky-200: color-mix(in oklab, var(--color-sky-500) 34%, #0e0e11);
   --color-sky-700: var(--color-sky-300);
   --color-sky-800: color-mix(in oklab, var(--color-sky-300) 70%, white);
   --color-sky-900: color-mix(in oklab, var(--color-sky-300) 45%, white);
-  --color-indigo-50: color-mix(in oklab, var(--color-indigo-500) 14%, #0b1220);
-  --color-indigo-100: color-mix(in oklab, var(--color-indigo-500) 22%, #0b1220);
-  --color-indigo-200: color-mix(in oklab, var(--color-indigo-500) 34%, #0b1220);
+  --color-indigo-50: color-mix(in oklab, var(--color-indigo-500) 14%, #0e0e11);
+  --color-indigo-100: color-mix(in oklab, var(--color-indigo-500) 22%, #0e0e11);
+  --color-indigo-200: color-mix(in oklab, var(--color-indigo-500) 34%, #0e0e11);
   --color-indigo-700: var(--color-indigo-300);
   --color-indigo-800: color-mix(in oklab, var(--color-indigo-300) 70%, white);
   --color-indigo-900: color-mix(in oklab, var(--color-indigo-300) 45%, white);
-  --color-violet-50: color-mix(in oklab, var(--color-violet-500) 14%, #0b1220);
-  --color-violet-100: color-mix(in oklab, var(--color-violet-500) 22%, #0b1220);
-  --color-violet-200: color-mix(in oklab, var(--color-violet-500) 34%, #0b1220);
+  --color-violet-50: color-mix(in oklab, var(--color-violet-500) 14%, #0e0e11);
+  --color-violet-100: color-mix(in oklab, var(--color-violet-500) 22%, #0e0e11);
+  --color-violet-200: color-mix(in oklab, var(--color-violet-500) 34%, #0e0e11);
   --color-violet-700: var(--color-violet-300);
   --color-violet-800: color-mix(in oklab, var(--color-violet-300) 70%, white);
   --color-violet-900: color-mix(in oklab, var(--color-violet-300) 45%, white);
-  --color-purple-50: color-mix(in oklab, var(--color-purple-500) 14%, #0b1220);
-  --color-purple-100: color-mix(in oklab, var(--color-purple-500) 22%, #0b1220);
-  --color-purple-200: color-mix(in oklab, var(--color-purple-500) 34%, #0b1220);
+  --color-purple-50: color-mix(in oklab, var(--color-purple-500) 14%, #0e0e11);
+  --color-purple-100: color-mix(in oklab, var(--color-purple-500) 22%, #0e0e11);
+  --color-purple-200: color-mix(in oklab, var(--color-purple-500) 34%, #0e0e11);
   --color-purple-700: var(--color-purple-300);
   --color-purple-800: color-mix(in oklab, var(--color-purple-300) 70%, white);
   --color-purple-900: color-mix(in oklab, var(--color-purple-300) 45%, white);
-  --color-fuchsia-50: color-mix(in oklab, var(--color-fuchsia-500) 14%, #0b1220);
-  --color-fuchsia-100: color-mix(in oklab, var(--color-fuchsia-500) 22%, #0b1220);
-  --color-fuchsia-200: color-mix(in oklab, var(--color-fuchsia-500) 34%, #0b1220);
+  --color-fuchsia-50: color-mix(in oklab, var(--color-fuchsia-500) 14%, #0e0e11);
+  --color-fuchsia-100: color-mix(in oklab, var(--color-fuchsia-500) 22%, #0e0e11);
+  --color-fuchsia-200: color-mix(in oklab, var(--color-fuchsia-500) 34%, #0e0e11);
   --color-fuchsia-700: var(--color-fuchsia-300);
   --color-fuchsia-800: color-mix(in oklab, var(--color-fuchsia-300) 70%, white);
   --color-fuchsia-900: color-mix(in oklab, var(--color-fuchsia-300) 45%, white);
-  --color-pink-50: color-mix(in oklab, var(--color-pink-500) 14%, #0b1220);
-  --color-pink-100: color-mix(in oklab, var(--color-pink-500) 22%, #0b1220);
-  --color-pink-200: color-mix(in oklab, var(--color-pink-500) 34%, #0b1220);
+  --color-pink-50: color-mix(in oklab, var(--color-pink-500) 14%, #0e0e11);
+  --color-pink-100: color-mix(in oklab, var(--color-pink-500) 22%, #0e0e11);
+  --color-pink-200: color-mix(in oklab, var(--color-pink-500) 34%, #0e0e11);
   --color-pink-700: var(--color-pink-300);
   --color-pink-800: color-mix(in oklab, var(--color-pink-300) 70%, white);
   --color-pink-900: color-mix(in oklab, var(--color-pink-300) 45%, white);
-  --color-rose-50: color-mix(in oklab, var(--color-rose-500) 14%, #0b1220);
-  --color-rose-100: color-mix(in oklab, var(--color-rose-500) 22%, #0b1220);
-  --color-rose-200: color-mix(in oklab, var(--color-rose-500) 34%, #0b1220);
+  --color-rose-50: color-mix(in oklab, var(--color-rose-500) 14%, #0e0e11);
+  --color-rose-100: color-mix(in oklab, var(--color-rose-500) 22%, #0e0e11);
+  --color-rose-200: color-mix(in oklab, var(--color-rose-500) 34%, #0e0e11);
   --color-rose-700: var(--color-rose-300);
   --color-rose-800: color-mix(in oklab, var(--color-rose-300) 70%, white);
   --color-rose-900: color-mix(in oklab, var(--color-rose-300) 45%, white);
@@ -198,6 +207,11 @@
 
 body {
   background-color: var(--app-bg);
+  /* Ambient glow (gold top-left, blue top-right) so pages are not flat. */
+  background-image:
+    radial-gradient(900px 480px at 12% -10%, var(--app-glow-1), transparent 60%),
+    radial-gradient(800px 420px at 95% -5%, var(--app-glow-2), transparent 60%);
+  background-attachment: fixed;
   color: var(--app-fg);
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
@@ -247,3 +261,24 @@ input[type="number"] {
   to { opacity: 1; transform: none; }
 }
 body.mentor-shell main { animation: mentor-page-in 180ms ease-out; }
+
+/* Depth instead of flat outlined boxes: soft layered shadow on mentor cards,
+   gentle lift on hover. Applies to the rounded surface cards used everywhere. */
+body.mentor-shell main :where(.rounded-xl, .rounded-2xl, .rounded-3xl):where(.bg-surface):not(.fixed, .no-lift) {
+  box-shadow: var(--app-shadow);
+  transition: box-shadow 220ms ease, transform 220ms ease, border-color 220ms ease;
+}
+@media (hover: hover) {
+  body.mentor-shell main :where(.rounded-xl, .rounded-2xl, .rounded-3xl):where(.bg-surface):not(.fixed, .no-lift, :has(.rounded-xl, .rounded-2xl)):hover {
+    box-shadow: var(--app-shadow-hover);
+    transform: translateY(-2px);
+  }
+}
+/* Page backgrounds were set per page; let the ambient glow show through. */
+body.mentor-shell .bg-bg { background-color: transparent; }
+
+/* Tactile press feedback on mentor buttons/links. */
+body.mentor-shell :where(button, a[role="menuitem"], [role="tab"]):not(:disabled):active {
+  transform: scale(0.97);
+}
+body.mentor-shell :where(button) { transition: transform 120ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease; }

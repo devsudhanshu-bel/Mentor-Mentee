@@ -43,7 +43,7 @@ const MeetingWeekView = ({ meetings = [], getStart, onOpen }) => {
   const label = `${days[0].toLocaleDateString("en-IN", { day: "numeric", month: "short" })} – ${days[6].toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`;
 
   return (
-    <section className="rounded-xl border border-line bg-surface">
+    <section className="no-lift rounded-xl border border-line bg-surface">
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
         <div className="text-sm font-semibold text-fg">{label}</div>
         <div className="flex items-center gap-1">

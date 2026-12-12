@@ -291,7 +291,7 @@ const Academics = ({
   // --------------------------------------------------------
 
   return (
-    <div className="min-h-screen w-full min-w-0 overflow-x-hidden bg-[#EEF4F9]">
+    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-[#EEF4F9]">
       {/* SIDEBAR */}
       {isAdminRoute ? <AdminSidebar /> : <MentorSidebar />}
 
