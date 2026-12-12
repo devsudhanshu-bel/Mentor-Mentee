@@ -10,9 +10,8 @@ import {
 
 import Sidebar from "../components/layouts/Sidebar";
 import Header from "../components/layouts/Header";
-import DateRangePicker, {
-  formatDateRange,
-} from "../components/common/DateRangePicker";
+import DateRangePicker from "../components/common/DateRangePicker";
+import { formatDateRange } from "../utils/dateRange";
 import authStorage from "../utils/storage";
 
 const LEAVE_TYPES = [
