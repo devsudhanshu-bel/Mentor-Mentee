@@ -1,5 +1,10 @@
+
 import { useEffect, useState } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import {
+  NavLink,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 
 import logo from "../../assets/ai-department-logo.webp";
 import studentProjectsApi from "../../api/studentProjects.api";
@@ -10,7 +15,6 @@ import {
   User,
   GraduationCap,
   ClipboardCheck,
-  CalendarPlus,
   Users,
   Briefcase,
   FolderKanban,
@@ -37,11 +41,6 @@ const menuItems = [
   { title: "Profile", path: "/student/profile", icon: User },
   { title: "Academics", path: "/student/academics", icon: GraduationCap },
   { title: "Attendance", path: "/student/attendance", icon: ClipboardCheck },
-  {
-    title: "Leave Intimation",
-    path: "/student/leave-intimation",
-    icon: CalendarPlus,
-  },
   { title: "Mentor & Meetings", path: "/student/mentor-meetings", icon: Users },
   { title: "Projects", path: "/student/projects", icon: FolderKanban },
   { title: "Internships", path: "/student/internships", icon: Briefcase },
@@ -124,7 +123,10 @@ const Sidebar = () => {
 
     refreshUnreadProjects();
 
-    const intervalId = window.setInterval(refreshUnreadProjects, 30000);
+    const intervalId = window.setInterval(
+      refreshUnreadProjects,
+      30000
+    );
 
     const onFocus = () => refreshUnreadProjects();
     const onProjectsRead = () => refreshUnreadProjects();
@@ -137,7 +139,10 @@ const Sidebar = () => {
       window.clearInterval(intervalId);
 
       window.removeEventListener("focus", onFocus);
-      window.removeEventListener("student-projects-read", onProjectsRead);
+      window.removeEventListener(
+        "student-projects-read",
+        onProjectsRead
+      );
     };
   }, [location.pathname]);
 
@@ -193,18 +198,9 @@ const Sidebar = () => {
     try {
       await logout();
     } catch (error) {
-      console.error(
-        "Logout request failed:",
-        error.response?.data?.message || error.message,
-      );
+      console.error("Logout request failed:", error.response?.data?.message || error.message);
     } finally {
-      [
-        "accessToken",
-        "refreshToken",
-        "user",
-        "userRole",
-        "isAuthenticated",
-      ].forEach((key) => authStorage.removeItem(key));
+      ["accessToken", "refreshToken", "user", "userRole", "isAuthenticated"].forEach((key) => authStorage.removeItem(key));
       navigate("/login", { replace: true });
     }
   };
@@ -221,7 +217,8 @@ const Sidebar = () => {
 
   const role = formatRole(user?.role);
 
-  const initial = fullName.trim().charAt(0).toUpperCase() || "S";
+  const initial =
+    fullName.trim().charAt(0).toUpperCase() || "S";
 
   // ========================================================
   // LOGO HEADER
@@ -236,7 +233,8 @@ const Sidebar = () => {
         border-b border-gray-100
         px-4
         ${mobile ? "relative" : ""}
-      `}>
+      `}
+    >
       <img
         src={logo}
         alt="Department of Artificial Intelligence, CHRIST University"
@@ -260,7 +258,8 @@ const Sidebar = () => {
             transition
             hover:bg-slate-100
             hover:text-blue-600
-          ">
+          "
+        >
           <X size={21} />
         </button>
       )}
@@ -272,8 +271,7 @@ const Sidebar = () => {
   // ========================================================
 
   const renderNavigation = () => (
-    <nav
-      className="
+    <nav className="
       scrollbar-thin
       flex-1
       space-y-1.5
@@ -305,16 +303,15 @@ const Sidebar = () => {
                   ? "bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-200"
                   : "text-gray-600 hover:bg-slate-100"
               }
-            `}>
+            `}
+          >
             {active && (
-              <div
-                className="
+              <div className="
                 absolute left-0 top-1/2
                 h-8 w-1
                 -translate-y-1/2
                 rounded-r-full bg-white
-              "
-              />
+              " />
             )}
 
             <div className="flex min-w-0 items-center gap-3">
@@ -331,23 +328,24 @@ const Sidebar = () => {
                       ? "bg-white/20"
                       : "group-hover:bg-white group-hover:shadow-md"
                   }
-                `}>
+                `}
+              >
                 <Icon size={19} />
               </div>
 
-              <span
-                className="
+              <span className="
                 text-[13px] font-medium
                 sm:text-[14px]
               ">
                 {item.title}
               </span>
 
-              {item.path === "/student/projects" && unreadProjects > 0 && (
-                <span
-                  aria-label={`${unreadProjects} unread project assignments`}
-                  title={`${unreadProjects} new project${unreadProjects === 1 ? "" : "s"}`}
-                  className={`
+              {item.path === "/student/projects" &&
+                unreadProjects > 0 && (
+                  <span
+                    aria-label={`${unreadProjects} unread project assignments`}
+                    title={`${unreadProjects} new project${unreadProjects === 1 ? "" : "s"}`}
+                    className={`
                       ml-auto inline-flex min-w-5
                       items-center justify-center
                       rounded-full px-1.5 py-0.5
@@ -358,10 +356,11 @@ const Sidebar = () => {
                           ? "bg-white text-indigo-700"
                           : "bg-red-500 text-white"
                       }
-                    `}>
-                  {unreadProjects > 99 ? "99+" : unreadProjects}
-                </span>
-              )}
+                    `}
+                  >
+                    {unreadProjects > 99 ? "99+" : unreadProjects}
+                  </span>
+                )}
             </div>
 
             <ChevronRight
@@ -386,21 +385,17 @@ const Sidebar = () => {
   // ========================================================
 
   const renderUserProfile = () => (
-    <div
-      className="
+    <div className="
       shrink-0
       border-t border-gray-100
       bg-white p-3
     ">
       <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 lg:hidden">
-        <span className="whitespace-nowrap text-xs font-medium text-slate-600">
-          Font size
-        </span>
+        <span className="whitespace-nowrap text-xs font-medium text-slate-600">Font size</span>
         <FontSizeSettings compact />
       </div>
 
-      <div
-        className="
+      <div className="
         rounded-2xl
         border border-gray-200
         bg-gradient-to-br from-white to-slate-50
@@ -408,12 +403,8 @@ const Sidebar = () => {
         transition-all duration-300
         hover:shadow-lg
       ">
-        <NavLink
-          to="/student/profile"
-          onClick={() => setMobileOpen(false)}
-          className="flex items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <div
-            className="
+        <NavLink to="/student/profile" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <div className="
             flex h-11 w-11 shrink-0
             items-center justify-center
             rounded-xl
@@ -425,8 +416,7 @@ const Sidebar = () => {
           </div>
 
           <div className="min-w-0 flex-1">
-            <h3
-              className="
+            <h3 className="
               truncate text-[13px] font-semibold
               text-gray-900
               sm:text-sm
@@ -434,8 +424,7 @@ const Sidebar = () => {
               {fullName}
             </h3>
 
-            <p
-              className="
+            <p className="
               mt-0.5 text-[11px] font-medium
               text-gray-500
               sm:text-xs
@@ -459,7 +448,8 @@ const Sidebar = () => {
             transition-all duration-300
             hover:bg-red-500 hover:text-white
             sm:text-sm
-          ">
+          "
+        >
           <LogOut size={17} />
           Logout
         </button>
@@ -536,8 +526,13 @@ const Sidebar = () => {
           transition-transform duration-300 ease-in-out
           lg:hidden
 
-          ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
-        `}>
+          ${
+            mobileOpen
+              ? "translate-x-0"
+              : "-translate-x-full"
+          }
+        `}
+      >
         {renderLogo(true)}
 
         {/* NAVIGATION AND PROFILE */}
@@ -549,8 +544,7 @@ const Sidebar = () => {
           DESKTOP SIDEBAR
       ================================================== */}
 
-      <aside
-        className="
+      <aside className="
         fixed bottom-0 left-0 top-0
         z-50
         hidden w-[290px]
