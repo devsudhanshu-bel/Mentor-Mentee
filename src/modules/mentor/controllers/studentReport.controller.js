@@ -5,13 +5,13 @@ import asyncHandler from "../../../utils/asyncHandler.js";
 import studentReportService from "../services/studentReport.service.js";
 
 const C = {
-  navy: "#173B72",
-  blue: "#2563EB",
-  lightBlue: "#EFF6FF",
-  paleBlue: "#F8FAFC",
-  border: "#DCE5F1",
+  navy: "#123B70",
+  blue: "#123B70",
+  lightBlue: "#EAF1F8",
+  paleBlue: "#F7FAFD",
+  border: "#D8E2EE",
   text: "#243247",
-  muted: "#64748B",
+  muted: "#52657A",
   white: "#FFFFFF",
   green: "#15803D",
   lightGreen: "#F0FDF4",
