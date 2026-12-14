@@ -530,12 +530,17 @@ class AcademicService {
   // ========================================================
   // SAVE SEMESTER
   //
-  // Academics DOES NOT create subject structure.
+  // Academics and Attendance are independent.
   //
-  // Attendance is responsible for creating subjects,
-  // credits and attendance.
-  //
-  // This method only updates academic marks.
+  // - If Attendance already created the semester/subjects,
+  //   marks are added to those subjects (matched by id,
+  //   course code or course name). Attendance fields are
+  //   never touched.
+  // - If Attendance has not been filled yet, Academics
+  //   creates the semester and the subjects itself
+  //   (course code, course name, credits). Attendance can
+  //   be filled later and merges into the same subjects
+  //   by course code / name.
   // ========================================================
 
   async saveSemester(userId, body) {
@@ -571,87 +576,219 @@ class AcademicService {
       },
     });
 
-    if (!existingSemester) {
-      throw new ApiError(
-        404,
-        "Academic semester not found. Please enter attendance/subject details first.",
-      );
-    }
+    const existingSubjects = existingSemester?.subjects || [];
 
     /*
-     * Build academic marks ONLY.
+     * Resolve every incoming subject to either an existing
+     * DB subject (marks update) or a new subject to create.
      */
 
-    const academicSubjects = body.subjects.map((subject) => {
-      if (!subject?.id) {
+    const seenKeys = new Set();
+
+    const academicSubjects = body.subjects.map((subject, index) => {
+      const label = `subject ${index + 1}`;
+
+      let existing = null;
+      let newSubject = null;
+      let creditsToFill;
+
+      if (subject?.id) {
+        existing = existingSubjects.find((item) => item.id === subject.id);
+
+        if (!existing) {
+          throw new ApiError(
+            400,
+            `Subject ${subject.id} does not belong to this semester.`,
+          );
+        }
+      } else {
+        const courseCode = String(subject?.courseCode ?? "")
+          .trim()
+          .toUpperCase();
+
+        const courseName = String(subject?.courseName ?? "").trim();
+
+        if (!courseCode) {
+          throw new ApiError(400, `Course code is required for ${label}.`);
+        }
+
+        if (courseCode.length > 64) {
+          throw new ApiError(400, "Course code must be 64 characters or fewer.");
+        }
+
+        if (!courseName) {
+          throw new ApiError(400, `Course name is required for ${label}.`);
+        }
+
+        const credits = Number(subject?.credits);
+
+        if (!Number.isInteger(credits) || credits < 0 || credits > 60) {
+          throw new ApiError(
+            400,
+            `Credits for ${courseCode} must be a whole number between 0 and 60.`,
+          );
+        }
+
+        existing =
+          existingSubjects.find(
+            (item) => item.courseCode?.trim().toUpperCase() === courseCode,
+          ) ||
+          existingSubjects.find(
+            (item) =>
+              item.courseName?.trim().toLowerCase() === courseName.toLowerCase(),
+          ) ||
+          null;
+
+        if (existing) {
+          // Attendance creates subjects with 0 credits when it
+          // does not know them: fill them from Academics.
+          if (!(Number(existing.credits) > 0) && credits > 0) {
+            creditsToFill = credits;
+          }
+        } else {
+          newSubject = { courseCode, courseName, credits };
+        }
+      }
+
+      const key = existing
+        ? `id:${existing.id}`
+        : `code:${newSubject.courseCode}`;
+
+      if (seenKeys.has(key)) {
         throw new ApiError(
           400,
-          "Subject ID is required when entering academic marks.",
+          `Duplicate subject: ${existing?.courseCode || newSubject.courseCode}`,
         );
       }
 
-      const existing = existingSemester.subjects.find(
-        (item) => item.id === subject.id,
-      );
-
-      if (!existing) {
-        throw new ApiError(
-          400,
-          `Subject ${subject.id} does not belong to this semester.`,
-        );
-      }
+      seenKeys.add(key);
 
       return {
         existing,
+
+        newSubject,
+
+        creditsToFill,
 
         marks: normaliseAcademicMarks(subject),
       };
     });
 
-    /*
-     * Merge DB subject information with
-     * academic marks.
-     *
-     * Credits ALWAYS come from DB.
-     */
-
-    const calculationSubjects = existingSemester.subjects.map((existing) => {
-      const incoming = academicSubjects.find(
-        (item) => item.existing.id === existing.id,
-      );
-
-      const marks = incoming?.marks;
-
-      return {
-        ...existing,
-
-        cia1: marks?.cia1 ?? existing.cia1,
-
-        mse: marks?.mse ?? existing.mse,
-
-        cia3: marks?.cia3 ?? existing.cia3,
-
-        ese: marks?.ese ?? existing.ese,
-
-        totalMarksObtained:
-          marks?.totalMarksObtained ?? existing.totalMarksObtained,
-
-        grade: marks?.grade ?? existing.grade,
-
-        gradePoint: marks?.gradePoint ?? existing.gradePoint,
-      };
-    });
-
-    const calculated = calculateSemester(calculationSubjects);
-
     const result = await hodPrisma.$transaction(async (tx) => {
+      // --------------------------------------------
+      // CREATE SEMESTER IF ATTENDANCE HAS NOT
+      // --------------------------------------------
+
+      let semester = existingSemester;
+
+      if (!semester) {
+        semester = await tx.academic_semesters.create({
+          data: {
+            id: crypto.randomUUID(),
+
+            studentId: student.id,
+
+            semesterNumber,
+
+            status: "LOCKED",
+
+            entryStatus: "DRAFT",
+
+            totalCredits: 0,
+
+            creditsEarned: 0,
+
+            backlogs: 0,
+
+            createdAt: new Date(),
+
+            updatedAt: new Date(),
+          },
+        });
+      }
+
+      // --------------------------------------------
+      // WRITE ACADEMIC MARKS
+      //
+      // Attendance fields (attendance, classesHeld,
+      // classesAttended) are never written here.
+      // --------------------------------------------
+
+      for (const item of academicSubjects) {
+        const marks = {
+          cia1: item.marks.cia1,
+
+          cia2: null,
+
+          mse: item.marks.mse,
+
+          cia3: item.marks.cia3,
+
+          ese: item.marks.ese,
+
+          maximumMarks: item.marks.maximumMarks,
+
+          totalMarksObtained: item.marks.totalMarksObtained,
+
+          grade: item.marks.grade,
+
+          gradePoint: item.marks.gradePoint,
+        };
+
+        if (item.existing) {
+          await tx.academic_subjects.update({
+            where: {
+              id: item.existing.id,
+            },
+
+            data: {
+              ...marks,
+
+              ...(item.creditsToFill !== undefined
+                ? { credits: item.creditsToFill }
+                : {}),
+
+              updatedAt: new Date(),
+            },
+          });
+        } else {
+          await tx.academic_subjects.create({
+            data: {
+              id: crypto.randomUUID(),
+
+              academicSemesterId: semester.id,
+
+              courseCode: item.newSubject.courseCode,
+
+              courseName: item.newSubject.courseName,
+
+              credits: item.newSubject.credits,
+
+              ...marks,
+
+              createdAt: new Date(),
+
+              updatedAt: new Date(),
+            },
+          });
+        }
+      }
+
       // --------------------------------------------
       // UPDATE SEMESTER SUMMARY
       // --------------------------------------------
 
-      const semester = await tx.academic_semesters.update({
+      const semesterSubjects = await tx.academic_subjects.findMany({
         where: {
-          id: existingSemester.id,
+          academicSemesterId: semester.id,
+        },
+      });
+
+      const calculated = calculateSemester(semesterSubjects);
+
+      semester = await tx.academic_semesters.update({
+        where: {
+          id: semester.id,
         },
 
         data: {
@@ -660,11 +797,6 @@ class AcademicService {
           entryStatus: "SUBMITTED",
 
           sgpa: calculated.sgpa,
-
-          /*
-           * totalCredits is calculated from
-           * existing DB credits.
-           */
 
           totalCredits: calculated.totalCredits,
 
@@ -675,55 +807,6 @@ class AcademicService {
           updatedAt: new Date(),
         },
       });
-
-      // --------------------------------------------
-      // UPDATE ACADEMIC MARKS ONLY
-      // --------------------------------------------
-
-      for (const item of academicSubjects) {
-        await tx.academic_subjects.update({
-          where: {
-            id: item.existing.id,
-          },
-
-          data: {
-            /*
-             * ONLY academic fields.
-             */
-
-            cia1: item.marks.cia1,
-
-            cia2: null,
-
-            mse: item.marks.mse,
-
-            cia3: item.marks.cia3,
-
-            ese: item.marks.ese,
-
-            maximumMarks: item.marks.maximumMarks,
-
-            totalMarksObtained: item.marks.totalMarksObtained,
-
-            grade: item.marks.grade,
-
-            gradePoint: item.marks.gradePoint,
-
-            updatedAt: new Date(),
-          },
-        });
-      }
-
-      /*
-       * ABSOLUTELY NOTHING HERE FOR:
-       *
-       * courseCode
-       * courseName
-       * credits
-       * attendance
-       * classesHeld
-       * classesAttended
-       */
 
       // --------------------------------------------
       // FETCH ALL SEMESTERS
