@@ -1,22 +1,27 @@
 import express from "express";
 
 import AuthController from "../controllers/auth.controller.js";
-
 import { validateLogin } from "../validators/auth.validator.js";
-
 import { authenticate } from "../../../middleware/auth.middleware.js";
+import {
+  loginAttemptRateLimit,
+  passwordResetCompletionRateLimit,
+  passwordResetRequestRateLimit,
+} from "../../../middleware/authRateLimit.middleware.js";
 
 const router = express.Router();
 
-// ==========================================================
-// LOGIN
-// ==========================================================
-
-router.post("/login", validateLogin, AuthController.login);
-
-// Email-based password reset (public login flow).
-router.post("/password-reset/request", AuthController.requestPasswordReset);
-router.post("/password-reset/complete", AuthController.resetPassword);
+router.post("/login", loginAttemptRateLimit, validateLogin, AuthController.login);
+router.post(
+  "/password-reset/request",
+  passwordResetRequestRateLimit,
+  AuthController.requestPasswordReset,
+);
+router.post(
+  "/password-reset/complete",
+  passwordResetCompletionRateLimit,
+  AuthController.resetPassword,
+);
 
 // Admin Profile: send a reset link to the authenticated admin's own email.
 router.post(
@@ -25,18 +30,7 @@ router.post(
   AuthController.requestMyPasswordReset,
 );
 
-
-
-// ==========================================================
-// CHANGE PASSWORD
-// ==========================================================
-//
-// Protected endpoint.
-//
-// The user must already be authenticated.
-//
-// ==========================================================
-
+// Protected endpoint; first-login users are allowed to use this route only.
 router.post("/change-password", authenticate, AuthController.changePassword);
 
 export default router;

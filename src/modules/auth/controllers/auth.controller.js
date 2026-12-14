@@ -73,6 +73,7 @@ class AuthController {
         success: true,
 
         message: response.message,
+        token: response.token,
       });
     } catch (error) {
       next(error);
@@ -136,3 +137,5 @@ class AuthController {
 }
 
 export default new AuthController();
+
+

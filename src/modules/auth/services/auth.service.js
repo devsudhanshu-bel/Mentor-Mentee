@@ -1,5 +1,6 @@
 import hodPrisma from "../../../config/prisma.hod.js";
 import { randomBytes, randomUUID, createHash } from "node:crypto";
+import bcrypt from "bcrypt";
 import StudentCredentialsEmailService from "../../../services/studentCredentialsEmail.service.js";
 
 import ApiError from "../../../utils/ApiError.js";
@@ -7,6 +8,8 @@ import ApiError from "../../../utils/ApiError.js";
 import { comparePassword, hashPassword } from "../../../utils/hash.js";
 
 import { generateAccessToken } from "../../../utils/jwt.js";
+
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync(randomBytes(32).toString("hex"), 10);
 
 class AuthService {
   // ========================================================
@@ -38,33 +41,12 @@ class AuthService {
       },
     });
 
-    if (!user) {
-      throw new ApiError(401, "Invalid credentials");
-    }
+    const passwordHash = user?.isActive && user?.password
+      ? user.password
+      : DUMMY_PASSWORD_HASH;
+    const isPasswordCorrect = await comparePassword(password, passwordHash);
 
-    // ======================================================
-    // ACCOUNT STATUS
-    // ======================================================
-
-    if (!user.isActive) {
-      throw new ApiError(403, "Your account has been disabled");
-    }
-
-    // ======================================================
-    // PASSWORD EXISTENCE
-    // ======================================================
-
-    if (!user.password) {
-      throw new ApiError(401, "Invalid credentials");
-    }
-
-    // ======================================================
-    // VERIFY PASSWORD
-    // ======================================================
-
-    const isPasswordCorrect = await comparePassword(password, user.password);
-
-    if (!isPasswordCorrect) {
+    if (!user || !user.isActive || !user.password || !isPasswordCorrect) {
       throw new ApiError(401, "Invalid credentials");
     }
 
@@ -248,6 +230,7 @@ class AuthService {
 
     return {
       message: "Password changed successfully",
+      token: generateAccessToken({ ...user, password: hashedPassword, mustChangePassword: false }),
     };
   }
 
@@ -365,7 +348,6 @@ class AuthService {
     }
 
     const tokenHash = createHash("sha256").update(String(token)).digest("hex");
-    const hashedPassword = await hashPassword(newPassword);
     const now = new Date();
 
     await hodPrisma.$transaction(async (tx) => {
@@ -396,6 +378,8 @@ class AuthService {
         throw new ApiError(400, "This password reset link has already been used or expired");
       }
 
+      const hashedPassword = await hashPassword(newPassword);
+
       await tx.user_accounts.update({
         where: { id: record.userAccountId },
         data: {
@@ -422,3 +406,5 @@ class AuthService {
 }
 
 export default new AuthService();
+
+

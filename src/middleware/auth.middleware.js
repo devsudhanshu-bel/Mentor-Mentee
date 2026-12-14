@@ -4,6 +4,7 @@ import hodPrisma from "../config/prisma.hod.js";
 
 import ApiError from "../utils/ApiError.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import { matchesSessionVersion } from "../utils/jwt.js";
 
 export const authenticate = asyncHandler(async (req, res, next) => {
   // Already authenticated earlier in this request (stacked routers): skip the
@@ -72,6 +73,17 @@ export const authenticate = asyncHandler(async (req, res, next) => {
     throw new ApiError(403, "Your account has been disabled");
   }
 
+  if (!matchesSessionVersion(decoded.sv, user.password)) {
+    throw new ApiError(401, "Your session has expired. Please sign in again.");
+  }
+
+  const requestPath = String(req.originalUrl || "").split("?")[0];
+  const isPasswordChangeRequest =
+    req.method === "POST" && requestPath === "/api/auth/change-password";
+  if (user.mustChangePassword && !isPasswordChangeRequest) {
+    throw new ApiError(403, "Change your temporary password before accessing the portal.");
+  }
+
   // ========================================================
   // SAFE USER
   // ========================================================
@@ -82,3 +94,4 @@ export const authenticate = asyncHandler(async (req, res, next) => {
 
   next();
 });
+
