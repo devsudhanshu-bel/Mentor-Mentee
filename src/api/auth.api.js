@@ -43,6 +43,10 @@ export const changePassword = async ({ currentPassword, newPassword }) => {
   });
 
   // ========================================================
+  if (response.data?.token) {
+    authStorage.setItem("accessToken", response.data.token);
+  }
+
   // UPDATE STORED USER
   // ========================================================
   //
@@ -109,3 +113,4 @@ export const completePasswordReset = async ({ token, newPassword }) => {
   });
   return response.data;
 };
+

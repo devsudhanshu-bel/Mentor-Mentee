@@ -37,7 +37,6 @@ const Login = () => {
           navigate("/", { replace: true });
       }
     } catch (error) {
-      console.error("Login error:", error);
       alert(error.response?.data?.message || "Unable to login. Please check your credentials.");
     } finally {
       setLoading(false);
