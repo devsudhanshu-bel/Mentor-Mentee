@@ -681,9 +681,7 @@ const MeetingDetailsModal = ({
 // MEETINGS PAGE
 // =========================================================
 
-// "list" keeps the original Upcoming / Recent layout.
 const MEETING_VIEWS = [
-  ["list", "List"],
   ["week", "Week"],
   ["month", "Month"],
 ];
@@ -692,9 +690,9 @@ const MEETING_VIEW_KEY = "mentorMeetingsCalendarView";
 const readMeetingView = () => {
   try {
     const saved = localStorage.getItem(MEETING_VIEW_KEY);
-    return MEETING_VIEWS.some(([value]) => value === saved) ? saved : "list";
+    return MEETING_VIEWS.some(([value]) => value === saved) ? saved : "week";
   } catch {
-    return "list";
+    return "week";
   }
 };
 
@@ -1490,8 +1488,8 @@ const Meetings = () => {
               </div>
             ) : (
               <>
-                {/* List (default) / Week / Month */}
-                <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm" role="group" aria-label="Meetings view">
+                {/* Calendar: Week / Month */}
+                <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm" role="group" aria-label="Calendar view">
                   {MEETING_VIEWS.map(([value, label]) => (
                     <button
                       key={value}
@@ -1509,17 +1507,15 @@ const Meetings = () => {
                   ))}
                 </div>
 
-                {meetingView !== "list" && (
-                  <MeetingCalendar
-                    meetings={meetings}
-                    view={meetingView}
-                    onViewChange={changeMeetingView}
-                    getStart={getMeetingStart}
-                    onOpen={handleViewMeeting}
-                  />
-                )}
+                <MeetingCalendar
+                  meetings={meetings}
+                  view={meetingView}
+                  onViewChange={changeMeetingView}
+                  getStart={getMeetingStart}
+                  onOpen={handleViewMeeting}
+                />
 
-                <div className={meetingView === "list" ? "grid w-full min-w-0 max-w-full grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : "hidden"}>
+                <div className="grid w-full min-w-0 max-w-full grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                   <UpcomingMeetings
                     meetings={upcomingMeetings}
                     meetingGroups={meetingGroups}
