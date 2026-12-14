@@ -11,6 +11,7 @@ import MentorSidebar from "../../components/layouts/MentorSidebar";
 import MentorHeader from "../../components/layouts/MentorHeader";
 
 import MeetingHeader from "../../components/Mentors/Meetings/MeetingHeader";
+import MeetingCalendar from "../../components/Mentors/Meetings/MeetingCalendar";
 import MeetingActions from "../../components/Mentors/Meetings/MeetingActions";
 import UpcomingMeetings from "../../components/Mentors/Meetings/UpcomingMeetings";
 import RecentMeetings from "../../components/Mentors/Meetings/RecentMeetings";
@@ -680,7 +681,35 @@ const MeetingDetailsModal = ({
 // MEETINGS PAGE
 // =========================================================
 
+// "list" keeps the original Upcoming / Recent layout.
+const MEETING_VIEWS = [
+  ["list", "List"],
+  ["week", "Week"],
+  ["month", "Month"],
+];
+const MEETING_VIEW_KEY = "mentorMeetingsCalendarView";
+
+const readMeetingView = () => {
+  try {
+    const saved = localStorage.getItem(MEETING_VIEW_KEY);
+    return MEETING_VIEWS.some(([value]) => value === saved) ? saved : "list";
+  } catch {
+    return "list";
+  }
+};
+
 const Meetings = () => {
+  const [meetingView, setMeetingView] = useState(readMeetingView);
+
+  const changeMeetingView = (value) => {
+    setMeetingView(value);
+    try {
+      localStorage.setItem(MEETING_VIEW_KEY, value);
+    } catch {
+      /* storage blocked: the choice lasts until the page is closed */
+    }
+  };
+
   const [discussionStateOpen, setDiscussionStateOpen] = useState(false);
 
   // Sidebar "Discussions" link opens the drawer via ?discussions=open.
@@ -1461,7 +1490,36 @@ const Meetings = () => {
               </div>
             ) : (
               <>
-                <div className="grid w-full min-w-0 max-w-full grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                {/* List (default) / Week / Month */}
+                <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm" role="group" aria-label="Meetings view">
+                  {MEETING_VIEWS.map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={meetingView === value}
+                      onClick={() => changeMeetingView(value)}
+                      className={`rounded-lg px-4 py-1.5 text-sm font-medium transition ${
+                        meetingView === value
+                          ? "bg-blue-600 text-white"
+                          : "text-slate-600 hover:bg-slate-100"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                {meetingView !== "list" && (
+                  <MeetingCalendar
+                    meetings={meetings}
+                    view={meetingView}
+                    onViewChange={changeMeetingView}
+                    getStart={getMeetingStart}
+                    onOpen={handleViewMeeting}
+                  />
+                )}
+
+                <div className={meetingView === "list" ? "grid w-full min-w-0 max-w-full grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : "hidden"}>
                   <UpcomingMeetings
                     meetings={upcomingMeetings}
                     meetingGroups={meetingGroups}
