@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -23,6 +24,8 @@ const CustomTooltip = ({ active, payload, label }) => {
 };
 
 const CGPATrend = ({ dashboardData, loading = false }) => {
+  const navigate = useNavigate();
+
   const data = useMemo(() => {
     const trend = dashboardData?.sgpaTrend;
 
@@ -71,9 +74,7 @@ const CGPATrend = ({ dashboardData, loading = false }) => {
 
         <button
           type="button"
-          onClick={() => {
-            window.location.href = "/academic-records";
-          }}
+          onClick={() => navigate("/student/academics")}
           className="text-[13px] font-semibold text-[#1677ff] hover:underline"
         >
           View Details

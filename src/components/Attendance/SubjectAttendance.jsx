@@ -131,7 +131,8 @@ const SubjectAttendance = ({
 
           <div
             className="
-              overflow-hidden
+              w-full
+              overflow-x-auto
               rounded-lg
               border
               border-slate-200
@@ -140,6 +141,7 @@ const SubjectAttendance = ({
             <table
               className="
                 w-full
+                min-w-[520px]
               "
             >
               <thead
@@ -179,6 +181,7 @@ const SubjectAttendance = ({
                       py-2
                       px-3
                       text-center
+                      whitespace-nowrap
                     "
                   >
                     Classes Held
@@ -189,6 +192,7 @@ const SubjectAttendance = ({
                       py-2
                       px-3
                       text-center
+                      whitespace-nowrap
                     "
                   >
                     Classes Attended
@@ -199,6 +203,7 @@ const SubjectAttendance = ({
                       py-2
                       px-3
                       text-center
+                      whitespace-nowrap
                     "
                   >
                     Attendance
@@ -244,6 +249,7 @@ const SubjectAttendance = ({
                       <td
                         className="
                             px-3
+                            py-2
                             text-[11px]
                             text-slate-700
                           "
@@ -253,9 +259,12 @@ const SubjectAttendance = ({
 
                       <td
                         className="
+                            px-3
+                            py-2
                             text-center
                             text-[11px]
                             text-slate-700
+                            tabular-nums
                           "
                       >
                         {held}
@@ -263,9 +272,12 @@ const SubjectAttendance = ({
 
                       <td
                         className="
+                            px-3
+                            py-2
                             text-center
                             text-[11px]
                             text-slate-700
+                            tabular-nums
                           "
                       >
                         {Number(subject.classesAttended || 0)}
@@ -273,6 +285,8 @@ const SubjectAttendance = ({
 
                       <td
                         className="
+                            px-3
+                            py-2
                             text-center
                           "
                       >
@@ -350,10 +364,12 @@ const SubjectAttendance = ({
           <div
             className="
               flex
+              flex-wrap
               justify-center
               items-center
-              gap-3
-              mt-2
+              gap-2
+              sm:gap-3
+              mt-3
             "
           >
             {/* =================================================
@@ -371,7 +387,8 @@ const SubjectAttendance = ({
                 rounded-lg
                 border
                 border-blue-300
-                px-5
+                px-4
+                sm:px-5
                 py-1.5
                 text-[12px]
                 font-medium
@@ -399,7 +416,8 @@ const SubjectAttendance = ({
                 rounded-lg
                 border
                 border-blue-300
-                px-5
+                px-4
+                sm:px-5
                 py-1.5
                 text-[12px]
                 font-medium
@@ -427,7 +445,8 @@ const SubjectAttendance = ({
                 rounded-lg
                 border
                 border-red-300
-                px-5
+                px-4
+                sm:px-5
                 py-1.5
                 text-[12px]
                 font-medium

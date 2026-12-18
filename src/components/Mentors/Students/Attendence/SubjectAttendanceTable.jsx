@@ -71,7 +71,7 @@ const getBadge = (attendance) => {
 
 const SubjectAttendanceTable = () => {
   return (
-    <div className="h-[450px] rounded-2xl border border-slate-200 bg-white shadow-sm flex flex-col">
+    <div className="min-h-[450px] w-full min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm flex flex-col">
       {/* ================= Header ================= */}
 
       <div className="px-5 pt-5 pb-3">
@@ -82,14 +82,14 @@ const SubjectAttendanceTable = () => {
 
       {/* ================= Table ================= */}
 
-      <div className="flex-1 px-5 overflow-hidden">
-        <div className="overflow-hidden rounded-xl border border-slate-200">
-          <table className="w-full text-[11px]">
+      <div className="flex-1 px-5 min-w-0">
+        <div className="w-full overflow-x-auto rounded-xl border border-slate-200">
+          <table className="w-full min-w-[600px] text-[11px]">
             <thead className="bg-slate-50">
               <tr className="border-b border-slate-200 text-slate-600">
-                <th className="w-8 py-2.5 font-medium text-center">#</th>
+                <th className="w-8 py-2.5 px-2 font-medium text-center">#</th>
 
-                <th className="px-3 py-2.5 text-left font-medium">
+                <th className="px-3 py-2.5 text-left font-medium whitespace-nowrap">
                   Subject Code
                 </th>
 
@@ -97,15 +97,15 @@ const SubjectAttendanceTable = () => {
                   Subject Name
                 </th>
 
-                <th className="px-3 py-2.5 text-center font-medium">
+                <th className="px-3 py-2.5 text-center font-medium whitespace-nowrap">
                   Classes Held
                 </th>
 
-                <th className="px-3 py-2.5 text-center font-medium">
+                <th className="px-3 py-2.5 text-center font-medium whitespace-nowrap">
                   Classes Attended
                 </th>
 
-                <th className="px-3 py-2.5 text-center font-medium">
+                <th className="px-3 py-2.5 text-center font-medium whitespace-nowrap">
                   Attendance
                 </th>
               </tr>
@@ -117,27 +117,27 @@ const SubjectAttendanceTable = () => {
                   key={subject.code}
                   className="border-b border-slate-100 last:border-0 hover:bg-slate-50"
                 >
-                  <td className="py-2 text-center text-slate-500">
+                  <td className="py-2 px-2 text-center text-slate-500">
                     {index + 1}
                   </td>
 
-                  <td className="px-3 text-slate-700">
+                  <td className="px-3 py-2 text-slate-700 whitespace-nowrap">
                     {subject.code}
                   </td>
 
-                  <td className="px-3 text-slate-600">
+                  <td className="px-3 py-2 text-slate-600">
                     {subject.name}
                   </td>
 
-                  <td className="text-center text-slate-600">
+                  <td className="px-3 py-2 text-center text-slate-600 tabular-nums">
                     {subject.held}
                   </td>
 
-                  <td className="text-center text-slate-600">
+                  <td className="px-3 py-2 text-center text-slate-600 tabular-nums">
                     {subject.attended}
                   </td>
 
-                  <td className="text-center">
+                  <td className="px-3 py-2 text-center">
                     <span
                       className={`inline-flex min-w-[58px] justify-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${getBadge(
                         subject.attendance

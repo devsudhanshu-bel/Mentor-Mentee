@@ -9,18 +9,21 @@ const AttendanceOverview = ({ attendanceData }) => {
   const attended = Number(summary.classesAttended) || 0;
   const held = Number(summary.classesHeld) || 0;
 
-  const missed = Math.max(held - attended, 0);
+  const clampedAttended = held > 0 ? Math.min(Math.max(attended, 0), held) : 0;
+  const missed = Math.max(held - clampedAttended, 0);
 
-  const percentage = held > 0 ? (attended / held) * 100 : 0;
+  const percentage = held > 0 ? (clampedAttended / held) * 100 : 0;
 
-  const safePercentage = Number.isFinite(percentage) ? percentage : 0;
+  const safePercentage = Number.isFinite(percentage)
+    ? Math.min(Math.max(percentage, 0), 100)
+    : 0;
 
   const chartData =
     held > 0
       ? [
           {
             name: "Attended",
-            value: attended,
+            value: clampedAttended,
           },
           {
             name: "Missed",
@@ -106,7 +109,7 @@ const AttendanceOverview = ({ attendanceData }) => {
               <span className="text-slate-600 whitespace-nowrap">Classes Attended</span>
             </div>
 
-            <span className="font-semibold text-[#142970] tabular-nums">{attended}</span>
+            <span className="font-semibold text-[#142970] tabular-nums">{clampedAttended}</span>
           </div>
 
           {/* Held */}

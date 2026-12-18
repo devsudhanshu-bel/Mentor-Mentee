@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 
 const COLORS = {
@@ -11,6 +12,8 @@ const AttendanceOverview = ({
   attendanceData,
   loading = false,
 }) => {
+  const navigate = useNavigate();
+
   const attendance = useMemo(() => {
     const held = Number(attendanceData?.classesHeld) || 0;
     const attended = Number(attendanceData?.classesAttended) || 0;
@@ -60,9 +63,7 @@ const AttendanceOverview = ({
 
         <button
           type="button"
-          onClick={() => {
-            window.location.href = "/attendance";
-          }}
+          onClick={() => navigate("/student/attendance")}
           className="text-[#1677ff] text-[13px] font-semibold hover:underline"
         >
           View Details

@@ -34,7 +34,7 @@ const calculatePercentage = (attended, held) => {
     return 0;
   }
 
-  return (numericAttended / numericHeld) * 100;
+  return Math.min(Math.max((numericAttended / numericHeld) * 100, 0), 100);
 };
 
 /* ==========================================================
@@ -853,6 +853,7 @@ const AttendanceEntryModal = ({ semester, onClose, onSave }) => {
                         <input
                           type="number"
                           min="0"
+                          max={subject.theoryClassesHeld || undefined}
                           step="1"
                           value={subject.theoryClassesAttended}
                           onChange={(event) =>
@@ -1010,6 +1011,7 @@ const AttendanceEntryModal = ({ semester, onClose, onSave }) => {
                             <input
                               type="number"
                               min="0"
+                              max={subject.practicalClassesHeld || undefined}
                               step="1"
                               value={subject.practicalClassesAttended}
                               onChange={(event) =>
@@ -1406,16 +1408,35 @@ const AttendanceEntryModal = ({ semester, onClose, onSave }) => {
                     if (!Array.isArray(importedSubjects) || importedSubjects.length === 0) {
                       throw new Error("No attendance subjects were found in this PDF.");
                     }
+                    const sanitizedSubjects = importedSubjects.map((subject) => {
+                      const held = Number(subject.classesHeld);
+                      const attended = Number(subject.classesAttended);
+
+                      if (
+                        !Number.isFinite(held) ||
+                        !Number.isFinite(attended) ||
+                        held < 0 ||
+                        attended < 0 ||
+                        attended > held
+                      ) {
+                        throw new Error(
+                          `Invalid attendance values found for ${subject.subjectName || "a subject"} in the PDF.`,
+                        );
+                      }
+
+                      return {
+                        subjectName: subject.subjectName,
+                        courseCode: subject.courseCode || "",
+                        credits: 0,
+                        category: "THEORY",
+                        classesHeld: held,
+                        classesAttended: attended,
+                      };
+                    });
+
                     // Reuse the existing save callback so the established
                     // persistence and refresh workflow remains unchanged.
-                    await onSave(importedSubjects.map((subject) => ({
-                      subjectName: subject.subjectName,
-                      courseCode: subject.courseCode || "",
-                      credits: 0,
-                      category: "THEORY",
-                      classesHeld: Number(subject.classesHeld),
-                      classesAttended: Number(subject.classesAttended),
-                    })));
+                    await onSave(sanitizedSubjects);
                     setUploadedPdfName(selectedPdf.name);
                     setShowPdfDialog(false);
                     setSelectedPdf(null);
