@@ -32,6 +32,36 @@ class DocumentService {
   }
 
   // ==========================================================
+  // AWARDS / CERTIFICATES METADATA (G3-04)
+  // Only the fields that belong to the category are kept;
+  // "" clears a field; undefined leaves it unchanged.
+  // ==========================================================
+
+  pickMetadata(category, body = {}) {
+    const fieldsByCategory = {
+      AWARDS: ["achievementLevel", "achievementDate", "organization"],
+      CERTIFICATES: ["certificateType", "issueDate", "issuedBy"],
+    };
+    const dateFields = new Set(["achievementDate", "issueDate"]);
+    const data = {};
+
+    for (const field of fieldsByCategory[category] || []) {
+      const value = body[field];
+      if (value === undefined) continue;
+      const text = typeof value === "string" ? value.trim() : value;
+      if (!text) {
+        data[field] = null;
+      } else if (dateFields.has(field)) {
+        data[field] = new Date(`${text}T00:00:00Z`);
+      } else {
+        data[field] = text;
+      }
+    }
+
+    return data;
+  }
+
+  // ==========================================================
   // STORAGE IDENTIFICATION
   // ==========================================================
 
@@ -172,6 +202,7 @@ class DocumentService {
           documentName,
           category,
           description: description || null,
+          ...this.pickMetadata(category, body),
           fileType: uploadedFile.fileType,
           fileSize: uploadedFile.fileSize,
           resourceType: uploadedFile.resourceType,
@@ -305,6 +336,13 @@ class DocumentService {
       reviewedByTeacherId: document.reviewedByTeacherId,
       reviewedAt: document.reviewedAt,
       mentorRemark: document.mentorRemark,
+
+      achievementLevel: document.achievementLevel,
+      achievementDate: document.achievementDate,
+      organization: document.organization,
+      certificateType: document.certificateType,
+      issueDate: document.issueDate,
+      issuedBy: document.issuedBy,
     };
 
     return {
@@ -398,6 +436,8 @@ class DocumentService {
     if (description !== undefined) {
       updateData.description = description || null;
     }
+
+    Object.assign(updateData, this.pickMetadata(newCategory, body));
 
     // ========================================================
     // UPLOAD REPLACEMENT FILE TO LOCAL STORAGE

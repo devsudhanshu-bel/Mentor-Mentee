@@ -421,6 +421,14 @@ model student_documents {
   reviewedByTeacherId  String?
   reviewedAt           DateTime?
   mentorRemark         String?
+  // Awards & achievements metadata (category AWARDS)
+  achievementLevel     String?
+  achievementDate      DateTime?        @db.Date
+  organization         String?
+  // Certificate metadata (category CERTIFICATES)
+  certificateType      String?
+  issueDate            DateTime?        @db.Date
+  issuedBy             String?
   student              students         @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@index([studentId])
