@@ -196,6 +196,36 @@ class PersonalService {
       throw new ApiError(400, "Full name is required");
     }
 
+    if (!data.dateOfBirth) {
+      throw new ApiError(400, "Date of birth is required");
+    }
+
+    if (!data.gender) {
+      throw new ApiError(400, "Gender is required");
+    }
+
+    const dobString = String(data.dateOfBirth).substring(0, 10);
+    const dobDate = new Date(dobString);
+    const today = new Date();
+    const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(dobString) ||
+      Number.isNaN(dobDate.getTime()) ||
+      dobDate.toISOString().substring(0, 10) !== dobString ||
+      dobString > todayString
+    ) {
+      throw new ApiError(400, "Date of birth must be a valid date and cannot be in the future");
+    }
+
+    if (!["MALE", "FEMALE", "OTHER"].includes(String(data.gender).toUpperCase())) {
+      throw new ApiError(400, "Select a valid gender");
+    }
+
+    if (data.religion !== undefined && data.religion !== null && String(data.religion).trim().length > 30) {
+      throw new ApiError(400, "Religion must be 30 characters or fewer");
+    }
+
     const profile = await hodPrisma.students.create({
       data: {
         id: randomUUID(),
@@ -323,6 +353,26 @@ class PersonalService {
       },
     });
 
+    const departments = await hodPrisma.departments.findMany({
+      select: {
+        id: true,
+        name: true,
+        code: true,
+      },
+      orderBy: {
+        name: "asc",
+      },
+    });
+
+    const isDemoDepartment = (department) =>
+      /demo|test|sample/i.test(
+        `${department.name || ""} ${department.code || ""}`
+      );
+
+    const departmentOptions = departments
+      .filter((department) => !isDemoDepartment(department))
+      .slice(0, 1);
+
     /*
      * Preserve the exact response shape expected by
      * the existing Profile frontend.
@@ -381,6 +431,8 @@ class PersonalService {
       department: profile.departments?.name ?? null,
 
       departmentId: profile.departmentId,
+
+      departmentOptions,
 
       programme: profile.programme,
 
@@ -441,6 +493,88 @@ class PersonalService {
       throw new ApiError(404, "Personal profile not found");
     }
 
+    const normalized = (value) =>
+      value === undefined || value === null || String(value).trim() === ""
+        ? null
+        : String(value).trim();
+
+    const lockedFields = [
+      ["fullName", "Full name"],
+      ["registerNumber", "Register number"],
+      ["semester", "Semester"],
+    ];
+
+    for (const [field, label] of lockedFields) {
+      if (
+        data[field] !== undefined &&
+        normalized(data[field]) !== normalized(existingProfile[field])
+      ) {
+        throw new ApiError(403, `${label} is read-only`);
+      }
+    }
+
+    if (
+      data.permanentAddress !== undefined &&
+      normalized(data.permanentAddress) !==
+        normalized(existingProfile.permanentAddress)
+    ) {
+      throw new ApiError(403, "Permanent address cannot be modified from Personal Information");
+    }
+
+    const dateOfBirth =
+      data.dateOfBirth !== undefined
+        ? normalized(data.dateOfBirth)
+        : existingProfile.dateOfBirth instanceof Date
+          ? existingProfile.dateOfBirth.toISOString().substring(0, 10)
+          : normalized(existingProfile.dateOfBirth);
+    const gender =
+      data.gender !== undefined
+        ? normalized(data.gender)
+        : normalized(existingProfile.gender);
+
+    if (!dateOfBirth) {
+      throw new ApiError(400, "Date of birth is required");
+    }
+
+    if (!gender) {
+      throw new ApiError(400, "Gender is required");
+    }
+
+    const dobDate = new Date(String(dateOfBirth).substring(0, 10));
+    const dobString = String(dateOfBirth).substring(0, 10);
+    const today = new Date();
+    const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(dobString) ||
+      Number.isNaN(dobDate.getTime()) ||
+      dobDate.toISOString().substring(0, 10) !== dobString ||
+      dobString > todayString
+    ) {
+      throw new ApiError(400, "Date of birth must be a valid date and cannot be in the future");
+    }
+
+    if (!["MALE", "FEMALE", "OTHER"].includes(String(gender).toUpperCase())) {
+      throw new ApiError(400, "Select a valid gender");
+    }
+
+    const religion =
+      data.religion !== undefined
+        ? data.religion
+        : existingProfile.religion;
+
+    if (religion !== null && religion !== undefined && String(religion).trim().length > 30) {
+      throw new ApiError(400, "Religion must be 30 characters or fewer");
+    }
+
+    if (
+      data.nationality !== undefined &&
+      data.nationality !== null &&
+      String(data.nationality).trim().length > 100
+    ) {
+      throw new ApiError(400, "Nationality must be 100 characters or fewer");
+    }
+
     /*
      * ----------------------------------------------------------
      * Build update object ONLY from fields explicitly supplied.
@@ -461,72 +595,6 @@ class PersonalService {
      * BASIC INFORMATION
      * ----------------------------------------------------------
      */
-
-    if (data.fullName !== undefined) {
-      updateData.fullName =
-        data.fullName === null
-          ? existingProfile.fullName
-          : String(data.fullName).trim();
-    }
-
-    if (data.registerNumber !== undefined) {
-      const value = String(data.registerNumber).trim();
-
-      if (value && value !== existingProfile.registerNumber) {
-        const duplicate = await hodPrisma.students.findFirst({
-          where: {
-            registerNumber: value,
-            NOT: {
-              id: existingProfile.id,
-            },
-          },
-          select: {
-            id: true,
-          },
-        });
-
-        if (duplicate) {
-          throw new ApiError(
-            409,
-            "Another student already uses this register number",
-          );
-        }
-      }
-
-      if (value) {
-        updateData.registerNumber = value;
-      }
-    }
-
-    if (data.admissionNumber !== undefined) {
-      const value =
-        data.admissionNumber === null
-          ? null
-          : String(data.admissionNumber).trim();
-
-      if (value && value !== existingProfile.admissionNumber) {
-        const duplicate = await hodPrisma.students.findFirst({
-          where: {
-            admissionNumber: value,
-            NOT: {
-              id: existingProfile.id,
-            },
-          },
-          select: {
-            id: true,
-          },
-        });
-
-        if (duplicate) {
-          throw new ApiError(
-            409,
-            "Another student already uses this admission number",
-          );
-        }
-      }
-
-      updateData.admissionNumber = value || null;
-    }
 
     if (data.profileImage !== undefined) {
       updateData.profileImage =
@@ -560,7 +628,8 @@ class PersonalService {
      */
 
     if (data.gender !== undefined) {
-      updateData.gender = data.gender === "" ? null : data.gender;
+      updateData.gender =
+        data.gender === "" ? null : String(data.gender).toUpperCase();
     }
 
     if (data.bloodGroup !== undefined) {
@@ -577,39 +646,35 @@ class PersonalService {
         data.religion === "" ? null : String(data.religion).trim();
     }
 
-    /*
-     * ----------------------------------------------------------
-     * DEPARTMENT
-     * ----------------------------------------------------------
-     */
+    if (data.admissionNumber !== undefined) {
+      const admissionNumber =
+        data.admissionNumber === "" || data.admissionNumber === null
+          ? null
+          : String(data.admissionNumber).trim();
 
-    if (data.departmentId !== undefined || data.department !== undefined) {
-      const resolvedDepartment = await this.resolveDepartmentId(
-        data.departmentId,
-        data.department,
-      );
+      if (
+        admissionNumber &&
+        admissionNumber !== existingProfile.admissionNumber
+      ) {
+        const duplicate = await hodPrisma.students.findFirst({
+          where: {
+            admissionNumber,
+            NOT: { id: existingProfile.id },
+          },
+          select: { id: true },
+        });
 
-      if (!resolvedDepartment) {
-        throw new ApiError(400, "Selected department was not found");
+        if (duplicate) {
+          throw new ApiError(409, "Another student already uses this admission number");
+        }
       }
 
-      updateData.departmentId = resolvedDepartment;
+      updateData.admissionNumber = admissionNumber;
     }
-
-    /*
-     * ----------------------------------------------------------
-     * PROGRAMME / SEMESTER / SECTION
-     * ----------------------------------------------------------
-     */
 
     if (data.programme !== undefined) {
       updateData.programme =
         data.programme === "" ? null : String(data.programme).trim();
-    }
-
-    if (data.semester !== undefined) {
-      updateData.semester =
-        data.semester === "" ? null : String(data.semester).trim();
     }
 
     if (data.section !== undefined) {
@@ -622,6 +687,31 @@ class PersonalService {
         data.studentType === "" ? null : data.studentType;
     }
 
+    if (data.departmentId !== undefined) {
+      if (!normalized(data.departmentId)) {
+        throw new ApiError(400, "Department is required");
+      }
+
+      const departmentId = await this.resolveDepartmentId(data.departmentId, null);
+
+      if (!departmentId) {
+        throw new ApiError(400, "Selected department was not found");
+      }
+
+      updateData.departmentId = departmentId;
+    } else if (
+      data.department !== undefined &&
+      normalized(data.department) !== normalized(existingProfile.departments?.name)
+    ) {
+      const departmentId = await this.resolveDepartmentId(null, data.department);
+
+      if (!departmentId) {
+        throw new ApiError(400, "Selected department was not found");
+      }
+
+      updateData.departmentId = departmentId;
+    }
+
     /*
      * ----------------------------------------------------------
      * ADDRESS
@@ -631,13 +721,6 @@ class PersonalService {
     if (data.address !== undefined) {
       updateData.address =
         data.address === "" ? null : String(data.address).trim();
-    }
-
-    if (data.permanentAddress !== undefined) {
-      updateData.permanentAddress =
-        data.permanentAddress === ""
-          ? null
-          : String(data.permanentAddress).trim();
     }
 
     /*
