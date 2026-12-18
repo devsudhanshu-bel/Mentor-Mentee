@@ -1,12 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  UserRound,
-  Mail,
-  Phone,
-  GraduationCap,
-  Building2,
-} from "lucide-react";
+import { UserRound, Mail, Phone, GraduationCap, Building2 } from "lucide-react";
 
 import profile from "../../assets/profile.jpg";
 import { getPersonalProfile } from "../../api/profile.api";
@@ -14,16 +8,17 @@ import { getPersonalProfile } from "../../api/profile.api";
 const MenteeCard = ({ mentorData, loading = false }) => {
   const navigate = useNavigate();
 
-  const [ownProfileImage, setOwnProfileImage] = useState(null);
+  const [ownProfile, setOwnProfile] = useState(null);
 
   useEffect(() => {
     const loadOwnProfile = async () => {
       try {
         const response = await getPersonalProfile();
-        const payload = response?.data?.data ?? response?.data ?? null;
-        setOwnProfileImage(payload?.profileImage || null);
+        const payload =
+          response?.data?.data ?? response?.data ?? response ?? null;
+        setOwnProfile(payload);
       } catch (error) {
-        console.error("Failed to load mentee profile image:", error);
+        console.error("Failed to load mentee profile:", error);
       }
     };
 
@@ -31,7 +26,10 @@ const MenteeCard = ({ mentorData, loading = false }) => {
 
     const handleProfileUpdated = (event) => {
       if (event?.detail?.profileImage !== undefined) {
-        setOwnProfileImage(event.detail.profileImage || null);
+        setOwnProfile((prev) => ({
+          ...(prev || {}),
+          profileImage: event.detail.profileImage || null,
+        }));
       } else {
         loadOwnProfile();
       }
@@ -40,10 +38,12 @@ const MenteeCard = ({ mentorData, loading = false }) => {
     window.addEventListener("student-profile-updated", handleProfileUpdated);
 
     return () => {
-      window.removeEventListener("student-profile-updated", handleProfileUpdated);
+      window.removeEventListener(
+        "student-profile-updated",
+        handleProfileUpdated,
+      );
     };
   }, []);
-
 
   const student = mentorData?.student;
 
@@ -101,17 +101,59 @@ const MenteeCard = ({ mentorData, loading = false }) => {
   }
 
   // ==========================================================
-  // STUDENT DETAILS
+  // STUDENT DETAILS (prefer mentorData.student, fallback to ownProfile)
   // ==========================================================
-  const studentImage = ownProfileImage || student.profileImage || profile;
+  const studentImage =
+    ownProfile?.profileImage || student.profileImage || profile;
+
+  const fullName =
+    student.fullName || ownProfile?.fullName || "Name unavailable";
+
+  const programme =
+    student.programme ||
+    student.program ||
+    student.programmeName ||
+    ownProfile?.programme ||
+    ownProfile?.program ||
+    ownProfile?.programmeName ||
+    "Programme not available";
+
+  const semester =
+    student.semester ||
+    student.currentSemester ||
+    ownProfile?.semester ||
+    ownProfile?.currentSemester ||
+    null;
+
+  const registerNumber =
+    student.registerNumber ||
+    student.regNo ||
+    ownProfile?.registerNumber ||
+    ownProfile?.regNo ||
+    "";
 
   const department =
-    student.department?.name || "Department not available";
+    (typeof student.department === "string"
+      ? student.department
+      : student.department?.name) ||
+    student.departmentName ||
+    (typeof ownProfile?.department === "string"
+      ? ownProfile.department
+      : ownProfile?.department?.name) ||
+    ownProfile?.departmentName ||
+    "Department not available";
+
+  const email = student.email || ownProfile?.email || "";
+  const phone =
+    student.phone ||
+    student.mobile ||
+    ownProfile?.phone ||
+    ownProfile?.mobile ||
+    "";
 
   const handleViewProfile = () => {
     if (!student.id) return;
 
-    // Update this path if your existing student profile route differs.
     navigate(`/students/profile/${student.id}`);
   };
 
@@ -119,7 +161,8 @@ const MenteeCard = ({ mentorData, loading = false }) => {
   // RENDER
   // ==========================================================
   return (
-    <div className="
+    <div
+      className="
         w-full
         min-w-0
         bg-white
@@ -148,7 +191,7 @@ const MenteeCard = ({ mentorData, loading = false }) => {
         {/* Profile Image */}
         <img
           src={studentImage}
-          alt={student.fullName || "Student"}
+          alt={fullName}
           onError={(event) => {
             event.currentTarget.onerror = null;
             event.currentTarget.src = profile;
@@ -171,7 +214,7 @@ const MenteeCard = ({ mentorData, loading = false }) => {
           {/* Name */}
           <div className="flex items-center gap-2 flex-wrap min-w-0">
             <h2 className="text-[15px] sm:text-[16px] font-bold text-[#142970] leading-tight break-words">
-              {student.fullName || "Name unavailable"}
+              {fullName}
             </h2>
 
             <span className="px-2 py-[2px] rounded-full bg-blue-100 text-blue-700 text-[9px] font-medium shrink-0">
@@ -183,23 +226,14 @@ const MenteeCard = ({ mentorData, loading = false }) => {
           <div className="flex items-start gap-1.5 text-[11px] text-slate-500 mt-2 min-w-0">
             <GraduationCap size={12} className="shrink-0 mt-0.5" />
 
-            <span>
-              {student.programme || "Programme not available"}
-            </span>
+            <span>{programme}</span>
           </div>
 
           {/* Semester and Register Number */}
           <p className="text-[11px] text-slate-500 leading-5 break-words">
-            {student.semester
-              ? `Semester ${student.semester}`
-              : "Semester not available"}
+            {semester ? `Semester ${semester}` : "Semester not available"}
 
-            {student.registerNumber && (
-              <>
-                {" "}•{" "}
-                Reg. No. {student.registerNumber}
-              </>
-            )}
+            {registerNumber && <> • Reg. No. {registerNumber}</>}
           </p>
 
           {/* Department */}
@@ -211,22 +245,22 @@ const MenteeCard = ({ mentorData, loading = false }) => {
 
           {/* Contact Details */}
           <div className="mt-3 space-y-2 min-w-0">
-            {student.email && (
+            {email && (
               <div className="flex items-center gap-2 text-[11px] text-slate-600 min-w-0">
                 <Mail size={13} className="flex-shrink-0" />
 
-                <span className="truncate" title={student.email}>
-                  {student.email}
+                <span className="truncate" title={email}>
+                  {email}
                 </span>
               </div>
             )}
 
-            {student.phone && (
+            {phone && (
               <div className="flex items-center gap-2 text-[11px] text-slate-600 min-w-0">
                 <Phone size={13} className="flex-shrink-0" />
 
-                <span className="truncate" title={student.phone}>
-                  {student.phone}
+                <span className="truncate" title={phone}>
+                  {phone}
                 </span>
               </div>
             )}

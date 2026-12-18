@@ -1,128 +1,96 @@
-import React from "react";
-import {
-  BadgeHelp,
-  MessageCircle,
-  Bug,
-  ChevronRight,
-} from "lucide-react";
+import React, { useState } from "react";
+import { BadgeHelp, MessageCircle, Bug, ChevronRight } from "lucide-react";
+
+const items = [
+  {
+    id: "faqs",
+    title: "FAQs",
+    subtitle: "Browse common questions.",
+    icon: BadgeHelp,
+    iconColor: "text-amber-500",
+    detail:
+      "Most profile, attendance, and academic records can be updated directly from their respective sidebar sections.",
+  },
+  {
+    id: "contact",
+    title: "Contact Support",
+    subtitle: "Chat or email us.",
+    icon: MessageCircle,
+    iconColor: "text-emerald-500",
+    detail:
+      "Reach out to your assigned faculty mentor via Mentor & Meetings or contact the department portal coordinator.",
+  },
+  {
+    id: "report",
+    title: "Report Issue",
+    subtitle: "Report a bug or problem.",
+    icon: Bug,
+    iconColor: "text-orange-500",
+    detail:
+      "Please share the page URL, a screenshot, and the steps to reproduce the issue with the portal support team.",
+  },
+];
 
 const HelpSupportCard = () => {
+  const [openId, setOpenId] = useState(null);
+
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-3 h-full">
-
+    <div className="h-full rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
       {/* Header */}
-      <div className="flex items-center gap-3 mb-4">
-
-        <div className="w-9 h-9 rounded-full bg-amber-100 flex items-center justify-center">
-          <BadgeHelp
-            size={18}
-            className="text-amber-500"
-            strokeWidth={2.3}
-          />
+      <div className="mb-4 flex items-center gap-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100">
+          <BadgeHelp size={18} className="text-amber-500" strokeWidth={2.3} />
         </div>
 
-        <div>
+        <div className="min-w-0">
           <h3 className="text-sm font-semibold text-slate-800">
-            Help & Support
+            Help &amp; Support
           </h3>
-
           <p className="text-[10px] text-slate-500">
-            Need help? We're here for you.
+            Need help? We&apos;re here for you.
           </p>
         </div>
-
       </div>
 
-      {/* FAQs */}
-      <button className="w-full flex items-center justify-between px-1 py-2.5 rounded-md hover:bg-slate-50 transition border-b border-slate-100">
+      {items.map((item, idx) => {
+        const Icon = item.icon;
+        const isOpen = openId === item.id;
+        const isLast = idx === items.length - 1;
 
-        <div className="flex items-center gap-2.5">
+        return (
+          <div
+            key={item.id}
+            className={isLast ? "" : "border-b border-slate-100"}>
+            <button
+              type="button"
+              onClick={() => setOpenId(isOpen ? null : item.id)}
+              className="flex w-full items-center justify-between rounded-md px-1 py-2.5 transition hover:bg-slate-50">
+              <div className="flex items-center gap-2.5">
+                <Icon size={15} className={item.iconColor} strokeWidth={2.3} />
+                <div className="text-left">
+                  <h4 className="text-xs font-medium text-slate-800">
+                    {item.title}
+                  </h4>
+                  <p className="text-[10px] text-slate-500">{item.subtitle}</p>
+                </div>
+              </div>
 
-          <BadgeHelp
-            size={15}
-            className="text-amber-500"
-            strokeWidth={2.3}
-          />
+              <ChevronRight
+                size={15}
+                className={`text-slate-400 transition-transform ${
+                  isOpen ? "rotate-90" : ""
+                }`}
+              />
+            </button>
 
-          <div className="text-left">
-            <h4 className="text-xs font-medium text-slate-800">
-              FAQs
-            </h4>
-
-            <p className="text-[10px] text-slate-500">
-              Browse common questions.
-            </p>
+            {isOpen && (
+              <p className="mb-2.5 rounded-lg bg-slate-50 px-2.5 py-2 text-[11px] leading-4 text-slate-600">
+                {item.detail}
+              </p>
+            )}
           </div>
-
-        </div>
-
-        <ChevronRight
-          size={15}
-          className="text-slate-400"
-        />
-
-      </button>
-
-      {/* Contact */}
-      <button className="w-full flex items-center justify-between px-1 py-2.5 rounded-md hover:bg-slate-50 transition border-b border-slate-100">
-
-        <div className="flex items-center gap-2.5">
-
-          <MessageCircle
-            size={15}
-            className="text-emerald-500"
-            strokeWidth={2.3}
-          />
-
-          <div className="text-left">
-            <h4 className="text-xs font-medium text-slate-800">
-              Contact Support
-            </h4>
-
-            <p className="text-[10px] text-slate-500">
-              Chat or email us.
-            </p>
-          </div>
-
-        </div>
-
-        <ChevronRight
-          size={15}
-          className="text-slate-400"
-        />
-
-      </button>
-
-      {/* Report Issue */}
-      <button className="w-full flex items-center justify-between px-1 py-2.5 rounded-md hover:bg-slate-50 transition">
-
-        <div className="flex items-center gap-2.5">
-
-          <Bug
-            size={15}
-            className="text-orange-500"
-            strokeWidth={2.3}
-          />
-
-          <div className="text-left">
-            <h4 className="text-xs font-medium text-slate-800">
-              Report Issue
-            </h4>
-
-            <p className="text-[10px] text-slate-500">
-              Report a bug or problem.
-            </p>
-          </div>
-
-        </div>
-
-        <ChevronRight
-          size={15}
-          className="text-slate-400"
-        />
-
-      </button>
-
+        );
+      })}
     </div>
   );
 };

@@ -8,7 +8,10 @@ import {
   LoaderCircle,
 } from "lucide-react";
 
-import { fetchStudentProgress, getProgressTone } from "../../utils/studentProgress";
+import {
+  fetchStudentProgress,
+  getProgressTone,
+} from "../../utils/studentProgress";
 
 const RING_RADIUS = 8;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
@@ -52,7 +55,10 @@ const HeaderProgressPill = () => {
 
   useEffect(() => {
     const handleOutside = (event) => {
-      if (containerRef.current && !containerRef.current.contains(event.target)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target)
+      ) {
         setOpen(false);
       }
     };
@@ -113,15 +119,13 @@ const HeaderProgressPill = () => {
           loading && !progress
             ? "border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100"
             : tone.pill
-        }`}
-      >
+        }`}>
         <svg
           width="20"
           height="20"
           viewBox="0 0 22 22"
           className="-rotate-90 shrink-0"
-          aria-hidden="true"
-        >
+          aria-hidden="true">
           <circle
             cx="11"
             cy="11"
@@ -144,8 +148,12 @@ const HeaderProgressPill = () => {
           />
         </svg>
 
-        <span className="text-xs font-semibold tabular-nums sm:text-sm">
-          {loading && !progress ? "…" : `${totalPct}%`}
+        <span className="flex items-center gap-1 text-xs font-semibold tabular-nums sm:text-sm">
+          {loading && !progress ? (
+            <LoaderCircle size={12} className="animate-spin text-slate-400" />
+          ) : (
+            `${totalPct}%`
+          )}
         </span>
 
         <ChevronDown
@@ -163,8 +171,7 @@ const HeaderProgressPill = () => {
               Required Setup: {totalPct}%
             </p>
             <span
-              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${tone.badge}`}
-            >
+              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${tone.badge}`}>
               {tone.label}
             </span>
           </div>
@@ -189,8 +196,7 @@ const HeaderProgressPill = () => {
                     key={key}
                     type="button"
                     onClick={() => goTo(path)}
-                    className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left transition hover:bg-slate-50"
-                  >
+                    className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left transition hover:bg-slate-50">
                     <div className="flex min-w-0 items-center gap-2">
                       {data.complete ? (
                         <CheckCircle2
@@ -222,8 +228,7 @@ const HeaderProgressPill = () => {
                         data.complete
                           ? "bg-green-50 text-green-700"
                           : "bg-slate-100 text-slate-600"
-                      }`}
-                    >
+                      }`}>
                       {data.percent}%
                     </span>
                   </button>
@@ -235,8 +240,7 @@ const HeaderProgressPill = () => {
                   <button
                     type="button"
                     onClick={() => goTo(progress.nextAction.path)}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
-                  >
+                    className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700">
                     {progress.nextAction.label}
                     <ArrowRight size={14} />
                   </button>
@@ -245,8 +249,7 @@ const HeaderProgressPill = () => {
                 <button
                   type="button"
                   onClick={() => goTo("/student/progress")}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                >
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
                   View Full Progress Hub
                   <ArrowRight size={14} />
                 </button>

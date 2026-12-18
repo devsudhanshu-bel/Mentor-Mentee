@@ -11,43 +11,33 @@ import OtherInformationCard from "./OtherInformationCard";
 const AccountSettings = () => {
   return (
     <div className="space-y-3">
-
       {/* Top Section */}
-      <div className="grid grid-cols-12 gap-3">
-
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
         {/* Left */}
-        <div className="col-span-8">
+        <div className="min-w-0 lg:col-span-8">
           <PersonalInformationCard />
         </div>
 
         {/* Right */}
-        <div className="col-span-4 space-y-3">
-
+        <div className="min-w-0 space-y-3 lg:col-span-4">
           <AccountStatusCard />
-
           <AccountActionsCard />
-
           <NeedHelpCard />
-
         </div>
-
       </div>
 
       {/* Bottom Section */}
-      <div className="grid grid-cols-12 gap-3">
-
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
         {/* Profile Picture */}
-        <div className="col-span-4">
+        <div className="min-w-0 lg:col-span-4">
           <ProfilePictureCard />
         </div>
 
         {/* Other Information */}
-        <div className="col-span-8">
+        <div className="min-w-0 lg:col-span-8">
           <OtherInformationCard />
         </div>
-
       </div>
-
     </div>
   );
 };

@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useNavigate } from "react-router-dom";
 
@@ -30,6 +24,7 @@ import {
   ArrowUpRight,
   FolderOpen,
   Menu,
+  Settings,
 } from "lucide-react";
 
 import defaultProfile from "../../assets/profile.jpg";
@@ -117,6 +112,18 @@ const menuItems = [
     path: "/student/documents",
     icon: FileText,
     keywords: "documents files uploads pdf attachments",
+  },
+  {
+    title: "Documents",
+    path: "/student/documents",
+    icon: FileText,
+    keywords: "documents files uploads pdf attachments",
+  },
+  {
+    title: "Settings",
+    path: "/student/settings",
+    icon: Settings,
+    keywords: "settings account preferences profile security",
   },
 ];
 
@@ -1105,7 +1112,12 @@ const Header = () => {
           )}
         </div>
       </div>
-      <img src={logo} alt="CHRIST University" draggable={false} className="h-10 w-auto max-w-[30vw] shrink-0 object-contain sm:h-14 sm:max-w-[30vw] lg:h-20 lg:max-w-none" />
+      <img
+        src={logo}
+        alt="CHRIST University"
+        draggable={false}
+        className="h-10 w-auto max-w-[30vw] shrink-0 object-contain sm:h-14 sm:max-w-[30vw] lg:h-20 lg:max-w-none"
+      />
     </header>
   );
 };
