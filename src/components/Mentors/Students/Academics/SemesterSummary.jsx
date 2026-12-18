@@ -92,7 +92,7 @@ const SemesterSummary = ({ semesterData = null }) => {
             ? "—"
             : Number(summary.sgpa).toFixed(2)}
           <span className="ml-1 text-sm font-normal text-slate-400">
-            / 4
+            / 10
           </span>
         </p>
       </div>

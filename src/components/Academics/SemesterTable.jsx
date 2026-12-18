@@ -7,6 +7,14 @@ import {
   updateAcademicSemester,
 } from "../../api/academic.api";
 
+import {
+  MARK_LIMITS,
+  MAX_SUBJECT_CREDITS,
+  MAX_SUBJECT_MAXIMUM_MARKS,
+  calculateTotalMarks,
+  validateSubjectMarks,
+} from "../../constants/academicLimits";
+
 // =========================================================
 // NUMBER → WORDS
 // =========================================================
@@ -145,7 +153,7 @@ const splitCourseTitleAndCategory = (rawName, rawType) => {
 // COMPONENT
 // =========================================================
 
-const SemesterTable = ({ semesterNumber = 1 }) => {
+const SemesterTable = ({ semesterNumber = 1, onSaved }) => {
   const [semesterData, setSemesterData] = useState(null);
 
   const [subjects, setSubjects] = useState([]);
@@ -296,6 +304,15 @@ const SemesterTable = ({ semesterNumber = 1 }) => {
         [field]: value,
       };
 
+      // Keep Total in sync with the component marks.
+      if (field in MARK_LIMITS) {
+        const total = calculateTotalMarks(updated[index]);
+
+        if (total !== null) {
+          updated[index].totalMarksObtained = total;
+        }
+      }
+
       return updated;
     });
   };
@@ -305,6 +322,18 @@ const SemesterTable = ({ semesterNumber = 1 }) => {
   // =========================================================
 
   const handleSave = async () => {
+    for (const subject of subjects) {
+      const marksError = validateSubjectMarks(subject, {
+        label: subject.courseCode || subject.code || "a subject",
+      });
+
+      if (marksError) {
+        setSuccess("");
+        setError(marksError);
+        return;
+      }
+    }
+
     try {
       setSaving(true);
       setError("");
@@ -397,6 +426,9 @@ const SemesterTable = ({ semesterNumber = 1 }) => {
       setIsEditing(false);
 
       await fetchSemester();
+
+      // Let the page refresh the banner, summary and charts.
+      onSaved?.();
     } catch (err) {
       console.error("Failed to update semester details:", err);
 
@@ -739,8 +771,8 @@ const SemesterTable = ({ semesterNumber = 1 }) => {
                       <input
                         type="number"
                         min="0"
-                        max="60"
-                        step="0.5"
+                        max={MAX_SUBJECT_CREDITS}
+                        step="1"
                         value={subject.credits ?? ""}
                         onChange={(event) =>
                           handleSubjectChange(index, "credits", event.target.value)
@@ -761,6 +793,8 @@ const SemesterTable = ({ semesterNumber = 1 }) => {
                     {isEditing ? (
                       <input
                         type="number"
+                        min="0"
+                        max={MARK_LIMITS.cia1}
                         value={subject.cia1 ?? ""}
                         onChange={(event) =>
                           handleSubjectChange(index, "cia1", event.target.value)
@@ -782,6 +816,8 @@ const SemesterTable = ({ semesterNumber = 1 }) => {
                     {isEditing ? (
                       <input
                         type="number"
+                        min="0"
+                        max={MARK_LIMITS.mse}
                         value={subject.mse ?? ""}
                         onChange={(event) =>
                           handleSubjectChange(index, "mse", event.target.value)
@@ -803,6 +839,8 @@ const SemesterTable = ({ semesterNumber = 1 }) => {
                     {isEditing ? (
                       <input
                         type="number"
+                        min="0"
+                        max={MARK_LIMITS.cia3}
                         value={subject.cia3 ?? ""}
                         onChange={(event) =>
                           handleSubjectChange(index, "cia3", event.target.value)
@@ -824,6 +862,8 @@ const SemesterTable = ({ semesterNumber = 1 }) => {
                     {isEditing ? (
                       <input
                         type="number"
+                        min="0"
+                        max={MARK_LIMITS.ese}
                         value={subject.ese ?? ""}
                         onChange={(event) =>
                           handleSubjectChange(index, "ese", event.target.value)
@@ -845,7 +885,14 @@ const SemesterTable = ({ semesterNumber = 1 }) => {
                     {isEditing ? (
                       <input
                         type="number"
+                        min="0"
                         value={subject.totalMarksObtained ?? ""}
+                        readOnly={calculateTotalMarks(subject) !== null}
+                        title={
+                          calculateTotalMarks(subject) !== null
+                            ? "Calculated from CIA 1, MSE, CIA 3 and ESE"
+                            : undefined
+                        }
                         onChange={(event) =>
                           handleSubjectChange(
                             index,
@@ -872,6 +919,8 @@ const SemesterTable = ({ semesterNumber = 1 }) => {
                     {isEditing ? (
                       <input
                         type="number"
+                        min="1"
+                        max={MAX_SUBJECT_MAXIMUM_MARKS}
                         value={subject.maximumMarks ?? ""}
                         onChange={(event) =>
                           handleSubjectChange(

@@ -66,18 +66,18 @@ const PerformanceInsights = ({ semesterData = null }) => {
     // =======================================================
     // Academic Performance
     //
-    // 4-point scale:
-    // 3.50 - 4.00 = Excellent
-    // 3.00 - 3.49 = Strong
-    // 2.00 - 2.99 = Satisfactory
-    // Below 2.00  = Needs improvement
+    // 10-point scale:
+    // 8.75 - 10.00 = Excellent
+    // 7.50 - 8.74  = Strong
+    // 5.00 - 7.49  = Satisfactory
+    // Below 5.00   = Needs improvement
     // =======================================================
     if (averageGradePoint !== null) {
-      if (averageGradePoint >= 3.5) {
+      if (averageGradePoint >= 8.75) {
         result.push("Excellent academic performance this semester.");
-      } else if (averageGradePoint >= 3.0) {
+      } else if (averageGradePoint >= 7.5) {
         result.push("Strong academic performance this semester.");
-      } else if (averageGradePoint >= 2.0) {
+      } else if (averageGradePoint >= 5) {
         result.push(
           "Your academic performance is satisfactory, with room for improvement.",
         );

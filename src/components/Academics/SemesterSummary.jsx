@@ -59,7 +59,7 @@ const SemesterSummary = ({ semesterData = null }) => {
     }, 0);
 
     // -------------------------------------------------------
-    // SGPA on 4-point scale
+    // SGPA on 10-point scale
     // -------------------------------------------------------
     const sgpa = totalCredits > 0 ? weightedGradePoints / totalCredits : null;
 
@@ -144,7 +144,7 @@ const SemesterSummary = ({ semesterData = null }) => {
             {summary.sgpa !== null ? summary.sgpa.toFixed(2) : "-"}
           </span>
 
-          <span className="text-[11px] text-slate-500">/ 4</span>
+          <span className="text-[11px] text-slate-500">/ 10</span>
         </div>
       </div>
 

@@ -248,10 +248,10 @@ const DiscussionDrawer = ({
 
     try {
       console.info(
-        "[DiscussionDrawer] GET /api/chat/conversations"
+        "[DiscussionDrawer] POST /api/chat/conversations/sync"
       );
 
-      const response = await api.get("/chat/conversations", {
+      const response = await api.post("/chat/conversations/sync", null, {
         timeout: 20000,
       });
       const payload = unwrapResponse(response);

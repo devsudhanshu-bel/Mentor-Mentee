@@ -289,46 +289,6 @@ const Header = () => {
         }
       }
 
-      // Fallback endpoints for deployments where profile details
-      // are provided by a dashboard endpoint.
-      const endpoints = [
-        "/mentee/profile",
-        "/mentee/dashboard",
-        "/mentee/dashboard/banner",
-      ];
-
-      for (const endpoint of endpoints) {
-        try {
-          const response = await api.get(endpoint);
-          const payload = unwrapResponse(response);
-          const fullName = getFullName(payload);
-
-          if (!fullName) continue;
-
-          const updatedUser = {
-            ...storedUser,
-            fullName,
-            profileImage:
-              getProfileImage(payload) || getProfileImage(storedUser) || null,
-          };
-
-          setUser(updatedUser);
-
-          authStorage.setItem("user", JSON.stringify(updatedUser));
-
-          break;
-        } catch (error) {
-          if (
-            error.response?.status !== 404 &&
-            error.response?.status !== 405
-          ) {
-            console.warn(
-              `Profile request failed for ${endpoint}:`,
-              error.response?.data?.message || error.message,
-            );
-          }
-        }
-      }
     } finally {
       if (showLoading) {
         setProfileLoading(false);
@@ -481,12 +441,13 @@ const Header = () => {
   const loadNotifications = useCallback(async () => {
     setNotificationsLoading(true);
     try {
-      const response = await api.get("/mentee/dashboard");
+      // Published announcements for the signed-in role.
+      const response = await api.get("/announcements");
       const payload = unwrapResponse(response);
-      const list = Array.isArray(payload?.announcements)
-        ? payload.announcements
-        : Array.isArray(payload?.notifications)
-          ? payload.notifications
+      const list = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload?.items)
+          ? payload.items
           : [];
       setNotifications(list.slice(0, 6));
     } catch {
@@ -1031,7 +992,7 @@ const Header = () => {
 
         {/* PROFILE MENU */}
 
-        <div className="relative hidden shrink-0">
+        <div className="relative shrink-0">
           <button
             type="button"
             aria-label="Open student profile menu"
@@ -1070,9 +1031,9 @@ const Header = () => {
             />
 
             <div className="hidden min-w-0 text-left md:block">
-              <h3 className="max-w-44 truncate text-sm font-semibold text-slate-800 uppercase">
+              <p className="max-w-44 truncate text-sm font-semibold text-slate-800 uppercase">
                 {displayName}
-              </h3>
+              </p>
               <p className="max-w-44 truncate text-xs text-slate-500">
                 {displayRole}
               </p>

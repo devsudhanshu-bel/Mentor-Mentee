@@ -112,7 +112,7 @@ const AcademicBanner = ({
   };
 
   // =========================================================
-  // CGPA / 4
+  // CGPA / 10
   // =========================================================
 
   const cgpa = useMemo(() => {
@@ -195,12 +195,6 @@ const AcademicBanner = ({
         return;
       }
 
-      // Convert old 10-point SGPA
-      // into 4-point scale.
-      if (semesterSGPA > 4) {
-        semesterSGPA = (semesterSGPA / 10) * 4;
-      }
-
       totalWeightedPoints += semesterSGPA * semesterCredits;
 
       totalCredits += semesterCredits;
@@ -271,13 +265,13 @@ const AcademicBanner = ({
   const academicStanding =
     cgpa === null
       ? "Not Available"
-      : cgpa >= 3.5
+      : cgpa >= 8.75
         ? "Excellent"
-        : cgpa >= 3.0
+        : cgpa >= 7.5
           ? "Very Good"
-          : cgpa >= 2.5
+          : cgpa >= 6.25
             ? "Good"
-            : cgpa >= 2.0
+            : cgpa >= 5
               ? "Satisfactory"
               : "Needs Improvement";
 
@@ -318,13 +312,7 @@ const AcademicBanner = ({
       backendSGPA !== undefined &&
       backendSGPA !== ""
     ) {
-      let value = Number(backendSGPA);
-
-      if (value > 4) {
-        value = (value / 10) * 4;
-      }
-
-      return value;
+      return Number(backendSGPA);
     }
 
     if (!Array.isArray(subjects) || subjects.length === 0) {
@@ -350,13 +338,7 @@ const AcademicBanner = ({
       return null;
     }
 
-    let value = weightedPoints / totalCredits;
-
-    if (value > 4) {
-      value = (value / 10) * 4;
-    }
-
-    return value;
+    return weightedPoints / totalCredits;
   };
 
   // =========================================================
@@ -909,7 +891,7 @@ const AcademicBanner = ({
       pdf.text(`Total Credits: ${totalSemesterCredits}`, 85, y + 18);
 
       pdf.text(
-        `SGPA: ${semesterSGPA !== null ? semesterSGPA.toFixed(2) : "--"} / 4`,
+        `SGPA: ${semesterSGPA !== null ? semesterSGPA.toFixed(2) : "--"} / 10`,
         150,
         y + 18,
       );
@@ -917,7 +899,7 @@ const AcademicBanner = ({
       // Row 2 — CGPA
       pdf.setFont("times", "bold");
 
-      pdf.text(`CGPA: ${displayedCGPA} / 4`, 22, y + 25);
+      pdf.text(`CGPA: ${displayedCGPA} / 10`, 22, y + 25);
 
       for (let page = 1; page <= pdf.getNumberOfPages(); page += 1) {
         pdf.setPage(page);
@@ -993,7 +975,7 @@ const AcademicBanner = ({
                         {displayedCGPA}
                       </span>
 
-                      <span className="text-[12px] text-slate-500">/4</span>
+                      <span className="text-[12px] text-slate-500">/10</span>
                     </div>
                   </div>
                 </div>

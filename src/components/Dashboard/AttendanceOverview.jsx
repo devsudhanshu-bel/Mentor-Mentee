@@ -101,9 +101,9 @@ const AttendanceOverview = ({
               </ResponsiveContainer>
 
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <h2 className="text-[32px] font-bold text-slate-900">
+                <p className="text-[32px] font-bold text-slate-900">
                   {Math.round(attendance.percentage)}%
-                </h2>
+                </p>
 
                 <p className="text-[15px] text-gray-600">
                   Overall

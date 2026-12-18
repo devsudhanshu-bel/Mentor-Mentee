@@ -68,6 +68,9 @@ const Academics = () => {
 
   const [activeSemester, setActiveSemester] = useState(1);
 
+  // Bumped after a new semester is saved so the table reloads.
+  const [tableVersion, setTableVersion] = useState(0);
+
   // =========================================================
   // CURRENT SEMESTER
   // =========================================================
@@ -226,6 +229,33 @@ const Academics = () => {
       cancelled = true;
     };
   }, [activeSemester]);
+
+  // =========================================================
+  // REFRESH AFTER SAVE
+  //
+  // Reloads the overview (banner, SGPA trend) and the
+  // selected semester (summary, grade distribution) so the
+  // charts match what was just saved.
+  // =========================================================
+
+  const refreshAcademics = async (semesterNumber = activeSemester) => {
+    try {
+      const [overview, semester] = await Promise.all([
+        getAcademicOverview(),
+        semesterNumber
+          ? getAcademicSemester(semesterNumber).catch(() => null)
+          : Promise.resolve(null),
+      ]);
+
+      setAcademicData(overview);
+
+      if (Number(semesterNumber) === Number(activeSemester)) {
+        setSelectedSemesterData(semester);
+      }
+    } catch (err) {
+      console.error("Failed to refresh academic data:", err);
+    }
+  };
 
   // =========================================================
   // SEMESTER CHANGE
@@ -388,7 +418,11 @@ const Academics = () => {
           ================================================= */}
 
           <section className="w-full min-w-0">
-            <SemesterTable semesterNumber={activeSemester} />
+            <SemesterTable
+              key={`${activeSemester}-${tableVersion}`}
+              semesterNumber={activeSemester}
+              onSaved={() => refreshAcademics(activeSemester)}
+            />
           </section>
 
           {/* =================================================
@@ -575,8 +609,10 @@ const Academics = () => {
           // SELECT SEMESTER
           // -----------------------------------------------
 
-          if (setupSemester) {
-            setActiveSemester(setupSemester);
+          const savedSemester = setupSemester;
+
+          if (savedSemester) {
+            setActiveSemester(savedSemester);
           }
 
           // -----------------------------------------------
@@ -591,11 +627,20 @@ const Academics = () => {
           // -----------------------------------------------
 
           try {
-            const updated = await getAcademicOverview();
-
-            console.log("Updated Academic Overview:", updated);
+            const [updated, semester] = await Promise.all([
+              getAcademicOverview(),
+              savedSemester
+                ? getAcademicSemester(savedSemester).catch(() => null)
+                : Promise.resolve(null),
+            ]);
 
             setAcademicData(updated);
+
+            if (savedSemester) {
+              setSelectedSemesterData(semester);
+            }
+
+            setTableVersion((version) => version + 1);
           } catch (err) {
             console.error(
               "Failed to refresh academic data:",

@@ -433,13 +433,13 @@ const Sidebar = () => {
           </div>
 
           <div className="min-w-0 flex-1">
-            <h3 className="
+            <p className="
               truncate text-[13px] font-semibold
               text-gray-900
               sm:text-sm
             ">
               {fullName}
-            </h3>
+            </p>
 
             <p className="
               mt-0.5 text-[11px] font-medium
@@ -532,6 +532,7 @@ const Sidebar = () => {
         id="student-mobile-sidebar"
         aria-label="Student navigation"
         aria-hidden={!mobileOpen}
+        inert={!mobileOpen}
         className={`
           fixed bottom-0 left-0 top-0
           z-[80]
