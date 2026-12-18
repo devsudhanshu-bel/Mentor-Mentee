@@ -4,58 +4,71 @@ const optionalString = z.string().trim().optional().nullable();
 
 const optionalEmail = z.string().trim().email().optional().nullable();
 
+const optionalAddress = z
+  .string()
+  .trim()
+  .max(300, "Address must not exceed 300 characters")
+  .optional()
+  .nullable();
+
 const parentSchema = z.object({
-  /* ==========================================================
-     Father
-  ========================================================== */
+  body: z.object({
+    /* ==========================================================
+       Father
+    ========================================================== */
 
-  fatherName: optionalString,
+    fatherName: optionalString,
 
-  fatherOccupation: optionalString,
+    fatherOccupation: optionalString,
 
-  fatherCompany: optionalString,
+    fatherCompany: optionalString,
 
-  fatherAnnualIncome: optionalString,
+    fatherAnnualIncome: optionalString,
 
-  fatherQualification: optionalString,
+    fatherQualification: optionalString,
 
-  fatherEmail: optionalEmail,
+    fatherEmail: optionalEmail,
 
-  fatherPhone: optionalString,
+    fatherPhone: optionalString,
 
-  fatherAddress: optionalString,
+    fatherAddress: optionalAddress,
 
-  /* ==========================================================
-     Mother
-  ========================================================== */
+    fatherWorkAddress: optionalAddress,
 
-  motherName: optionalString,
+    /* ==========================================================
+       Mother
+    ========================================================== */
 
-  motherOccupation: optionalString,
+    motherName: optionalString,
 
-  motherCompany: optionalString,
+    motherOccupation: optionalString,
 
-  motherAnnualIncome: optionalString,
+    motherCompany: optionalString,
 
-  motherQualification: optionalString,
+    motherAnnualIncome: optionalString,
 
-  motherEmail: optionalEmail,
+    motherQualification: optionalString,
 
-  motherPhone: optionalString,
+    motherEmail: optionalEmail,
 
-  motherAddress: optionalString,
+    motherPhone: optionalString,
 
-  /* ==========================================================
-     Guardian
-  ========================================================== */
+    motherAddress: optionalAddress,
 
-  guardianName: optionalString,
+    motherWorkAddress: optionalAddress,
 
-  guardianRelationship: optionalString,
+    /* ==========================================================
+       Guardian
+    ========================================================== */
 
-  guardianPhone: optionalString,
+    guardianName: optionalString,
 
-  guardianAlternatePhone: optionalString,
+    guardianRelationship: optionalString,
+
+    guardianPhone: optionalString,
+
+    guardianAlternatePhone: optionalString,
+  }),
 });
 
 export default parentSchema;

@@ -1,7 +1,62 @@
 import crypto from "crypto";
+import { parsePhoneNumberFromString } from "libphonenumber-js/max";
 
 import hodPrisma from "../../../../../config/prisma.hod.js";
 import ApiError from "../../../../../utils/ApiError.js";
+
+const phoneFields = [
+  "personalMobile",
+  "alternateMobile",
+  "whatsappNumber",
+];
+
+const normalizePhoneNumber = (value, field) => {
+  if (value === undefined || value === null || value === "") {
+    return null;
+  }
+
+  if (typeof value !== "string") {
+    throw new ApiError(400, `${field} must be a valid phone number`);
+  }
+
+  const trimmedValue = value.trim();
+  if (!trimmedValue) {
+    return null;
+  }
+
+  if (!/^\+?\d+$/.test(trimmedValue)) {
+    throw new ApiError(400, `${field} must be a valid phone number`);
+  }
+
+  const phoneNumber = trimmedValue.startsWith("+")
+    ? parsePhoneNumberFromString(trimmedValue)
+    : parsePhoneNumberFromString(trimmedValue, "IN");
+
+  if (!phoneNumber?.isValid()) {
+    throw new ApiError(400, `${field} must be a valid phone number`);
+  }
+
+  return phoneNumber.number;
+};
+
+const normalizePersonalEmail = (value) => {
+  if (value === undefined || value === null || value === "") {
+    return null;
+  }
+
+  if (typeof value !== "string") {
+    throw new ApiError(400, "Enter a valid Gmail address");
+  }
+
+  const trimmedValue = value.trim();
+  if (
+    !/^[a-z\d]+(?:[.+][a-z\d]+)*@gmail\.com$/i.test(trimmedValue)
+  ) {
+    throw new ApiError(400, "Enter a valid Gmail address");
+  }
+
+  return trimmedValue;
+};
 
 class ContactService {
   /* ==========================================================
@@ -82,17 +137,26 @@ class ContactService {
 
         /* Contact */
 
-        personalMobile: data.personalMobile || null,
+        personalMobile: normalizePhoneNumber(
+          data.personalMobile,
+          "personalMobile",
+        ),
 
-        alternateMobile: data.alternateMobile || null,
+        alternateMobile: normalizePhoneNumber(
+          data.alternateMobile,
+          "alternateMobile",
+        ),
 
-        personalEmail: data.personalEmail || null,
+        personalEmail: normalizePersonalEmail(data.personalEmail),
 
         alternateEmail: data.alternateEmail || null,
 
         /* Social */
 
-        whatsappNumber: data.whatsappNumber || null,
+        whatsappNumber: normalizePhoneNumber(
+          data.whatsappNumber,
+          "whatsappNumber",
+        ),
 
         telegramUsername: data.telegramUsername || null,
 
@@ -193,7 +257,13 @@ class ContactService {
 
     for (const field of fields) {
       if (data[field] !== undefined) {
-        updateData[field] = data[field] === "" ? null : data[field];
+        if (phoneFields.includes(field)) {
+          updateData[field] = normalizePhoneNumber(data[field], field);
+        } else if (field === "personalEmail") {
+          updateData[field] = normalizePersonalEmail(data[field]);
+        } else {
+          updateData[field] = data[field] === "" ? null : data[field];
+        }
       }
     }
 

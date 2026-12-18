@@ -385,6 +385,7 @@ model student_parent_details {
   fatherEmail            String?
   fatherPhone            String?
   fatherAddress          String?
+  fatherWorkAddress      String?
   motherName             String?
   motherOccupation       String?
   motherCompany          String?
@@ -393,6 +394,7 @@ model student_parent_details {
   motherEmail            String?
   motherPhone            String?
   motherAddress          String?
+  motherWorkAddress      String?
   guardianName           String?
   guardianRelationship   String?
   guardianPhone          String?

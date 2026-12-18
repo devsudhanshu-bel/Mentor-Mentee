@@ -1,7 +1,44 @@
 import { randomUUID } from "crypto";
+import { parsePhoneNumberFromString } from "libphonenumber-js/max";
 
 import hodPrisma from "../../../../../config/prisma.hod.js";
 import ApiError from "../../../../../utils/ApiError.js";
+
+const phoneFields = [
+  "fatherPhone",
+  "motherPhone",
+  "guardianPhone",
+  "guardianAlternatePhone",
+];
+
+const normalizePhoneNumber = (value, field) => {
+  if (value === undefined || value === null || value === "") {
+    return null;
+  }
+
+  if (typeof value !== "string") {
+    throw new ApiError(400, `${field} must be a valid phone number`);
+  }
+
+  const trimmedValue = value.trim();
+  if (!trimmedValue) {
+    return null;
+  }
+
+  if (!/^\+?\d+$/.test(trimmedValue)) {
+    throw new ApiError(400, `${field} must be a valid phone number`);
+  }
+
+  const phoneNumber = trimmedValue.startsWith("+")
+    ? parsePhoneNumberFromString(trimmedValue)
+    : parsePhoneNumberFromString(trimmedValue, "IN");
+
+  if (!phoneNumber?.isValid()) {
+    throw new ApiError(400, `${field} must be a valid phone number`);
+  }
+
+  return phoneNumber.number;
+};
 
 /*
  * ==========================================================
@@ -82,9 +119,11 @@ class ParentService {
 
         fatherEmail: data.fatherEmail,
 
-        fatherPhone: data.fatherPhone,
+        fatherPhone: normalizePhoneNumber(data.fatherPhone, "fatherPhone"),
 
         fatherAddress: data.fatherAddress,
+
+        fatherWorkAddress: data.fatherWorkAddress,
 
         /* Mother */
 
@@ -100,9 +139,11 @@ class ParentService {
 
         motherEmail: data.motherEmail,
 
-        motherPhone: data.motherPhone,
+        motherPhone: normalizePhoneNumber(data.motherPhone, "motherPhone"),
 
         motherAddress: data.motherAddress,
+
+        motherWorkAddress: data.motherWorkAddress,
 
         /* Guardian */
 
@@ -110,9 +151,15 @@ class ParentService {
 
         guardianRelationship: data.guardianRelationship,
 
-        guardianPhone: data.guardianPhone,
+        guardianPhone: normalizePhoneNumber(
+          data.guardianPhone,
+          "guardianPhone",
+        ),
 
-        guardianAlternatePhone: data.guardianAlternatePhone,
+        guardianAlternatePhone: normalizePhoneNumber(
+          data.guardianAlternatePhone,
+          "guardianAlternatePhone",
+        ),
 
         createdAt: new Date(),
 
@@ -183,6 +230,7 @@ class ParentService {
       "fatherEmail",
       "fatherPhone",
       "fatherAddress",
+      "fatherWorkAddress",
 
       "motherName",
       "motherOccupation",
@@ -192,6 +240,7 @@ class ParentService {
       "motherEmail",
       "motherPhone",
       "motherAddress",
+      "motherWorkAddress",
 
       "guardianName",
       "guardianRelationship",
@@ -201,7 +250,11 @@ class ParentService {
 
     for (const field of fields) {
       if (data[field] !== undefined) {
-        updateData[field] = data[field] === "" ? null : data[field];
+        if (phoneFields.includes(field)) {
+          updateData[field] = normalizePhoneNumber(data[field], field);
+        } else {
+          updateData[field] = data[field] === "" ? null : data[field];
+        }
       }
     }
 

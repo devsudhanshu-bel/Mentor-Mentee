@@ -1,6 +1,8 @@
 import express from "express";
 
+import validate from "../../../../../middleware/validate.middleware.js";
 import ParentController from "../controllers/parent.controller.js";
+import parentSchema from "../validators/parent.validator.js";
 
 const router = express.Router();
 
@@ -11,6 +13,7 @@ const router = express.Router();
 // Create Parent Details
 router.post(
   "/",
+  validate(parentSchema),
   ParentController.create
 );
 
@@ -23,6 +26,7 @@ router.get(
 // Update Parent Details
 router.put(
   "/",
+  validate(parentSchema),
   ParentController.update
 );
 
