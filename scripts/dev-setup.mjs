@@ -15,7 +15,7 @@
  * changed and regenerates Prisma only if the schema changed.
  *
  * Default: production build of the LATEST source (vite build + vite preview)
- *          on http://127.0.0.1:5173.
+ *          on http://localhost:5173.
  * Flags: --dev        editable source with instant reload (vite dev server)
  *        --snapshot   frozen production capture (live-release/, npm run dev:live)
  *        --no-pull    don't update to the latest pushed code
@@ -312,7 +312,8 @@ else {
     fail('Backend did not start. Check the "Mentor backend" window for the error.');
   say(`  ✔ Backend running: http://localhost:${PORTS.api}`);
 }
-const WEB_URL = LIVE ? `http://127.0.0.1:${PORTS.web}` : `http://localhost:${PORTS.web}`;
+// Same host name as the API, or the browser will not send the login cookie.
+const WEB_URL = `http://localhost:${PORTS.web}`;
 // Check IPv4 and IPv6 loopback: the source dev server may listen on ::1 only,
 // the live preview on 127.0.0.1 only. Both could otherwise run at once on :5173.
 const web =

@@ -10,7 +10,7 @@ const api = axios.create({
 // REQUEST INTERCEPTOR
 // ==========================================================
 //
-// JWT is attached automatically.
+// The session cookie is sent automatically (withCredentials).
 //
 // We intentionally DO NOT set a global Content-Type here.
 //
@@ -22,13 +22,6 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = authStorage.getAccessToken();
-
-    if (token) {
-      config.headers.Authorization =
-        `Bearer ${token}`;
-    }
-
     // ======================================================
     // FORM DATA HANDLING
     // ======================================================
@@ -68,20 +61,7 @@ api.interceptors.response.use(
 
   (error) => {
     if (error.response?.status === 401) {
-      authStorage.removeItem("accessToken"
-      );
-      authStorage.removeItem("token");
-      authStorage.removeItem("access_token");
-      authStorage.removeItem("refreshToken");
-
-      authStorage.removeItem("user"
-      );
-
-      authStorage.removeItem("userRole"
-      );
-
-      authStorage.removeItem("isAuthenticated"
-      );
+      authStorage.clear();
 
       window.location.href = "/";
     }

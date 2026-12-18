@@ -6,14 +6,7 @@ const API_BASE_URL = (
 
 const BASE_PATH = `${API_BASE_URL}/mentee/meetings`;
 
-const getToken = () =>
-  authStorage.getItem("token") ||
-  authStorage.getItem("accessToken") ||
-  authStorage.getItem("access_token");
-
 async function request(path) {
-  const token = getToken();
-
   let response;
 
   try {
@@ -22,9 +15,6 @@ async function request(path) {
       credentials: "include",
       headers: {
         Accept: "application/json",
-        ...(token
-          ? { Authorization: `Bearer ${token}` }
-          : {}),
       },
     });
   } catch {
@@ -49,12 +39,7 @@ async function request(path) {
   }
 
   if (response.status === 401) {
-    authStorage.removeItem("accessToken");
-    authStorage.removeItem("token");
-    authStorage.removeItem("access_token");
-    authStorage.removeItem("user");
-    authStorage.removeItem("userRole");
-    authStorage.removeItem("isAuthenticated");
+    authStorage.clear();
 
     window.location.href = "/";
 

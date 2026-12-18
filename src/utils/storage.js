@@ -58,14 +58,6 @@ const authStorage = {
     );
   },
 
-  getAccessToken() {
-    return (
-      this.getItem("accessToken") ||
-      this.getItem("token") ||
-      this.getItem("access_token")
-    );
-  },
-
   setItem(key, value) {
     if (!AUTH_KEYS.has(key)) {
       safe(() => localStorage.setItem(key, value));
@@ -85,5 +77,10 @@ const authStorage = {
     for (const key of AUTH_KEYS) this.removeItem(key);
   },
 };
+
+// The session token now lives in an HttpOnly cookie; drop any left by older versions.
+for (const key of ["accessToken", "token", "access_token", "refreshToken"]) {
+  authStorage.removeItem(key);
+}
 
 export default authStorage;

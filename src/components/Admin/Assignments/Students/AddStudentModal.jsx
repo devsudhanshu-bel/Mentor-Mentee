@@ -453,14 +453,13 @@ const AddStudentsModal = ({
                 : "border-blue-200 bg-blue-50"
             }`}>
               <p className="text-sm font-semibold text-slate-900">
-                Default student login password
+                First login
               </p>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                All newly created students can sign in using the default password{" "}
-                <span className="font-semibold">Password@123</span>. Each student must change this password immediately on first login.
+                No password is created. Ask each student to open the login page, choose <span className="font-semibold">Forgot Password</span>, and set their own password from the email they receive.
               </p>
               <p className="mt-2 text-xs text-slate-500">
-                No credential emails are sent.
+                No emails are sent by this import.
               </p>
             </div>
 

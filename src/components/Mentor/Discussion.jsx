@@ -400,22 +400,16 @@ const Discussion = () => {
   );
 
   /**
-   * Connect Socket.IO using the existing access token.
+   * Connect Socket.IO using the session cookie.
    *
    * Backend requirements:
-   * - Authenticate socket.handshake.auth.token.
+   * - Authenticate the session cookie.
    * - Authorize chat:join before joining a conversation room.
    * - Emit chat:message to conversation:<conversationId>.
    */
   useEffect(() => {
-    const token = authStorage.getItem("accessToken");
-
-    if (!token) return undefined;
-
     const socket = io(SOCKET_URL, {
-      auth: {
-        token,
-      },
+      withCredentials: true,
       transports: ["websocket", "polling"],
       reconnection: true,
       reconnectionAttempts: Infinity,

@@ -247,6 +247,10 @@ const LoginCard = ({ onLogin, mobile = false }) => {
 
           </div>
 
+          <p className="mb-5 text-xs text-slate-500">
+            First time here? Students: use Forgot Password to set your password.
+          </p>
+
           {/* Sign In */}
 
           <button

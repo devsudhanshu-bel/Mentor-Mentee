@@ -207,13 +207,7 @@ const Sidebar = () => {
         error.response?.data?.message || error.message,
       );
     } finally {
-      [
-        "accessToken",
-        "refreshToken",
-        "user",
-        "userRole",
-        "isAuthenticated",
-      ].forEach((key) => authStorage.removeItem(key));
+      authStorage.clear();
       navigate("/login", { replace: true });
     }
   };

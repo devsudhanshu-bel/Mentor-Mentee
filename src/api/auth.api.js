@@ -11,17 +11,16 @@ export const login = async (identifier, password, remember = false) => {
   const response = await api.post("/auth/login", {
     identifier,
     password,
+    remember,
   });
 
-  const { token, user } = response.data.data;
+  const { user } = response.data.data;
 
   // ========================================================
   // STORE AUTHENTICATION
   // ========================================================
 
   authStorage.setRemember(remember);
-
-  authStorage.setItem("accessToken", token);
 
   authStorage.setItem("user", JSON.stringify(user));
 
@@ -43,10 +42,6 @@ export const changePassword = async ({ currentPassword, newPassword }) => {
   });
 
   // ========================================================
-  if (response.data?.token) {
-    authStorage.setItem("accessToken", response.data.token);
-  }
-
   // UPDATE STORED USER
   // ========================================================
   //
@@ -79,14 +74,14 @@ export const changePassword = async ({ currentPassword, newPassword }) => {
 // LOGOUT
 // ==========================================================
 
-export const logout = () => {
-  authStorage.removeItem("accessToken");
+export const logout = async () => {
+  try {
+    await api.post("/auth/logout");
+  } catch {
+    // Still sign out of this browser if the server cannot be reached.
+  }
 
-  authStorage.removeItem("user");
-
-  authStorage.removeItem("userRole");
-
-  authStorage.removeItem("isAuthenticated");
+  authStorage.clear();
 };
 
 

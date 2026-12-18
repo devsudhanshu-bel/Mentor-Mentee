@@ -1,4 +1,3 @@
-import authStorage from "../utils/storage";
 /*
 |--------------------------------------------------------------------------
 | API BASE URL
@@ -19,11 +18,6 @@ const API_BASE_URL = /\/api$/i.test(configuredUrl)
 |--------------------------------------------------------------------------
 */
 
-const getToken = () =>
-  authStorage.getItem("token") ||
-  authStorage.getItem("accessToken") ||
-  authStorage.getItem("access_token");
-
 /*
 |--------------------------------------------------------------------------
 | SHARED DASHBOARD REQUEST
@@ -31,8 +25,6 @@ const getToken = () =>
 */
 
 const dashboardRequest = async (endpoint) => {
-  const token = getToken();
-
   let response;
 
   try {
@@ -41,7 +33,6 @@ const dashboardRequest = async (endpoint) => {
       credentials: "include",
       headers: {
         Accept: "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
     });
   } catch {

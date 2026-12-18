@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import authStorage from "../../utils/storage";
+import { logout } from "../../api/auth.api";
 import DepartmentWordmark from "../common/DepartmentWordmark";
 const menuItems = [
   {
@@ -112,11 +113,8 @@ const MentorSidebar = () => {
   // Logout
   //--------------------------------------------------
 
-  const handleLogout = () => {
-    authStorage.removeItem("accessToken");
-    authStorage.removeItem("user");
-    authStorage.removeItem("userRole");
-    authStorage.removeItem("isAuthenticated");
+  const handleLogout = async () => {
+    await logout();
 
     navigate("/login", {
       replace: true,

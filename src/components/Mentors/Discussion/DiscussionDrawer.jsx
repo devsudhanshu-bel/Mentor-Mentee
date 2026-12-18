@@ -454,11 +454,8 @@ const DiscussionDrawer = ({
   useEffect(() => {
     if (!isOpen) return undefined;
 
-    const token = authStorage.getAccessToken();
-    if (!token) return undefined;
-
     const socket = io(SOCKET_URL, {
-      auth: { token },
+      withCredentials: true,
       transports: ["websocket", "polling"],
       reconnection: true,
       reconnectionDelay: 1000,

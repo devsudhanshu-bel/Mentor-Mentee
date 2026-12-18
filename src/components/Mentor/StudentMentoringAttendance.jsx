@@ -1,15 +1,9 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { CalendarDays, CheckCircle2, XCircle, ClipboardList, RefreshCw } from "lucide-react";
 
-import authStorage from "../../utils/storage";
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000/api"
 ).replace(/\/+$/, "");
-
-const getToken = () =>
-  authStorage.getItem("accessToken") ||
-  authStorage.getItem("token") ||
-  authStorage.getItem("access_token");
 
 const unwrap = (payload) => {
   let value = payload;
@@ -58,13 +52,11 @@ export default function StudentMentoringAttendance() {
     setLoading(true);
     setError("");
     try {
-      const token = getToken();
       const response = await fetch(`${API_BASE_URL}/mentee/mentoring-attendance`, {
         method: "GET",
         credentials: "include",
         headers: {
           Accept: "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
       });
       const contentType = response.headers.get("content-type") || "";

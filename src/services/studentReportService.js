@@ -12,11 +12,6 @@ const getBasePath = () =>
 // AUTHENTICATION
 // =========================================================
 
-const getToken = () =>
-  authStorage.getItem("token") ||
-  authStorage.getItem("accessToken") ||
-  authStorage.getItem("access_token");
-
 // =========================================================
 // HELPERS
 // =========================================================
@@ -68,12 +63,7 @@ const getErrorMessage = async (response) => {
 };
 
 const handleUnauthorized = () => {
-  authStorage.removeItem("accessToken");
-  authStorage.removeItem("token");
-  authStorage.removeItem("access_token");
-  authStorage.removeItem("user");
-  authStorage.removeItem("userRole");
-  authStorage.removeItem("isAuthenticated");
+  authStorage.clear();
 
   window.location.href = "/";
 };
@@ -98,15 +88,9 @@ const studentReportService = {
     registerNumber = "",
   }) => {
     const encodedStudentId = encodeId(studentId);
-    const token = getToken();
-
     const headers = {
       Accept: "application/pdf, application/json",
     };
-
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    }
 
     let response;
 

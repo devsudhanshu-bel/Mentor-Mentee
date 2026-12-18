@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 
 import authStorage from "../../utils/storage";
+import { logout } from "../../api/auth.api";
 import DepartmentWordmark from "../common/DepartmentWordmark";
 // ==========================================================
 // ADMIN NAVIGATION
@@ -135,13 +136,10 @@ const AdminSidebar = () => {
   // LOGOUT
   // ========================================================
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setMobileOpen(false);
 
-    authStorage.removeItem("accessToken");
-    authStorage.removeItem("user");
-    authStorage.removeItem("userRole");
-    authStorage.removeItem("isAuthenticated");
+    await logout();
 
     navigate("/login", {
       replace: true,

@@ -108,7 +108,7 @@ const ChangePassword = () => {
         navigate(destination, { replace: true });
       }, 1000);
     } catch (error) {
-      console.error("Change password error:", error);
+      console.error("Change password failed:", error.response?.status);
 
       setError(
         error.response?.data?.message ||

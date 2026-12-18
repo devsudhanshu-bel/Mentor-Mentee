@@ -19,16 +19,16 @@ import logo from "../../assets/logo.png";
 import api from "../../api/axios";
 
 import authStorage from "../../utils/storage";
+import { logout } from "../../api/auth.api";
 
 // Every mentor page renders its own header, so cache header requests
-// across mounts (60 s, per logged-in token) instead of refetching on
+// across mounts (60 s, per logged-in user) instead of refetching on
 // every navigation. Search data is only loaded when search is opened.
 const HEADER_CACHE_MS = 60_000;
 const headerCache = new Map();
 
 const cachedRequest = (key, loader) => {
-  const token = authStorage.getItem("accessToken") || "";
-  const cacheKey = `${token}:${key}`;
+  const cacheKey = `${authStorage.getItem("user")}:${key}`;
   const entry = headerCache.get(cacheKey);
 
   if (entry && Date.now() - entry.at < HEADER_CACHE_MS) {
@@ -318,15 +318,10 @@ const MentorHeader = () => {
     navigate("/mentor/profile");
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setProfileMenuOpen(false);
 
-    authStorage.removeItem("user");
-    authStorage.removeItem("token");
-    authStorage.removeItem("accessToken");
-    authStorage.removeItem("access_token");
-    authStorage.removeItem("userRole");
-    authStorage.removeItem("isAuthenticated");
+    await logout();
 
     navigate("/login", { replace: true });
   };

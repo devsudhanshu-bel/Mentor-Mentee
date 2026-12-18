@@ -1155,15 +1155,15 @@ const MeetingSummaryModal = ({ open, onClose, meeting }) => {
             </footer>
           </main>
 
-          <script>
-            window.onload = function () {
-              window.focus();
-              window.print();
-            };
-          </script>
         </body>
       </html>
     `);
+
+    // Attached from here because the CSP blocks inline scripts in the report.
+    reportWindow.addEventListener("load", () => {
+      reportWindow.focus();
+      reportWindow.print();
+    });
 
     reportWindow.document.close();
   };

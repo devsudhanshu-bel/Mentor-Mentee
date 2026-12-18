@@ -1,27 +1,14 @@
-import authStorage from "../utils/storage";
-
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000/api"
 ).replace(/\/$/, "");
 
 const BASE_PATH = `${API_BASE_URL}/mentee/internships`;
 
-const getToken = () => {
-  // Match the key used by your existing login implementation.
-  return (
-    authStorage.getItem("token") ||
-    authStorage.getItem("accessToken") ||
-    authStorage.getItem("access_token")
-  );
-};
-
 async function request(path = "", options = {}) {
-  const token = getToken();
   const isFormData = options.body instanceof FormData;
 
   const headers = {
     ...(isFormData ? {} : { "Content-Type": "application/json" }),
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...options.headers,
   };
 

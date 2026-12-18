@@ -124,7 +124,7 @@ function App() {
         <Route
           element={
             <ProtectedRoute
-              allowedRoles={["STUDENT", "MENTOR"]}
+              allowedRoles={["STUDENT", "MENTOR", "ADMIN", "SYSTEM_ADMIN"]}
               allowPasswordChange={true}
             />
           }

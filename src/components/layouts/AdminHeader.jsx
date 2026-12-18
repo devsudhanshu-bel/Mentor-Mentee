@@ -14,6 +14,7 @@ import logo from "../../assets/logo.png";
 import { getAdminProfile } from "../../api/profile.api";
 
 import authStorage from "../../utils/storage";
+import { logout } from "../../api/auth.api";
 const AdminHeader = () => {
   const navigate = useNavigate();
   const searchRef = useRef(null);
@@ -156,15 +157,10 @@ const AdminHeader = () => {
     navigate("/admin/admin-profile");
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setProfileMenuOpen(false);
 
-    authStorage.removeItem("user");
-    authStorage.removeItem("token");
-    authStorage.removeItem("accessToken");
-    authStorage.removeItem("access_token");
-    authStorage.removeItem("userRole");
-    authStorage.removeItem("isAuthenticated");
+    await logout();
 
     navigate("/login", { replace: true });
   };

@@ -10,24 +10,16 @@ const BASE_PATH = `${API_BASE_URL}/mentor/meetings`;
 // AUTHENTICATION
 // =========================================================
 
-const getToken = () =>
-  authStorage.getItem("token") ||
-  authStorage.getItem("accessToken") ||
-  authStorage.getItem("access_token");
-
 // =========================================================
 // SHARED REQUEST HELPER
 // =========================================================
 
 async function request(path, options = {}) {
-  const token = getToken();
-
   const headers = {
     Accept: "application/json",
     ...(options.body !== undefined
       ? { "Content-Type": "application/json" }
       : {}),
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...options.headers,
   };
 
@@ -60,12 +52,7 @@ async function request(path, options = {}) {
   }
 
   if (response.status === 401) {
-    authStorage.removeItem("accessToken");
-    authStorage.removeItem("token");
-    authStorage.removeItem("access_token");
-    authStorage.removeItem("user");
-    authStorage.removeItem("userRole");
-    authStorage.removeItem("isAuthenticated");
+    authStorage.clear();
 
     window.location.href = "/";
 

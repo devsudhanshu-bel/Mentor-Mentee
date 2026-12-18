@@ -6,8 +6,6 @@ const ProtectedRoute = ({ allowedRoles = [], allowPasswordChange = false }) => {
   // GET AUTHENTICATION DATA
   // ========================================================
 
-  const token = authStorage.getAccessToken();
-
   const isAuthenticated = authStorage.getItem("isAuthenticated") === "true";
 
   let user;
@@ -27,13 +25,7 @@ const ProtectedRoute = ({ allowedRoles = [], allowPasswordChange = false }) => {
     // CLEAR INVALID AUTH DATA
     // ------------------------------------------------------
 
-    authStorage.removeItem("accessToken");
-
-    authStorage.removeItem("user");
-
-    authStorage.removeItem("userRole");
-
-    authStorage.removeItem("isAuthenticated");
+    authStorage.clear();
 
     return <Navigate to="/login" replace />;
   }
@@ -42,7 +34,7 @@ const ProtectedRoute = ({ allowedRoles = [], allowPasswordChange = false }) => {
   // AUTHENTICATION CHECK
   // ========================================================
 
-  if (!token || !isAuthenticated || !user) {
+  if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace />;
   }
 
@@ -58,24 +50,11 @@ const ProtectedRoute = ({ allowedRoles = [], allowPasswordChange = false }) => {
   // FORCED PASSWORD CHANGE
   // ========================================================
   //
-  // Only STUDENT accounts imported by Admin should normally
-  // reach this state.
-  //
-  // If mustChangePassword is true:
-  //
-  // STUDENT
-  //    ↓
-  // /student/*
-  //    ↓
-  // /change-password
-  //
-  // However, the change-password route explicitly enables
-  // allowPasswordChange so the user can access that page.
+  // The backend refuses every other request until the password is changed.
   //
   // ========================================================
 
   if (
-    user.role === "STUDENT" &&
     user.mustChangePassword === true &&
     !allowPasswordChange
   ) {

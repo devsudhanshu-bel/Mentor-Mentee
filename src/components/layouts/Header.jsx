@@ -583,11 +583,7 @@ const Header = () => {
         error.response?.data?.message || error.message,
       );
     } finally {
-      authStorage.removeItem("accessToken");
-      authStorage.removeItem("refreshToken");
-      authStorage.removeItem("user");
-      authStorage.removeItem("userRole");
-      authStorage.removeItem("isAuthenticated");
+      authStorage.clear();
 
       sessionStorage.clear();
 
