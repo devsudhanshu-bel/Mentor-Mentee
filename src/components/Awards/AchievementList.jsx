@@ -6,7 +6,6 @@ import React, {
 } from "react";
 
 import {
-  Plus,
   FileSearch,
 } from "lucide-react";
 
@@ -22,9 +21,9 @@ import {
   updateDocument,
   deleteDocument,
 } from "../../api/document.api";
+import { downloadPrivateFile } from "../../utils/privateFileAccess";
 
 const AchievementList = ({
-  onUploadClick,
   refreshKey = 0,
 }) => {
   // ==========================================================
@@ -155,23 +154,21 @@ const AchievementList = ({
   // DOWNLOAD
   // ==========================================================
 
-  const handleDownload = (achievement) => {
+  const handleDownload = async (achievement) => {
     if (!achievement?.fileUrl) {
       alert("File URL is not available.");
       return;
     }
 
-    const link = window.document.createElement("a");
-
-    link.href = achievement.fileUrl;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.download =
-      achievement.documentName || "award-document";
-
-    window.document.body.appendChild(link);
-    link.click();
-    window.document.body.removeChild(link);
+    try {
+      await downloadPrivateFile(
+        achievement.fileUrl,
+        achievement.documentName || "award-document"
+      );
+    } catch (error) {
+      console.error("Achievement download failed:", error);
+      alert(error?.response?.data?.message || "Unable to download this achievement file.");
+    }
   };
 
   // ==========================================================
@@ -334,14 +331,6 @@ const AchievementList = ({
               onChange={setFilter}
             />
 
-            <button
-              type="button"
-              onClick={onUploadClick}
-              className="flex h-9 w-full shrink-0 items-center justify-center gap-2 rounded-md bg-blue-600 px-4 text-xs font-medium text-white transition hover:bg-blue-700 sm:w-auto"
-            >
-              <Plus size={15} />
-              Add Achievement
-            </button>
           </div>
         </div>
 
@@ -378,15 +367,6 @@ const AchievementList = ({
                 : "Try selecting a different achievement level."}
             </p>
 
-            {filter === "ALL" && (
-              <button
-                type="button"
-                onClick={onUploadClick}
-                className="mt-4 h-9 px-4 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition"
-              >
-                Upload Achievement
-              </button>
-            )}
           </div>
         ) : (
           /* ACHIEVEMENT LIST */

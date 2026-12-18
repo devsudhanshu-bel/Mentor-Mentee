@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { X, Upload, FileText, Loader2 } from "lucide-react";
 
 import { uploadDocument } from "../../api/document.api";
+import { MAX_DOCUMENT_UPLOAD_BYTES } from "../../utils/uploadLimits";
 
 const UploadDocumentModal = ({
   isOpen,
@@ -15,6 +16,7 @@ const UploadDocumentModal = ({
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const uploadControllerRef = useRef(null);
 
   if (!isOpen) {
     return null;
@@ -48,15 +50,15 @@ const UploadDocumentModal = ({
   // ==========================================================
 
   const handleClose = () => {
-    if (loading) {
-      return;
-    }
+    uploadControllerRef.current?.abort();
+    uploadControllerRef.current = null;
 
     setDocumentName("");
     setCategory("");
     setDescription("");
     setFile(null);
     setError("");
+    setLoading(false);
 
     onClose();
   };
@@ -85,6 +87,14 @@ const UploadDocumentModal = ({
       return;
     }
 
+    if (file.size > MAX_DOCUMENT_UPLOAD_BYTES) {
+      setError("The maximum file size is 10 MB.");
+      return;
+    }
+
+    const controller = new AbortController();
+    uploadControllerRef.current = controller;
+
     try {
       setLoading(true);
 
@@ -93,7 +103,12 @@ const UploadDocumentModal = ({
         category,
         description: description.trim(),
         file,
+        signal: controller.signal,
       });
+
+      if (controller.signal.aborted) {
+        return;
+      }
 
       setDocumentName("");
       setCategory("");
@@ -106,6 +121,10 @@ const UploadDocumentModal = ({
       }
 
     } catch (err) {
+      if (controller.signal.aborted || err?.code === "ERR_CANCELED" || err?.name === "CanceledError") {
+        return;
+      }
+
       console.error(
         "Failed to upload document:",
         err
@@ -116,7 +135,10 @@ const UploadDocumentModal = ({
           "Failed to upload the document. Please try again."
       );
     } finally {
-      setLoading(false);
+      if (uploadControllerRef.current === controller) {
+        uploadControllerRef.current = null;
+        setLoading(false);
+      }
     }
   };
 

@@ -187,9 +187,9 @@ const AttendanceBanner = ({
 
             {/* Student Name */}
 
-            <h2 className="break-words text-base font-semibold text-[#142970] sm:text-lg">
+            <p className="break-words text-base font-semibold text-[#142970] sm:text-lg">
               {studentName}
-            </h2>
+            </p>
 
             {/* Student Information */}
 

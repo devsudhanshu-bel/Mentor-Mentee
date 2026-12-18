@@ -39,9 +39,9 @@ const KPICard = ({ icon: Icon, iconBg, iconColor, title, value }) => {
           />
         </div>
 
-        <h4 className="truncate text-[13px] font-medium text-slate-600 leading-tight">
+        <h2 className="truncate text-[13px] font-medium text-slate-600 leading-tight">
           {title}
-        </h4>
+        </h2>
       </div>
 
       <span

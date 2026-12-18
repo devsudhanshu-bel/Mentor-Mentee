@@ -4,7 +4,6 @@ import {
   FileText,
   CircleCheck,
   Clock3,
-  FileClock,
 } from "lucide-react";
 
 import { getDocumentsDashboard } from "../../api/document.api";
@@ -40,8 +39,6 @@ const UNDER_REVIEW_STATUSES = [
   "REJECTED",
 ];
 
-const DRAFT_STATUSES = ["DRAFT"];
-
 // ==========================================================
 // COMPONENT
 // ==========================================================
@@ -51,7 +48,6 @@ const ExtraCurricularStats = ({ refreshKey = 0 }) => {
     totalSubmissions: 0,
     approved: 0,
     underReview: 0,
-    drafts: 0,
   });
 
   const [loading, setLoading] = useState(true);
@@ -78,15 +74,11 @@ const ExtraCurricularStats = ({ refreshKey = 0 }) => {
 
       let approved = 0;
       let underReview = 0;
-      let drafts = 0;
-
       extraCurricularDocuments.forEach((document) => {
         const status = getReviewStatus(document);
 
         if (APPROVED_STATUSES.includes(status)) {
           approved += 1;
-        } else if (DRAFT_STATUSES.includes(status)) {
-          drafts += 1;
         } else if (UNDER_REVIEW_STATUSES.includes(status)) {
           underReview += 1;
         } else {
@@ -104,7 +96,6 @@ const ExtraCurricularStats = ({ refreshKey = 0 }) => {
         totalSubmissions: extraCurricularDocuments.length,
         approved,
         underReview,
-        drafts,
       });
     } catch (error) {
       console.error("Failed to fetch Extra-Curricular stats:", error);
@@ -150,14 +141,6 @@ const ExtraCurricularStats = ({ refreshKey = 0 }) => {
       bg: "bg-orange-50",
       color: "text-orange-500",
     },
-    {
-      title: "Drafts",
-      value: stats.drafts,
-      subtitle: "Work in progress",
-      icon: FileClock,
-      bg: "bg-purple-50",
-      color: "text-purple-500",
-    },
   ];
 
   // ==========================================================
@@ -165,7 +148,7 @@ const ExtraCurricularStats = ({ refreshKey = 0 }) => {
   // ==========================================================
 
   return (
-    <div className="grid w-full min-w-0 grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
+    <div className="grid w-full min-w-0 grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-3">
       {statItems.map((item) => {
         const Icon = item.icon;
 

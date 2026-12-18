@@ -14,6 +14,7 @@ import {
 import {
   uploadDocument,
 } from "../../api/document.api";
+import { MAX_DOCUMENT_UPLOAD_BYTES } from "../../utils/uploadLimits";
 
 const UploadAchievementModal = ({
   isOpen,
@@ -94,10 +95,10 @@ const UploadAchievementModal = ({
       return "Please select a certificate or proof file.";
     }
 
-    const maxSize = 5 * 1024 * 1024;
+    const maxSize = MAX_DOCUMENT_UPLOAD_BYTES;
 
     if (file.size > maxSize) {
-      return "File size must not exceed 5MB.";
+      return "File size must not exceed 10 MB.";
     }
 
     const allowedTypes = [
@@ -462,6 +463,14 @@ const UploadAchievementModal = ({
                     Department Level
                   </option>
 
+                  <option value="District Level">
+                    District Level
+                  </option>
+
+                  <option value="State Level">
+                    State Level
+                  </option>
+
                   <option value="National Level">
                     National Level
                   </option>
@@ -592,7 +601,7 @@ const UploadAchievementModal = ({
                     </button>
 
                     <p className="text-[11px] text-slate-400 mt-3">
-                      PDF, JPG, PNG • Max 5MB
+                      PDF, JPG, PNG • Max 10 MB
                     </p>
                   </>
                 )}

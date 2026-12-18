@@ -36,7 +36,16 @@ const AcademicSetupModal = ({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/50 px-3 py-3 backdrop-blur-sm sm:px-5 sm:py-6">
-      <div className="my-auto flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:rounded-3xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="academic-setup-title"
+        aria-describedby="academic-setup-description"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") onClose?.();
+        }}
+        className="my-auto flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:rounded-3xl"
+      >
         {/* Header */}
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-6 sm:py-5">
           <div className="flex min-w-0 items-start gap-3">
@@ -45,11 +54,17 @@ const AcademicSetupModal = ({
             </div>
 
             <div>
-              <h2 className="text-base font-bold leading-snug text-[#082B73] sm:text-lg">
+              <h2
+                id="academic-setup-title"
+                className="text-base font-bold leading-snug text-[#082B73] sm:text-lg"
+              >
                 Set Up Your Academic Records
               </h2>
 
-              <p className="mt-1 text-xs leading-relaxed text-slate-500 sm:text-sm">
+              <p
+                id="academic-setup-description"
+                className="mt-1 text-xs leading-relaxed text-slate-500 sm:text-sm"
+              >
                 Enter your previous semester results to build your academic
                 profile.
               </p>
@@ -57,10 +72,13 @@ const AcademicSetupModal = ({
           </div>
 
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close academic setup"
+            autoFocus
             className="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
           >
-            <X size={19} />
+            <X size={19} aria-hidden="true" />
           </button>
         </div>
 

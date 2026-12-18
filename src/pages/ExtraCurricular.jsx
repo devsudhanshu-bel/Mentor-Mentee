@@ -126,9 +126,6 @@ const ExtraCurricular = () => {
 
               <ExtraCurricularActivityList
                 key={`list-${refreshKey}`}
-                onUploadClick={
-                  handleUploadClick
-                }
                 onView={
                   handleViewDocument
                 }

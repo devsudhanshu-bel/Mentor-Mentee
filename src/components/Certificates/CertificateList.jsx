@@ -6,7 +6,6 @@ import React, {
 } from "react";
 
 import {
-  Plus,
   FileSearch,
 } from "lucide-react";
 
@@ -22,9 +21,9 @@ import {
   updateDocument,
   deleteDocument,
 } from "../../api/document.api";
+import { downloadPrivateFile } from "../../utils/privateFileAccess";
 
 const CertificateList = ({
-  onUploadClick,
   refreshKey = 0,
   onRefresh,
 }) => {
@@ -133,12 +132,42 @@ const CertificateList = ({
       return certificates;
     }
 
-    return certificates.filter(
-      (certificate) =>
-        certificate?.certificateType === filter ||
-        certificate?.type === filter ||
-        certificate?.documentType === filter
-    );
+    return certificates.filter((certificate) => {
+      const status = String(
+        certificate?.certificateReviewStatus ??
+          certificate?.researchReviewStatus ??
+          certificate?.reviewStatus ??
+          certificate?.verificationStatus ??
+          certificate?.approvalStatus ??
+          certificate?.status ??
+          "NOT_REVIEWED"
+      )
+        .trim()
+        .toUpperCase()
+        .replace(/[\s-]+/g, "_");
+
+      if (filter === "VERIFIED") {
+        return ["VERIFIED", "APPROVED"].includes(status);
+      }
+
+      if (filter === "ACTION_REQUIRED") {
+        return ["CORRECTIONS_REQUESTED", "CORRECTION_REQUESTED", "REJECTED"].includes(status);
+      }
+
+      if (filter === "DRAFT") {
+        return status === "DRAFT";
+      }
+
+      return [
+        "NOT_REVIEWED",
+        "PENDING",
+        "PENDING_REVIEW",
+        "UNDER_REVIEW",
+        "IN_REVIEW",
+        "SUBMITTED",
+        "AWAITING_REVIEW",
+      ].includes(status);
+    });
   }, [certificates, filter]);
 
   // ==========================================================
@@ -167,23 +196,21 @@ const CertificateList = ({
   // DOWNLOAD CERTIFICATE
   // ==========================================================
 
-  const handleDownload = (certificate) => {
+  const handleDownload = async (certificate) => {
     if (!certificate?.fileUrl) {
       alert("File URL is not available.");
       return;
     }
 
-    const link = window.document.createElement("a");
-
-    link.href = certificate.fileUrl;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.download =
-      certificate.documentName || "certificate";
-
-    window.document.body.appendChild(link);
-    link.click();
-    window.document.body.removeChild(link);
+    try {
+      await downloadPrivateFile(
+        certificate.fileUrl,
+        certificate.documentName || "certificate"
+      );
+    } catch (error) {
+      console.error("Certificate download failed:", error);
+      alert(error?.response?.data?.message || "Unable to download this certificate.");
+    }
   };
 
   // ==========================================================
@@ -386,21 +413,6 @@ const CertificateList = ({
               onChange={setFilter}
             />
 
-            <button
-              type="button"
-              onClick={onUploadClick}
-              className="
-                inline-flex h-9 flex-1 items-center justify-center
-                gap-2 rounded-md bg-blue-600 px-3
-                text-xs font-medium text-white
-                transition hover:bg-blue-700
-                active:scale-[0.98]
-                sm:h-10 sm:flex-none sm:px-4
-              "
-            >
-              <Plus size={15} />
-              Upload Certificate
-            </button>
           </div>
         </div>
 
@@ -434,18 +446,9 @@ const CertificateList = ({
             <p className="text-xs text-slate-400 mt-1 max-w-md">
               {filter === "ALL"
                 ? "Upload your first course, professional, or learning certificate."
-                : "Try selecting a different certificate category."}
+                : "Try another review status or select All certificates."}
             </p>
 
-            {filter === "ALL" && (
-              <button
-                type="button"
-                onClick={onUploadClick}
-                className="mt-4 h-9 px-4 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition"
-              >
-                Upload Certificate
-              </button>
-            )}
           </div>
         ) : (
           /* CERTIFICATE LIST */

@@ -1,5 +1,5 @@
 import React from "react";
-import { Filter } from "lucide-react";
+import { ChevronDown, Filter } from "lucide-react";
 
 const DocumentFilter = ({
   value = "ALL",
@@ -69,9 +69,11 @@ const DocumentFilter = ({
         </option>
       </select>
 
-      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">
-        ▼
-      </span>
+      <ChevronDown
+        size={15}
+        aria-hidden="true"
+        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+      />
 
     </div>
   );

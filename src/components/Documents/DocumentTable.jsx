@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from "react";
 import {
-  Plus,
   Loader2,
   FileText,
 } from "lucide-react";
@@ -11,7 +10,6 @@ import DocumentFilter from "./DocumentFilter";
 const DocumentTable = ({
   documents = [],
   loading = false,
-  onUploadClick,
   onDelete,
   onView,
   onViewAll,
@@ -54,15 +52,6 @@ const DocumentTable = ({
             value={selectedCategory}
             onChange={handleFilterChange}
           />
-
-          <button
-            type="button"
-            onClick={onUploadClick}
-            className="h-10 sm:h-9 w-full sm:w-auto shrink-0 px-4 rounded-md bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-2 text-sm transition"
-          >
-            <Plus size={15} />
-            Upload Document
-          </button>
 
         </div>
       </div>
@@ -202,7 +191,7 @@ const DocumentTable = ({
             <button
               type="button"
               onClick={onViewAll}
-              className="w-80 h-10 rounded-md border border-slate-300 hover:bg-slate-50 text-sm font-medium text-slate-700 transition"
+              className="h-10 w-full max-w-sm rounded-md border border-slate-300 text-sm font-medium text-slate-700 transition hover:bg-slate-50 sm:w-80"
             >
               View All Documents
             </button>

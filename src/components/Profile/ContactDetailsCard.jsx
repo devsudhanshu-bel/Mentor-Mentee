@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Mail,
   MapPin,
@@ -8,7 +8,156 @@ import {
   Pencil,
 } from "lucide-react";
 
+import {
+  getCountries,
+  getCountryCallingCode,
+  parsePhoneNumberFromString,
+} from "libphonenumber-js/max";
 import api from "../../api/axios";
+
+const phoneFields = [
+  "personalMobile",
+  "alternateMobile",
+  "whatsappNumber",
+];
+
+const countryNames = new Intl.DisplayNames(["en"], {
+  type: "region",
+});
+
+const countryOptions = getCountries()
+  .map((country) => ({
+    code: country,
+    name: countryNames.of(country) || country,
+    callingCode: getCountryCallingCode(country),
+  }))
+  .sort((first, second) => first.name.localeCompare(second.name));
+
+const getPhoneInputState = (value) => {
+  const rawValue = value ?? "";
+  const parsedNumber =
+    typeof rawValue === "string"
+      ? rawValue.startsWith("+")
+        ? parsePhoneNumberFromString(rawValue)
+        : parsePhoneNumberFromString(rawValue, "IN")
+      : undefined;
+
+  if (parsedNumber?.isValid() && parsedNumber.country) {
+    return {
+      value: parsedNumber.nationalNumber,
+      country: parsedNumber.country,
+    };
+  }
+
+  return {
+    value: rawValue,
+    country: "IN",
+  };
+};
+
+const normalizePhoneNumber = ({ value, country }) => {
+  if (!value) {
+    return { valid: true, value: "" };
+  }
+
+  if (!/^\d+$/.test(value)) {
+    return { valid: false, value: "" };
+  }
+
+  const phoneNumber = parsePhoneNumberFromString(value, country);
+  if (
+    !phoneNumber?.isValid() ||
+    phoneNumber.country !== country
+  ) {
+    return { valid: false, value: "" };
+  }
+
+  return { valid: true, value: phoneNumber.number };
+};
+
+const isValidGmailAddress = (value) =>
+  !value ||
+  (typeof value === "string" &&
+    /^[a-z\d]+(?:[.+][a-z\d]+)*@gmail\.com$/i.test(value.trim()));
+
+const PhoneNumberField = ({
+  label,
+  name,
+  phone,
+  onChange,
+  disabled,
+  error,
+}) => (
+  <div className="min-w-0">
+    <label
+      className="block text-[11px] font-medium text-slate-600 mb-1"
+      htmlFor={name}
+    >
+      {label}
+    </label>
+    <div className="flex min-w-0 gap-1">
+      <div
+        className={`relative flex h-9 w-[30%] min-w-0 items-center rounded-lg border border-slate-200 px-2 text-[11px] outline-none focus-within:border-blue-500 sm:w-[28%] ${
+          disabled ? "bg-slate-50" : "bg-white"
+        }`}
+      >
+        <select
+          aria-label={`${label} country code`}
+          value={phone.country}
+          onChange={(event) =>
+            onChange({ ...phone, country: event.target.value })
+          }
+          disabled={disabled}
+          className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
+        >
+          {countryOptions.map(({ code, name: countryName, callingCode }) => (
+            <option key={code} value={code}>
+              {countryName} (+{callingCode})
+            </option>
+          ))}
+        </select>
+        <span className="pointer-events-none">
+          +{getCountryCallingCode(phone.country)}
+        </span>
+        <span className="pointer-events-none absolute right-2 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rotate-45 border-b border-r border-slate-500" />
+      </div>
+      <input
+        id={name}
+        name={name}
+        type="tel"
+        inputMode="numeric"
+        value={phone.value}
+        onChange={(event) =>
+          onChange({
+            ...phone,
+            value: event.target.value.replace(/\D/g, ""),
+          })
+        }
+        disabled={disabled}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${name}-error` : undefined}
+        className="
+          h-9
+          min-w-0
+          flex-1
+          rounded-lg
+          border
+          border-slate-200
+          px-3
+          text-[13px]
+          outline-none
+          focus:border-blue-500
+          disabled:bg-slate-50
+        "
+      />
+    </div>
+    {error && (
+      <p id={`${name}-error`} role="alert" className="mt-1 text-[11px] text-red-600">
+        {error}
+      </p>
+    )}
+  </div>
+);
 
 const ContactDetailsCard = () => {
 
@@ -48,6 +197,9 @@ const ContactDetailsCard = () => {
 
   });
 
+  const [sameAsCurrentAddress, setSameAsCurrentAddress] =
+    useState(false);
+
   //--------------------------------------------------
   // UI State
   //--------------------------------------------------
@@ -61,19 +213,21 @@ const ContactDetailsCard = () => {
   const [isEditing, setIsEditing] =
     useState(false);
 
-  //--------------------------------------------------
-  // Initial Load
-  //--------------------------------------------------
+  const [phoneInputs, setPhoneInputs] = useState({
+    personalMobile: { value: "", country: "IN" },
+    alternateMobile: { value: "", country: "IN" },
+    whatsappNumber: { value: "", country: "IN" },
+  });
 
-  useEffect(() => {
-    fetchContactDetails();
-  }, []);
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  const [saveError, setSaveError] = useState("");
 
   //--------------------------------------------------
   // Fetch Contact Details
   //--------------------------------------------------
 
-  const fetchContactDetails = async () => {
+  const fetchContactDetails = useCallback(async () => {
 
     try {
 
@@ -84,7 +238,23 @@ const ContactDetailsCard = () => {
 
       if (response.data.data) {
 
-        setContactData(response.data.data);
+        const data = response.data.data;
+        setContactData(data);
+        setSameAsCurrentAddress(
+          Boolean(
+            data.currentAddress &&
+              data.currentAddress === data.permanentAddress,
+          ),
+        );
+        setPhoneInputs(
+          Object.fromEntries(
+            phoneFields.map((field) => [
+              field,
+              getPhoneInputState(data[field]),
+            ]),
+          ),
+        );
+        setFieldErrors({});
 
         setProfileExists(true);
 
@@ -106,7 +276,17 @@ const ContactDetailsCard = () => {
 
     }
 
-  };
+  }, []);
+
+  //--------------------------------------------------
+  // Initial Load
+  //--------------------------------------------------
+
+  useEffect(() => {
+    // The async fetch updates state after the request resolves, not during this effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchContactDetails();
+  }, [fetchContactDetails]);
 
   //--------------------------------------------------
   // Handle Change
@@ -121,14 +301,43 @@ const ContactDetailsCard = () => {
       checked,
     } = e.target;
 
+    const updatedValue = type === "checkbox" ? checked : value;
     setContactData((prev) => ({
       ...prev,
-      [name]:
-        type === "checkbox"
-          ? checked
-          : value,
+      [name]: updatedValue,
+      ...(name === "currentAddress" && sameAsCurrentAddress
+        ? { permanentAddress: updatedValue }
+        : {}),
     }));
 
+    setFieldErrors((prev) => {
+      if (!prev[name]) {
+        return prev;
+      }
+
+      const nextErrors = { ...prev };
+      delete nextErrors[name];
+      return nextErrors;
+    });
+    setSaveError("");
+
+  };
+
+  const handlePhoneChange = (name, value) => {
+    setPhoneInputs((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+    setFieldErrors((prev) => {
+      if (!prev[name]) {
+        return prev;
+      }
+
+      const nextErrors = { ...prev };
+      delete nextErrors[name];
+      return nextErrors;
+    });
+    setSaveError("");
   };
 
   //--------------------------------------------------
@@ -137,20 +346,49 @@ const ContactDetailsCard = () => {
 
   const handleSave = async () => {
 
+    const errors = {};
+    const normalizedPhones = {};
+
+    for (const field of phoneFields) {
+      const result = normalizePhoneNumber(phoneInputs[field]);
+      if (!result.valid) {
+        errors[field] =
+          "Enter a valid phone number for the selected country.";
+      } else {
+        normalizedPhones[field] = result.value || null;
+      }
+    }
+
+    if (!isValidGmailAddress(contactData.personalEmail || "")) {
+      errors.personalEmail = "Enter a valid Gmail address.";
+    }
+
+    setFieldErrors(errors);
+    setSaveError("");
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
+
+    const payload = {
+      ...contactData,
+      ...normalizedPhones,
+      personalEmail: contactData.personalEmail?.trim() || null,
+    };
+
     try {
 
       if (profileExists) {
 
         await api.put(
           "/mentee/profile/contact",
-          contactData
+          payload
         );
 
       } else {
 
         await api.post(
           "/mentee/profile/contact",
-          contactData
+          payload
         );
 
         setProfileExists(true);
@@ -164,6 +402,10 @@ const ContactDetailsCard = () => {
     } catch (error) {
 
       console.error(error);
+      setSaveError(
+        error.response?.data?.message ||
+          "Unable to save contact details. Please try again.",
+      );
 
     }
 
@@ -176,6 +418,7 @@ const ContactDetailsCard = () => {
   const handleEdit = () => {
 
     setIsEditing(true);
+    setSaveError("");
 
   };
 
@@ -250,18 +493,18 @@ const ContactDetailsCard = () => {
             </h3>
 
           </div>
-                    {/* ================= Permanent Address ================= */}
+          {/* ================= Current Address ================= */}
 
-          <div>
+          <div className="mt-4">
 
             <label className="block text-[11px] font-medium text-slate-600 mb-1">
-              Permanent Address
+              Current Address
             </label>
 
             <textarea
               rows={2}
-              name="permanentAddress"
-              value={contactData.permanentAddress || ""}
+              name="currentAddress"
+              value={contactData.currentAddress || ""}
               onChange={handleChange}
               disabled={profileExists && !isEditing}
               className="
@@ -281,7 +524,7 @@ const ContactDetailsCard = () => {
 
           </div>
 
-          {/* ================= Same as Permanent ================= */}
+          {/* ================= Same as Current ================= */}
 
           <div className="mt-3">
 
@@ -290,54 +533,42 @@ const ContactDetailsCard = () => {
               <input
                 type="checkbox"
                 disabled={profileExists && !isEditing}
-                checked={
-                  contactData.permanentAddress !== "" &&
-                  contactData.permanentAddress ===
-                    contactData.currentAddress
-                }
+                checked={sameAsCurrentAddress}
                 onChange={(e) => {
-
-                  if (e.target.checked) {
-
+                  const isChecked = e.target.checked;
+                  setSameAsCurrentAddress(isChecked);
+                  if (isChecked) {
                     setContactData((prev) => ({
                       ...prev,
-                      currentAddress:
-                        prev.permanentAddress,
+                      permanentAddress: prev.currentAddress,
                     }));
-
-                  } else {
-
-                    setContactData((prev) => ({
-                      ...prev,
-                      currentAddress: "",
-                    }));
-
                   }
-
                 }}
                 className="w-4 h-4 accent-blue-600"
               />
 
-              Same as Permanent Address
+              Same as Current Address
 
             </label>
 
           </div>
 
-          {/* ================= Current Address ================= */}
+          {/* ================= Permanent Address ================= */}
 
           <div className="mt-4">
 
             <label className="block text-[11px] font-medium text-slate-600 mb-1">
-              Current Address
+              Permanent Address
             </label>
 
             <textarea
               rows={2}
-              name="currentAddress"
-              value={contactData.currentAddress || ""}
+              name="permanentAddress"
+              value={contactData.permanentAddress || ""}
               onChange={handleChange}
-              disabled={profileExists && !isEditing}
+              disabled={
+                sameAsCurrentAddress || (profileExists && !isEditing)
+              }
               className="
                 w-full
                 rounded-lg
@@ -466,63 +697,29 @@ const ContactDetailsCard = () => {
 
             {/* Personal Mobile */}
 
-            <div>
-
-              <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                Personal Mobile Number
-              </label>
-
-              <input
-                type="text"
-                name="personalMobile"
-                value={contactData.personalMobile || ""}
-                onChange={handleChange}
-                disabled={profileExists && !isEditing}
-                className="
-                  w-full
-                  h-9
-                  rounded-lg
-                  border
-                  border-slate-200
-                  px-3
-                  text-[13px]
-                  outline-none
-                  focus:border-blue-500
-                  disabled:bg-slate-50
-                "
-              />
-
-            </div>
+            <PhoneNumberField
+              label="Personal Mobile Number"
+              name="personalMobile"
+              phone={phoneInputs.personalMobile}
+              onChange={(value) =>
+                handlePhoneChange("personalMobile", value)
+              }
+              disabled={profileExists && !isEditing}
+              error={fieldErrors.personalMobile}
+            />
 
             {/* Alternate Mobile */}
 
-            <div>
-
-              <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                Alternate Mobile Number
-              </label>
-
-              <input
-                type="text"
-                name="alternateMobile"
-                value={contactData.alternateMobile || ""}
-                onChange={handleChange}
-                disabled={profileExists && !isEditing}
-                className="
-                  w-full
-                  h-9
-                  rounded-lg
-                  border
-                  border-slate-200
-                  px-3
-                  text-[13px]
-                  outline-none
-                  focus:border-blue-500
-                  disabled:bg-slate-50
-                "
-              />
-
-            </div>
+            <PhoneNumberField
+              label="Alternate Mobile Number"
+              name="alternateMobile"
+              phone={phoneInputs.alternateMobile}
+              onChange={(value) =>
+                handlePhoneChange("alternateMobile", value)
+              }
+              disabled={profileExists && !isEditing}
+              error={fieldErrors.alternateMobile}
+            />
 
             {/* Personal Email */}
 
@@ -538,6 +735,12 @@ const ContactDetailsCard = () => {
                 value={contactData.personalEmail || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
+                aria-invalid={Boolean(fieldErrors.personalEmail)}
+                aria-describedby={
+                  fieldErrors.personalEmail
+                    ? "personalEmail-error"
+                    : undefined
+                }
                 className="
                   w-full
                   h-9
@@ -551,6 +754,15 @@ const ContactDetailsCard = () => {
                   disabled:bg-slate-50
                 "
               />
+              {fieldErrors.personalEmail && (
+                <p
+                  id="personalEmail-error"
+                  role="alert"
+                  className="mt-1 text-[11px] text-red-600"
+                >
+                  {fieldErrors.personalEmail}
+                </p>
+              )}
 
             </div>
 
@@ -586,33 +798,16 @@ const ContactDetailsCard = () => {
 
             {/* WhatsApp */}
 
-            <div>
-
-              <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                WhatsApp Number
-              </label>
-
-              <input
-                type="text"
-                name="whatsappNumber"
-                value={contactData.whatsappNumber || ""}
-                onChange={handleChange}
-                disabled={profileExists && !isEditing}
-                className="
-                  w-full
-                  h-9
-                  rounded-lg
-                  border
-                  border-slate-200
-                  px-3
-                  text-[13px]
-                  outline-none
-                  focus:border-blue-500
-                  disabled:bg-slate-50
-                "
-              />
-
-            </div>
+            <PhoneNumberField
+              label="WhatsApp Number"
+              name="whatsappNumber"
+              phone={phoneInputs.whatsappNumber}
+              onChange={(value) =>
+                handlePhoneChange("whatsappNumber", value)
+              }
+              disabled={profileExists && !isEditing}
+              error={fieldErrors.whatsappNumber}
+            />
 
             {/* Telegram */}
 
@@ -926,7 +1121,15 @@ const ContactDetailsCard = () => {
         </div>
                 {/* ================= Footer ================= */}
 
-        <div className="flex justify-end mt-5">
+        <div className="mt-5">
+
+          {saveError && (
+            <p role="alert" className="mb-3 text-right text-[12px] text-red-600">
+              {saveError}
+            </p>
+          )}
+
+          <div className="flex justify-end">
 
           {profileExists ? (
 
@@ -1035,6 +1238,8 @@ const ContactDetailsCard = () => {
             </button>
 
           )}
+
+          </div>
 
         </div>
 

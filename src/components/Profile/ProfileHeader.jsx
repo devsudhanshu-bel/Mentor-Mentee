@@ -511,7 +511,7 @@ const ProfileHeader = () => {
 
               <span className="text-lg font-bold text-blue-600">
                 {cgpa}
-                <span className="text-sm text-slate-400">/4</span>
+                <span className="text-sm text-slate-400">/10</span>
               </span>
             </div>
 

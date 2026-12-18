@@ -27,6 +27,14 @@ const AchievementFilter = ({
       label: "Department",
     },
     {
+      value: "District Level",
+      label: "District",
+    },
+    {
+      value: "State Level",
+      label: "State",
+    },
+    {
       value: "National Level",
       label: "National",
     },

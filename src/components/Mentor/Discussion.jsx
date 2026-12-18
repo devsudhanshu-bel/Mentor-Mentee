@@ -216,7 +216,7 @@ const Discussion = () => {
     setConversationNotice("");
 
     try {
-      const response = await api.get("/chat/conversations");
+      const response = await api.post("/chat/conversations/sync");
       const conversations = response.data?.data;
 
       if (!Array.isArray(conversations)) {

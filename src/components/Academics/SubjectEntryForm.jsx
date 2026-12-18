@@ -1,5 +1,12 @@
 import React, { useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2 } from "lucide-react";
+import {
+  MARK_LIMITS,
+  MAX_SUBJECT_CREDITS,
+  MAX_SUBJECT_MAXIMUM_MARKS,
+  calculateTotalMarks,
+  validateSubjectMarks,
+} from "../../constants/academicLimits";
 
 const EMPTY_SUBJECT = {
   courseCode: "",
@@ -46,16 +53,23 @@ const SubjectEntryForm = ({
   // =========================================================
   const updateField = (field, value) => {
     setSubjects((previous) =>
-      previous.map((item, index) =>
-        index === currentSubject
-          ? {
-              ...item,
-              [field]: value,
-            }
-          : item,
-      ),
+      previous.map((item, index) => {
+        if (index !== currentSubject) return item;
+
+        const next = { ...item, [field]: value };
+
+        // Keep Total in sync with the component marks.
+        if (field in MARK_LIMITS) {
+          const total = calculateTotalMarks(next);
+          next.totalMarks = total === null ? "" : String(total);
+        }
+
+        return next;
+      }),
     );
   };
+
+  const totalIsCalculated = calculateTotalMarks(subject) !== null;
 
   const isLastSubject = currentSubject === subjectCount - 1;
 
@@ -93,6 +107,17 @@ const SubjectEntryForm = ({
       return false;
     }
 
+    const marksError = validateSubjectMarks(subject, {
+      maxField: "maxMarks",
+      totalField: "totalMarks",
+      label: subject.courseCode.trim() || "this subject",
+    });
+
+    if (marksError) {
+      alert(marksError);
+      return false;
+    }
+
     if (!subject.grade) {
       alert("Please select the grade.");
       return false;
@@ -108,10 +133,10 @@ const SubjectEntryForm = ({
     }
 
     // =======================================================
-    // Grade point uses 4-point scale
+    // Grade point uses the 10-point scale
     // =======================================================
-    if (Number(subject.gradePoint) < 0 || Number(subject.gradePoint) > 4) {
-      alert("Grade point must be between 0 and 4.");
+    if (Number(subject.gradePoint) < 0 || Number(subject.gradePoint) > 10) {
+      alert("Grade point must be between 0 and 10.");
       return false;
     }
 
@@ -248,7 +273,8 @@ const SubjectEntryForm = ({
           <input
             type="number"
             min="0"
-            step="0.5"
+            max={MAX_SUBJECT_CREDITS}
+            step="1"
             value={subject.credits}
             onChange={(e) => updateField("credits", e.target.value)}
             placeholder="4"
@@ -290,9 +316,10 @@ const SubjectEntryForm = ({
           <input
             type="number"
             min="0"
+            max={MARK_LIMITS.cia1}
             value={subject.cia1}
             onChange={(e) => updateField("cia1", e.target.value)}
-            placeholder="Max 20"
+            placeholder={`Max ${MARK_LIMITS.cia1}`}
             className={inputClass}
           />
         </div>
@@ -306,9 +333,10 @@ const SubjectEntryForm = ({
           <input
             type="number"
             min="0"
+            max={MARK_LIMITS.mse}
             value={subject.mse}
             onChange={(e) => updateField("mse", e.target.value)}
-            placeholder="Max 50"
+            placeholder={`Max ${MARK_LIMITS.mse}`}
             className={inputClass}
           />
         </div>
@@ -322,9 +350,10 @@ const SubjectEntryForm = ({
           <input
             type="number"
             min="0"
+            max={MARK_LIMITS.cia3}
             value={subject.cia3}
             onChange={(e) => updateField("cia3", e.target.value)}
-            placeholder="Max 20"
+            placeholder={`Max ${MARK_LIMITS.cia3}`}
             className={inputClass}
           />
         </div>
@@ -338,9 +367,10 @@ const SubjectEntryForm = ({
           <input
             type="number"
             min="0"
+            max={MARK_LIMITS.ese}
             value={subject.ese}
             onChange={(e) => updateField("ese", e.target.value)}
-            placeholder="Out of 50 or 100"
+            placeholder={`Max ${MARK_LIMITS.ese}`}
             className={inputClass}
           />
         </div>
@@ -353,7 +383,8 @@ const SubjectEntryForm = ({
 
           <input
             type="number"
-            min="0"
+            min="1"
+            max={MAX_SUBJECT_MAXIMUM_MARKS}
             value={subject.maxMarks}
             onChange={(e) => updateField("maxMarks", e.target.value)}
             placeholder="Max 50 or 100"
@@ -372,9 +403,16 @@ const SubjectEntryForm = ({
             min="0"
             value={subject.totalMarks}
             onChange={(e) => updateField("totalMarks", e.target.value)}
+            readOnly={totalIsCalculated}
+            aria-describedby="total-marks-hint"
             placeholder="Marks Obtained"
-            className={inputClass}
+            className={`${inputClass} ${totalIsCalculated ? "bg-slate-50" : ""}`}
           />
+          <p id="total-marks-hint" className="mt-1 text-[11px] text-slate-400">
+            {totalIsCalculated
+              ? "Calculated from CIA 1, MSE, CIA 3 and ESE."
+              : "Enter the component marks, or the total if you only have that."}
+          </p>
         </div>
 
         {/* ===================================================
@@ -410,11 +448,11 @@ const SubjectEntryForm = ({
           <input
             type="number"
             min="0"
-            max="4"
+            max="10"
             step="0.1"
             value={subject.gradePoint}
             onChange={(e) => updateField("gradePoint", e.target.value)}
-            placeholder="Max 4"
+            placeholder="Max 10"
             className={inputClass}
           />
         </div>
