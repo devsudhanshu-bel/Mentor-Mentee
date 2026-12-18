@@ -30,12 +30,30 @@ class MentorService {
         registerNumber: true,
         fullName: true,
         userAccountId: true,
+        programme: true,
+        semester: true,
+        departments: {
+          select: {
+            name: true,
+          },
+        },
       },
     });
 
     if (!student) {
       throw new Error("Student profile not found");
     }
+
+    const studentSummary = {
+      id: student.id,
+      registerNumber: student.registerNumber,
+      fullName: student.fullName,
+      programme: student.programme,
+      semester: student.semester,
+      department: student.departments
+        ? { name: student.departments.name }
+        : null,
+    };
 
     // ---------------------------------------------------------
     // 2. Find the student's currently active mentor assignment
@@ -65,11 +83,7 @@ class MentorService {
     if (!assignment) {
       return {
         assigned: false,
-        student: {
-          id: student.id,
-          registerNumber: student.registerNumber,
-          fullName: student.fullName,
-        },
+        student: studentSummary,
         mentor: null,
         assignment: null,
       };
@@ -83,11 +97,7 @@ class MentorService {
     return {
       assigned: true,
 
-      student: {
-        id: student.id,
-        registerNumber: student.registerNumber,
-        fullName: student.fullName,
-      },
+      student: studentSummary,
 
       mentor: teacher
         ? {
