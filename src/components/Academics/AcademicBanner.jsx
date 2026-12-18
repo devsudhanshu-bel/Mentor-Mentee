@@ -587,7 +587,7 @@ const AcademicBanner = ({
 
       pdf.setFont("times", "normal");
 
-      pdf.text(String(academicData?.programmeName ?? academicData?.data?.programmeName ?? "Programme not available"), 48, y);
+      pdf.text(String(studentPersonal?.programme || academicData?.programmeName || academicData?.data?.programmeName || "Programme not available"), 48, y);
 
       y += 7;
 
