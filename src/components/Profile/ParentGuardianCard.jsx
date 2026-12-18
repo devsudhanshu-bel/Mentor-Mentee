@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Users,
   UserRound,
@@ -7,7 +7,220 @@ import {
   Pencil,
 } from "lucide-react";
 
+import {
+  getCountries,
+  getCountryCallingCode,
+  parsePhoneNumberFromString,
+} from "libphonenumber-js/max";
 import api from "../../api/axios";
+
+const phoneFields = [
+  "fatherPhone",
+  "motherPhone",
+  "guardianPhone",
+  "guardianAlternatePhone",
+];
+const addressFields = [
+  "fatherAddress",
+  "fatherWorkAddress",
+  "motherAddress",
+  "motherWorkAddress",
+];
+const ADDRESS_MAX_LENGTH = 300;
+
+const countryNames = new Intl.DisplayNames(["en"], {
+  type: "region",
+});
+
+const countryOptions = getCountries()
+  .map((country) => ({
+    code: country,
+    name: countryNames.of(country) || country,
+    callingCode: getCountryCallingCode(country),
+  }))
+  .sort((first, second) => first.name.localeCompare(second.name));
+
+const getPhoneInputState = (value) => {
+  const rawValue = value ?? "";
+  const parsedNumber =
+    typeof rawValue === "string"
+      ? rawValue.startsWith("+")
+        ? parsePhoneNumberFromString(rawValue)
+        : parsePhoneNumberFromString(rawValue, "IN")
+      : undefined;
+
+  if (parsedNumber?.isValid() && parsedNumber.country) {
+    return {
+      value: parsedNumber.nationalNumber,
+      country: parsedNumber.country,
+    };
+  }
+
+  return {
+    value: rawValue,
+    country: "IN",
+  };
+};
+
+const normalizePhoneNumber = ({ value, country }) => {
+  if (!value) {
+    return { valid: true, value: "" };
+  }
+
+  if (!/^\d+$/.test(value)) {
+    return { valid: false, value: "" };
+  }
+
+  const phoneNumber = parsePhoneNumberFromString(value, country);
+  if (
+    !phoneNumber?.isValid() ||
+    phoneNumber.country !== country
+  ) {
+    return { valid: false, value: "" };
+  }
+
+  return { valid: true, value: phoneNumber.number };
+};
+
+const AddressField = ({
+  label,
+  name,
+  value,
+  onChange,
+  disabled,
+  error,
+}) => (
+  <div className="sm:col-span-2">
+    <label
+      className="block text-[11px] font-medium text-slate-600 mb-1"
+      htmlFor={name}
+    >
+      {label}
+    </label>
+    <textarea
+      id={name}
+      rows={2}
+      name={name}
+      value={value || ""}
+      onChange={onChange}
+      disabled={disabled}
+      maxLength={ADDRESS_MAX_LENGTH}
+      aria-invalid={Boolean(error)}
+      aria-describedby={`${name}-counter${error ? ` ${name}-error` : ""}`}
+      className="
+        w-full
+        rounded-lg
+        border
+        border-slate-200
+        px-3
+        py-2
+        text-[13px]
+        resize-none
+        outline-none
+        focus:border-blue-500
+        disabled:bg-slate-50
+      "
+    />
+    <div className="mt-1 flex justify-between text-[11px]">
+      {error ? (
+        <p id={`${name}-error`} role="alert" className="text-red-600">
+          {error}
+        </p>
+      ) : (
+        <span />
+      )}
+      <span
+        id={`${name}-counter`}
+        className={
+          value?.length > ADDRESS_MAX_LENGTH
+            ? "text-red-600"
+            : "text-slate-500"
+        }
+      >
+        {value?.length || 0}/{ADDRESS_MAX_LENGTH}
+      </span>
+    </div>
+  </div>
+);
+
+const PhoneNumberField = ({
+  label,
+  name,
+  phone,
+  onChange,
+  disabled,
+  error,
+}) => (
+  <div className="min-w-0">
+    <label
+      className="block text-[11px] font-medium text-slate-600 mb-1"
+      htmlFor={name}
+    >
+      {label}
+    </label>
+    <div className="flex min-w-0 gap-1">
+      <div
+        className={`relative flex h-9 w-[30%] min-w-0 items-center rounded-lg border border-slate-200 px-2 text-[11px] outline-none focus-within:border-blue-500 sm:w-[28%] ${
+          disabled ? "bg-slate-50" : "bg-white"
+        }`}
+      >
+        <select
+          aria-label={`${label} country code`}
+          value={phone.country}
+          onChange={(event) =>
+            onChange({ ...phone, country: event.target.value })
+          }
+          disabled={disabled}
+          className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
+        >
+          {countryOptions.map(({ code, name: countryName, callingCode }) => (
+            <option key={code} value={code}>
+              {countryName} (+{callingCode})
+            </option>
+          ))}
+        </select>
+        <span className="pointer-events-none">
+          +{getCountryCallingCode(phone.country)}
+        </span>
+        <span className="pointer-events-none absolute right-2 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rotate-45 border-b border-r border-slate-500" />
+      </div>
+      <input
+        id={name}
+        name={name}
+        type="tel"
+        inputMode="numeric"
+        value={phone.value}
+        onChange={(event) =>
+          onChange({
+            ...phone,
+            value: event.target.value.replace(/\D/g, ""),
+          })
+        }
+        disabled={disabled}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${name}-error` : undefined}
+        className="
+          h-9
+          min-w-0
+          flex-1
+          rounded-lg
+          border
+          border-slate-200
+          px-3
+          text-[13px]
+          outline-none
+          focus:border-blue-500
+          disabled:bg-slate-50
+        "
+      />
+    </div>
+    {error && (
+      <p id={`${name}-error`} role="alert" className="mt-1 text-[11px] text-red-600">
+        {error}
+      </p>
+    )}
+  </div>
+);
 
 const ParentGuardianCard = () => {
 
@@ -27,16 +240,19 @@ const ParentGuardianCard = () => {
     fatherEmail: "",
     fatherPhone: "",
     fatherAddress: "",
+    fatherWorkAddress: "",
 
     // Mother
 
     motherName: "",
     motherOccupation: "",
+    motherCompany: "",
     motherQualification: "",
     motherAnnualIncome: "",
     motherEmail: "",
     motherPhone: "",
     motherAddress: "",
+    motherWorkAddress: "",
 
     // Guardian
 
@@ -60,19 +276,25 @@ const ParentGuardianCard = () => {
   const [isEditing, setIsEditing] =
     useState(false);
 
-  //--------------------------------------------------
-  // Initial Load
-  //--------------------------------------------------
+  const [phoneInputs, setPhoneInputs] = useState({
+    fatherPhone: { value: "", country: "IN" },
+    motherPhone: { value: "", country: "IN" },
+    guardianPhone: { value: "", country: "IN" },
+    guardianAlternatePhone: { value: "", country: "IN" },
+  });
 
-  useEffect(() => {
-    fetchParentDetails();
-  }, []);
+  const [sameAsFatherAddress, setSameAsFatherAddress] =
+    useState(false);
+
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  const [saveError, setSaveError] = useState("");
 
   //--------------------------------------------------
   // Fetch Parent Details
   //--------------------------------------------------
 
-  const fetchParentDetails = async () => {
+  const fetchParentDetails = useCallback(async () => {
 
     try {
 
@@ -83,7 +305,22 @@ const ParentGuardianCard = () => {
 
       if (response.data.data) {
 
-        setParentData(response.data.data);
+        const data = response.data.data;
+        setParentData(data);
+        setPhoneInputs(
+          Object.fromEntries(
+            phoneFields.map((field) => [
+              field,
+              getPhoneInputState(data[field]),
+            ]),
+          ),
+        );
+        setSameAsFatherAddress(
+          Boolean(
+            data.fatherAddress &&
+              data.fatherAddress === data.motherAddress,
+          ),
+        );
 
         setProfileExists(true);
 
@@ -105,7 +342,17 @@ const ParentGuardianCard = () => {
 
     }
 
-  };
+  }, []);
+
+  //--------------------------------------------------
+  // Initial Load
+  //--------------------------------------------------
+
+  useEffect(() => {
+    // The async fetch updates state after the request resolves, not during this effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchParentDetails();
+  }, [fetchParentDetails]);
 
   //--------------------------------------------------
   // Handle Change
@@ -118,7 +365,39 @@ const ParentGuardianCard = () => {
     setParentData((prev) => ({
       ...prev,
       [name]: value,
+      ...(name === "fatherAddress" && sameAsFatherAddress
+        ? { motherAddress: value }
+        : {}),
     }));
+
+    setFieldErrors((prev) => {
+      if (!prev[name]) {
+        return prev;
+      }
+
+      const nextErrors = { ...prev };
+      delete nextErrors[name];
+      return nextErrors;
+    });
+    setSaveError("");
+
+  };
+
+  const handlePhoneChange = (name, value) => {
+    setPhoneInputs((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+    setFieldErrors((prev) => {
+      if (!prev[name]) {
+        return prev;
+      }
+
+      const nextErrors = { ...prev };
+      delete nextErrors[name];
+      return nextErrors;
+    });
+    setSaveError("");
 
   };
 
@@ -128,20 +407,50 @@ const ParentGuardianCard = () => {
 
   const handleSave = async () => {
 
+    const errors = {};
+    const normalizedPhones = {};
+
+    for (const field of addressFields) {
+      if ((parentData[field] || "").length > ADDRESS_MAX_LENGTH) {
+        errors[field] = "Address must not exceed 300 characters.";
+      }
+    }
+
+    for (const field of phoneFields) {
+      const result = normalizePhoneNumber(phoneInputs[field]);
+      if (!result.valid) {
+        errors[field] =
+          "Enter a valid phone number for the selected country.";
+      } else {
+        normalizedPhones[field] = result.value || null;
+      }
+    }
+
+    setFieldErrors(errors);
+    setSaveError("");
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
+
+    const payload = {
+      ...parentData,
+      ...normalizedPhones,
+    };
+
     try {
 
       if (profileExists) {
 
         await api.put(
           "/mentee/profile/parent",
-          parentData
+          payload
         );
 
       } else {
 
         await api.post(
           "/mentee/profile/parent",
-          parentData
+          payload
         );
 
         setProfileExists(true);
@@ -155,6 +464,10 @@ const ParentGuardianCard = () => {
     } catch (error) {
 
       console.error(error);
+      setSaveError(
+        error.response?.data?.message ||
+          "Unable to save parent details. Please try again.",
+      );
 
     }
 
@@ -167,6 +480,7 @@ const ParentGuardianCard = () => {
   const handleEdit = () => {
 
     setIsEditing(true);
+    setSaveError("");
 
   };
 
@@ -238,7 +552,7 @@ const ParentGuardianCard = () => {
 
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {/* ================= Father Name ================= */}
 
             <div>
@@ -336,22 +650,14 @@ const ParentGuardianCard = () => {
 
             {/* ================= Mobile ================= */}
 
-            <div>
-
-              <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                Mobile Number
-              </label>
-
-              <input
-                type="text"
-                name="fatherPhone"
-                value={parentData.fatherPhone || ""}
-                onChange={handleChange}
-                disabled={profileExists && !isEditing}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
-              />
-
-            </div>
+            <PhoneNumberField
+              label="Father Mobile Number"
+              name="fatherPhone"
+              phone={phoneInputs.fatherPhone}
+              onChange={(value) => handlePhoneChange("fatherPhone", value)}
+              disabled={profileExists && !isEditing}
+              error={fieldErrors.fatherPhone}
+            />
 
             {/* ================= Qualification ================= */}
 
@@ -372,36 +678,23 @@ const ParentGuardianCard = () => {
 
             </div>
 
-            {/* ================= Work Address ================= */}
+            <AddressField
+              label="Father Address"
+              name="fatherAddress"
+              value={parentData.fatherAddress}
+              onChange={handleChange}
+              disabled={profileExists && !isEditing}
+              error={fieldErrors.fatherAddress}
+            />
 
-            <div className="sm:col-span-2">
-
-              <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                Work Address
-              </label>
-
-              <textarea
-                rows={2}
-                name="fatherAddress"
-                value={parentData.fatherAddress || ""}
-                onChange={handleChange}
-                disabled={profileExists && !isEditing}
-                className="
-                  w-full
-                  rounded-lg
-                  border
-                  border-slate-200
-                  px-3
-                  py-2
-                  text-[13px]
-                  resize-none
-                  outline-none
-                  focus:border-blue-500
-                  disabled:bg-slate-50
-                "
-              />
-
-            </div>
+            <AddressField
+              label="Father Work Address"
+              name="fatherWorkAddress"
+              value={parentData.fatherWorkAddress}
+              onChange={handleChange}
+              disabled={profileExists && !isEditing}
+              error={fieldErrors.fatherWorkAddress}
+            />
 
           </div>
 
@@ -423,7 +716,7 @@ const ParentGuardianCard = () => {
 
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 
             {/* Full Name */}
 
@@ -463,6 +756,44 @@ const ParentGuardianCard = () => {
 
             </div>
 
+            {/* Organization / Company */}
+
+            <div>
+
+              <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                Organization / Company
+              </label>
+
+              <input
+                type="text"
+                name="motherCompany"
+                value={parentData.motherCompany || ""}
+                onChange={handleChange}
+                disabled={profileExists && !isEditing}
+                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
+              />
+
+            </div>
+
+            {/* Annual Income */}
+
+            <div>
+
+              <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                Annual Income
+              </label>
+
+              <input
+                type="text"
+                name="motherAnnualIncome"
+                value={parentData.motherAnnualIncome || ""}
+                onChange={handleChange}
+                disabled={profileExists && !isEditing}
+                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
+              />
+
+            </div>
+
             {/* Email */}
 
             <div>
@@ -482,24 +813,14 @@ const ParentGuardianCard = () => {
 
             </div>
 
-            {/* Mobile */}
-
-            <div>
-
-              <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                Mobile Number
-              </label>
-
-              <input
-                type="text"
-                name="motherPhone"
-                value={parentData.motherPhone || ""}
-                onChange={handleChange}
-                disabled={profileExists && !isEditing}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
-              />
-
-            </div>
+            <PhoneNumberField
+              label="Mother Mobile Number"
+              name="motherPhone"
+              phone={phoneInputs.motherPhone}
+              onChange={(value) => handlePhoneChange("motherPhone", value)}
+              disabled={profileExists && !isEditing}
+              error={fieldErrors.motherPhone}
+            />
 
             {/* Qualification */}
 
@@ -520,77 +841,36 @@ const ParentGuardianCard = () => {
 
             </div>
 
-            {/* Income */}
-
-            <div>
-
-              <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                Annual Income
-              </label>
-
-              <input
-                type="text"
-                name="motherAnnualIncome"
-                value={parentData.motherAnnualIncome || ""}
-                onChange={handleChange}
-                disabled={profileExists && !isEditing}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
-              />
-
-            </div>
-
-            {/* Address */}
-
-            <div className="sm:col-span-2">
-
-              <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                Address
-              </label>
-
-              <input
-                type="text"
-                name="motherAddress"
-                value={parentData.motherAddress || ""}
-                onChange={handleChange}
-                disabled={profileExists && !isEditing}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
-              />
-
-            </div>
+            <AddressField
+              label="Mother Address"
+              name="motherAddress"
+              value={parentData.motherAddress}
+              onChange={handleChange}
+              disabled={
+                sameAsFatherAddress || (profileExists && !isEditing)
+              }
+              error={fieldErrors.motherAddress}
+            />
 
             {/* Same as Father Address */}
 
-            <div className="flex items-end pb-2">
+            <div className="sm:col-span-2">
 
               <label className="flex items-center gap-2 text-[12px] text-slate-600">
 
                 <input
                   type="checkbox"
                   disabled={profileExists && !isEditing}
-                  checked={
-                    parentData.fatherAddress !== "" &&
-                    parentData.fatherAddress ===
-                      parentData.motherAddress
-                  }
+                  checked={sameAsFatherAddress}
                   onChange={(e) => {
-
-                    if (e.target.checked) {
-
+                    const isChecked = e.target.checked;
+                    setSameAsFatherAddress(isChecked);
+                    if (isChecked) {
                       setParentData((prev) => ({
                         ...prev,
-                        motherAddress:
-                          prev.fatherAddress,
+                        motherAddress: prev.fatherAddress,
                       }));
-
-                    } else {
-
-                      setParentData((prev) => ({
-                        ...prev,
-                        motherAddress: "",
-                      }));
-
                     }
-
                   }}
                   className="w-4 h-4 accent-blue-600"
                 />
@@ -600,6 +880,15 @@ const ParentGuardianCard = () => {
               </label>
 
             </div>
+
+            <AddressField
+              label="Mother Work Address"
+              name="motherWorkAddress"
+              value={parentData.motherWorkAddress}
+              onChange={handleChange}
+              disabled={profileExists && !isEditing}
+              error={fieldErrors.motherWorkAddress}
+            />
 
           </div>
 
@@ -665,41 +954,27 @@ const ParentGuardianCard = () => {
 
           {/* Guardian Mobile */}
 
-          <div>
-
-            <label className="block text-[11px] font-medium text-slate-600 mb-1">
-              Guardian Mobile Number
-            </label>
-
-            <input
-              type="text"
-              name="guardianPhone"
-              value={parentData.guardianPhone || ""}
-              onChange={handleChange}
-              disabled={profileExists && !isEditing}
-              className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
-            />
-
-          </div>
+          <PhoneNumberField
+            label="Guardian Mobile Number"
+            name="guardianPhone"
+            phone={phoneInputs.guardianPhone}
+            onChange={(value) => handlePhoneChange("guardianPhone", value)}
+            disabled={profileExists && !isEditing}
+            error={fieldErrors.guardianPhone}
+          />
 
           {/* Alternate Mobile */}
 
-          <div>
-
-            <label className="block text-[11px] font-medium text-slate-600 mb-1">
-              Alternate Mobile Number
-            </label>
-
-            <input
-              type="text"
-              name="guardianAlternatePhone"
-              value={parentData.guardianAlternatePhone || ""}
-              onChange={handleChange}
-              disabled={profileExists && !isEditing}
-              className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
-            />
-
-          </div>
+          <PhoneNumberField
+            label="Alternate Mobile Number"
+            name="guardianAlternatePhone"
+            phone={phoneInputs.guardianAlternatePhone}
+            onChange={(value) =>
+              handlePhoneChange("guardianAlternatePhone", value)
+            }
+            disabled={profileExists && !isEditing}
+            error={fieldErrors.guardianAlternatePhone}
+          />
 
         </div>
 
@@ -733,6 +1008,12 @@ const ParentGuardianCard = () => {
         </div>
 
         {/* ================= Footer ================= */}
+
+        {saveError && (
+          <p role="alert" className="mt-4 text-right text-[12px] text-red-600">
+            {saveError}
+          </p>
+        )}
 
         <div className="flex justify-end mt-5">
 
