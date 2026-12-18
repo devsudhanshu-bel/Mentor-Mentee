@@ -452,6 +452,7 @@ model academic_subjects {
   courseCode         String
   courseName         String
   credits            Int
+  subjectType        String?
   cia1               Float?
   cia2               Float?
   cia3               Float?

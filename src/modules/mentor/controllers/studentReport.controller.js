@@ -825,7 +825,6 @@ class StudentReportController {
           },
           { label: "CR", key: "credits", weight: 0.45 },
           { label: "CIA 1", key: "cia1", weight: 0.65 },
-          { label: "CIA 2", key: "cia2", weight: 0.65 },
           { label: "CIA 3", key: "cia3", weight: 0.65 },
           { label: "MSE", key: "mse", weight: 0.55 },
           { label: "ESE", key: "ese", weight: 0.55 },

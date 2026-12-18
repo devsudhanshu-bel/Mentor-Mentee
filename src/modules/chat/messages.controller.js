@@ -43,6 +43,24 @@ export const getMyConversations = asyncHandler(async (req, res) => {
 });
 
 /**
+ * POST /api/chat/conversations/sync
+ *
+ * Create any missing conversations for the user's mentor
+ * assignments, then return the same list as GET.
+ */
+export const syncMyConversations = asyncHandler(async (req, res) => {
+  const userId = getAuthenticatedUserId(req);
+
+  const conversations = await messagesService.getMyConversations(userId, {
+    createMissing: true,
+  });
+
+  return res.status(200).json(
+    new ApiResponse(200, "Conversations fetched successfully.", conversations)
+  );
+});
+
+/**
  * GET /api/chat/conversations/:conversationId/messages
  *
  * Fetch paginated messages for a conversation.

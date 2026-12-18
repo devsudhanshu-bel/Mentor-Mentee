@@ -119,21 +119,38 @@ class StudentProjectsService {
       },
     });
 
-    await hodPrisma.mentor_projects.updateMany({
+    // Listing is read-only. The page marks projects as seen
+    // with POST /mentee/projects/mark-viewed.
+    return {
+      projects: projects.map((project) =>
+        this.decorateProject(project, userAccountId)
+      ),
+    };
+  }
+
+  // ==========================================================
+  // MARK PROJECTS VIEWED
+  // ==========================================================
+
+  async markProjectsViewed(userAccountId, projectIds) {
+    const student = await this.getStudent(userAccountId);
+
+    const ids = Array.isArray(projectIds)
+      ? projectIds.filter((id) => typeof id === "string" && id.trim())
+      : null;
+
+    const result = await hodPrisma.mentor_projects.updateMany({
       where: {
         studentId: student.id,
         studentViewedAt: null,
+        ...(ids ? { id: { in: ids } } : {}),
       },
       data: {
         studentViewedAt: new Date(),
       },
     });
 
-    return {
-      projects: projects.map((project) =>
-        this.decorateProject(project, userAccountId)
-      ),
-    };
+    return { updated: result.count };
   }
 
   // ==========================================================

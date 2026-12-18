@@ -30,6 +30,50 @@ const GRADE_POINTS = {
   F: 0,
 };
 
+// Maximum marks for each assessment component. The student
+// forms use the same limits (Frontend src/constants/academicLimits.js).
+const MARK_LIMITS = {
+  cia1: 20,
+  mse: 50,
+  cia3: 20,
+  ese: 100,
+};
+
+const MAX_SUBJECT_MAXIMUM_MARKS = 200;
+
+const MAX_SUBJECT_CREDITS = 10;
+
+const MAX_GRADE_POINT = 10;
+
+const SUBJECT_TYPES = [
+  "CORE",
+  "ELECTIVE",
+  "OPEN_ELECTIVE",
+  "ABILITY_ENHANCEMENT",
+];
+
+// Returns undefined when not supplied (leave the column as it is),
+// otherwise a valid type or null.
+const normaliseSubjectType = (value, label) => {
+  if (value === undefined) return undefined;
+  if (value === null || value === "") return null;
+
+  const type = String(value).trim().toUpperCase();
+
+  if (!SUBJECT_TYPES.includes(type)) {
+    throw new ApiError(400, `Subject type for ${label} is not valid.`);
+  }
+
+  return type;
+};
+
+const MARK_LABELS = {
+  cia1: "CIA 1",
+  mse: "MSE",
+  cia3: "CIA 3",
+  ese: "ESE",
+};
+
 // ==========================================================
 // SEMESTER NUMBER
 // ==========================================================
@@ -117,8 +161,15 @@ const normaliseAcademicMarks = (subject) => {
     .filter((value) => value !== null)
     .reduce((total, value) => total + Number(value), 0);
 
-  const totalMarksObtained =
-    suppliedTotal !== null ? suppliedTotal : calculatedTotal;
+  const hasComponentMarks = [cia1, mse, cia3, ese].some(
+    (value) => value !== null,
+  );
+
+  // Total is always the sum of the components when any are
+  // entered, so it cannot drift from them.
+  const totalMarksObtained = hasComponentMarks
+    ? calculatedTotal
+    : suppliedTotal;
 
   const grade = subject.grade
     ? String(subject.grade).trim().toUpperCase()
@@ -149,6 +200,61 @@ const normaliseAcademicMarks = (subject) => {
 
     gradePoint: Number.isFinite(gradePoint) ? gradePoint : null,
   };
+};
+
+// ==========================================================
+// VALIDATE ACADEMIC MARKS
+// ==========================================================
+
+const validateAcademicMarks = (marks, label) => {
+  for (const [field, limit] of Object.entries(MARK_LIMITS)) {
+    const value = marks[field];
+
+    if (value !== null && (value < 0 || value > limit)) {
+      throw new ApiError(
+        400,
+        `${MARK_LABELS[field]} for ${label} must be between 0 and ${limit}.`,
+      );
+    }
+  }
+
+  if (
+    marks.maximumMarks !== null &&
+    (marks.maximumMarks <= 0 || marks.maximumMarks > MAX_SUBJECT_MAXIMUM_MARKS)
+  ) {
+    throw new ApiError(
+      400,
+      `Maximum marks for ${label} must be between 1 and ${MAX_SUBJECT_MAXIMUM_MARKS}.`,
+    );
+  }
+
+  if (marks.totalMarksObtained !== null) {
+    if (marks.totalMarksObtained < 0) {
+      throw new ApiError(400, `Total marks for ${label} cannot be negative.`);
+    }
+
+    if (
+      marks.maximumMarks !== null &&
+      marks.totalMarksObtained > marks.maximumMarks
+    ) {
+      throw new ApiError(
+        400,
+        `Total marks for ${label} (${marks.totalMarksObtained}) cannot exceed the maximum marks (${marks.maximumMarks}).`,
+      );
+    }
+  }
+
+  if (
+    marks.gradePoint !== null &&
+    (marks.gradePoint < 0 || marks.gradePoint > MAX_GRADE_POINT)
+  ) {
+    throw new ApiError(
+      400,
+      `Grade point for ${label} must be between 0 and ${MAX_GRADE_POINT}.`,
+    );
+  }
+
+  return marks;
 };
 
 // ==========================================================
@@ -283,20 +389,20 @@ const calculateOverallAcademicValues = (allSemesters) => {
   );
 
   // ------------------------------------------------------
-  // ACADEMIC STANDING
+  // ACADEMIC STANDING (10-point CGPA scale)
   // ------------------------------------------------------
 
   let academicStanding = "Excellent";
 
   if (overallBacklogs > 0) {
     academicStanding = "Needs Attention";
-  } else if (currentCGPA !== null && currentCGPA < 2) {
+  } else if (currentCGPA !== null && currentCGPA < 5) {
     academicStanding = "Needs Improvement";
-  } else if (currentCGPA !== null && currentCGPA < 2.5) {
+  } else if (currentCGPA !== null && currentCGPA < 6.25) {
     academicStanding = "Satisfactory";
-  } else if (currentCGPA !== null && currentCGPA < 3) {
+  } else if (currentCGPA !== null && currentCGPA < 7.5) {
     academicStanding = "Good";
-  } else if (currentCGPA !== null && currentCGPA < 3.5) {
+  } else if (currentCGPA !== null && currentCGPA < 8.75) {
     academicStanding = "Very Good";
   }
 
@@ -622,10 +728,14 @@ class AcademicService {
 
         const credits = Number(subject?.credits);
 
-        if (!Number.isInteger(credits) || credits < 0 || credits > 60) {
+        if (
+          !Number.isInteger(credits) ||
+          credits < 0 ||
+          credits > MAX_SUBJECT_CREDITS
+        ) {
           throw new ApiError(
             400,
-            `Credits for ${courseCode} must be a whole number between 0 and 60.`,
+            `Credits for ${courseCode} must be a whole number between 0 and ${MAX_SUBJECT_CREDITS}.`,
           );
         }
 
@@ -670,7 +780,15 @@ class AcademicService {
 
         creditsToFill,
 
-        marks: normaliseAcademicMarks(subject),
+        marks: validateAcademicMarks(
+          normaliseAcademicMarks(subject),
+          existing?.courseCode || newSubject?.courseCode || label,
+        ),
+
+        subjectType: normaliseSubjectType(
+          subject?.subjectType,
+          existing?.courseCode || newSubject?.courseCode || label,
+        ),
       };
     });
 
@@ -716,9 +834,9 @@ class AcademicService {
 
       for (const item of academicSubjects) {
         const marks = {
+          // CIA 2 is the MSE at CHRIST and has no field of its
+          // own, so cia2 is left as it is rather than cleared.
           cia1: item.marks.cia1,
-
-          cia2: null,
 
           mse: item.marks.mse,
 
@@ -733,6 +851,10 @@ class AcademicService {
           grade: item.marks.grade,
 
           gradePoint: item.marks.gradePoint,
+
+          ...(item.subjectType !== undefined
+            ? { subjectType: item.subjectType }
+            : {}),
         };
 
         if (item.existing) {
@@ -967,8 +1089,15 @@ class AcademicService {
         ? Number(existingSubject.credits ?? 0)
         : Number(incoming.credits);
 
-      if (!Number.isFinite(credits) || credits < 0 || credits > 60) {
-        throw new ApiError(400, `Credits for ${code} must be between 0 and 60.`);
+      if (
+        !Number.isInteger(credits) ||
+        credits < 0 ||
+        credits > MAX_SUBJECT_CREDITS
+      ) {
+        throw new ApiError(
+          400,
+          `Credits for ${code} must be a whole number between 0 and ${MAX_SUBJECT_CREDITS}.`,
+        );
       }
 
       return { id: incoming.id, code, credits };
@@ -1007,61 +1136,21 @@ class AcademicService {
         credits: editableMetadata.credits,
 
         // Course Name and all attendance fields remain untouched.
-        cia1:
-          incoming.cia1 === "" ||
-          incoming.cia1 === null ||
-          incoming.cia1 === undefined
-            ? null
-            : Number(incoming.cia1),
+        // Marks are validated against MARK_LIMITS and Total is
+        // recalculated from the components when any are given.
+        ...validateAcademicMarks(
+          normaliseAcademicMarks(incoming),
+          editableMetadata.code,
+        ),
 
-        mse:
-          incoming.mse === "" ||
-          incoming.mse === null ||
-          incoming.mse === undefined
-            ? null
-            : Number(incoming.mse),
-
-        cia3:
-          incoming.cia3 === "" ||
-          incoming.cia3 === null ||
-          incoming.cia3 === undefined
-            ? null
-            : Number(incoming.cia3),
-
-        ese:
-          incoming.ese === "" ||
-          incoming.ese === null ||
-          incoming.ese === undefined
-            ? null
-            : Number(incoming.ese),
-
-        maximumMarks:
-          incoming.maximumMarks === "" ||
-          incoming.maximumMarks === null ||
-          incoming.maximumMarks === undefined
-            ? null
-            : Number(incoming.maximumMarks),
-
-        totalMarksObtained:
-          incoming.totalMarksObtained === "" ||
-          incoming.totalMarksObtained === null ||
-          incoming.totalMarksObtained === undefined
-            ? null
-            : Number(incoming.totalMarksObtained),
-
-        grade:
-          incoming.grade === "" ||
-          incoming.grade === null ||
-          incoming.grade === undefined
-            ? null
-            : String(incoming.grade).trim().toUpperCase(),
-
-        gradePoint:
-          incoming.gradePoint === "" ||
-          incoming.gradePoint === null ||
-          incoming.gradePoint === undefined
-            ? null
-            : Number(incoming.gradePoint),
+        ...(incoming.subjectType !== undefined
+          ? {
+              subjectType: normaliseSubjectType(
+                incoming.subjectType,
+                editableMetadata.code,
+              ),
+            }
+          : {}),
 
         updatedAt: new Date(),
       };

@@ -1,12 +1,15 @@
+// 10-point scale, matching GRADE_POINTS in academic.service.js.
 export const gradePointMap = {
-  "O": 4.0,
-  "A+": 3.6,
-  "A": 3.2,
-  "B+": 2.8,
-  "B": 2.4,
-  "C": 2.0,
-  "P": 1.6,
-  "F": 0.0,
+  "O": 10,
+  "A+": 10,
+  "A": 9,
+  "A-": 8,
+  "B+": 7,
+  "B": 6,
+  "B-": 5,
+  "C": 5,
+  "P": 4,
+  "F": 0,
 };
 
 export const getGradePoint = (grade) => {

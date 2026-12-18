@@ -13,6 +13,11 @@ class StudentProjectsController {
     return res.status(200).json(new ApiResponse(200, "Student projects fetched", data));
   });
 
+  markViewed = asyncHandler(async (req, res) => {
+    const data = await StudentProjectsService.markProjectsViewed(req.user.id, req.body?.projectIds);
+    return res.status(200).json(new ApiResponse(200, "Projects marked as viewed", data));
+  });
+
   getMessages = asyncHandler(async (req, res) => { const messages = await StudentProjectsService.getProjectMessages(req.user.id, req.params.projectId); return res.status(200).json(new ApiResponse(200, "Project messages fetched", { messages })); });
 
   sendMessage = asyncHandler(async (req, res) => { const message = await StudentProjectsService.sendProjectMessage(req.user.id, req.params.projectId, req.body || {}); return res.status(201).json(new ApiResponse(201, "Message sent", message)); });

@@ -137,12 +137,17 @@ export const getConversationForUser = async (
 };
 
 /**
- * Fetch or create conversations for ALL mentor assignments,
- * regardless of assignment status.
+ * Fetch conversations for ALL mentor assignments, regardless of
+ * assignment status. Missing conversations are created only when
+ * createMissing is true (POST /api/chat/conversations/sync), so the
+ * GET route never writes to the database.
  *
  * Returns participant details, latest message, and unread count.
  */
-export const getMyConversations = async (authenticatedUserId) => {
+export const getMyConversations = async (
+  authenticatedUserId,
+  { createMissing = false } = {}
+) => {
   const userId = getUserId(authenticatedUserId);
 
   const [teacher, student] = await Promise.all([
@@ -235,14 +240,16 @@ export const getMyConversations = async (authenticatedUserId) => {
 
   // Create all missing conversations in one statement. The unique constraint
   // makes this safe when another request creates the same pair concurrently.
-  await prisma.conversations.createMany({
-    data: pairs.map(({ mentorUserAccountId, menteeUserAccountId }) => ({
-      id: randomUUID(),
-      mentorUserAccountId,
-      menteeUserAccountId,
-    })),
-    skipDuplicates: true,
-  });
+  if (createMissing) {
+    await prisma.conversations.createMany({
+      data: pairs.map(({ mentorUserAccountId, menteeUserAccountId }) => ({
+        id: randomUUID(),
+        mentorUserAccountId,
+        menteeUserAccountId,
+      })),
+      skipDuplicates: true,
+    });
+  }
 
   const peerUserAccountIds = pairs.map((pair) =>
     teacher ? pair.menteeUserAccountId : pair.mentorUserAccountId

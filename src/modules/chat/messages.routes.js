@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import {
   getMyConversations,
+  syncMyConversations,
   getConversationMessages,
   sendMessage,
   markConversationRead,
@@ -11,6 +12,9 @@ const router = Router();
 
 // Authentication is applied in the parent mount.
 router.get("/conversations", getMyConversations);
+
+// Creates missing conversations, then returns the list.
+router.post("/conversations/sync", syncMyConversations);
 
 router.get(
   "/conversations/:conversationId/messages",
