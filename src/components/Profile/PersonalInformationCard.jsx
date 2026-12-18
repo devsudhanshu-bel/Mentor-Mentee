@@ -1,9 +1,73 @@
 import React, { useEffect, useState } from "react";
-import { User, CalendarDays, MapPin, Save, Pencil } from "lucide-react";
+import { User, CalendarDays, Save, Pencil } from "lucide-react";
 
 import api from "../../api/axios";
 
-import profile from "../../assets/profile.jpg";
+const NATIONALITY_OPTIONS = [
+  "Afghan", "Albanian", "Algerian", "Argentine", "Australian", "Austrian",
+  "Bangladeshi", "Belgian", "Bhutanese", "Brazilian", "British", "Canadian",
+  "Chinese", "Danish", "Dutch", "Egyptian", "Emirati", "Filipino", "Finnish",
+  "French", "German", "Ghanaian", "Greek", "Indian", "Indonesian", "Irish",
+  "Italian", "Japanese", "Kenyan", "Malaysian", "Maldivian", "Nepalese",
+  "New Zealander", "Nigerian", "Norwegian", "Pakistani", "Polish",
+  "Portuguese", "Qatari", "Russian", "Saudi", "Singaporean", "South African",
+  "South Korean", "Spanish", "Sri Lankan", "Swedish", "Swiss", "Thai",
+  "American", "Vietnamese", "Other",
+];
+
+const LEGACY_COUNTRY_TO_NATIONALITY = {
+  Afghanistan: "Afghan",
+  Albania: "Albanian",
+  Algeria: "Algerian",
+  Argentina: "Argentine",
+  Australia: "Australian",
+  Austria: "Austrian",
+  Bangladesh: "Bangladeshi",
+  Belgium: "Belgian",
+  Bhutan: "Bhutanese",
+  Brazil: "Brazilian",
+  "United Kingdom": "British",
+  Canada: "Canadian",
+  China: "Chinese",
+  Denmark: "Danish",
+  Netherlands: "Dutch",
+  Egypt: "Egyptian",
+  "United Arab Emirates": "Emirati",
+  Philippines: "Filipino",
+  Finland: "Finnish",
+  France: "French",
+  Germany: "German",
+  Ghana: "Ghanaian",
+  Greece: "Greek",
+  India: "Indian",
+  Indonesia: "Indonesian",
+  Ireland: "Irish",
+  Italy: "Italian",
+  Japan: "Japanese",
+  Kenya: "Kenyan",
+  Malaysia: "Malaysian",
+  Maldives: "Maldivian",
+  Nepal: "Nepalese",
+  "New Zealand": "New Zealander",
+  Nigeria: "Nigerian",
+  Norway: "Norwegian",
+  Pakistan: "Pakistani",
+  Poland: "Polish",
+  Portugal: "Portuguese",
+  Qatar: "Qatari",
+  Russia: "Russian",
+  "Saudi Arabia": "Saudi",
+  Singapore: "Singaporean",
+  "South Africa": "South African",
+  "South Korea": "South Korean",
+  Spain: "Spanish",
+  "Sri Lanka": "Sri Lankan",
+  Sweden: "Swedish",
+  Switzerland: "Swiss",
+  Thailand: "Thai",
+  "United States": "American",
+  Vietnam: "Vietnamese",
+};
 
 const PersonalInformationCard = () => {
   //--------------------------------------------------
@@ -72,6 +136,12 @@ const PersonalInformationCard = () => {
 
   const [isEditing, setIsEditing] = useState(false);
 
+  const [errors, setErrors] = useState({});
+
+  const [saveError, setSaveError] = useState("");
+
+  const [departments, setDepartments] = useState([]);
+
   //--------------------------------------------------
   // Initial Load
   //--------------------------------------------------
@@ -89,11 +159,35 @@ const PersonalInformationCard = () => {
       const response = await api.get("/mentee/profile/personal");
 
       if (response.data.data) {
-        setProfileData(response.data.data);
+        const loadedProfile = {
+          ...response.data.data,
+          programme:
+            [ "CSE AIML"].includes(response.data.data.programme)
+              ? "CSE AIML"
+              : response.data.data.programme || "",
+          nationality:
+            LEGACY_COUNTRY_TO_NATIONALITY[response.data.data.nationality] ||
+            response.data.data.nationality ||
+            "",
+        };
+
+        setProfileData(loadedProfile);
+        setDepartments(
+          Array.isArray(response.data.data.departmentOptions)
+            ? response.data.data.departmentOptions
+                .filter(
+                  (department) =>
+                    !/demo|test|sample/i.test(
+                      `${department.name || ""} ${department.code || ""}`
+                    )
+                )
+                .slice(0, 1)
+            : []
+        );
 
         window.dispatchEvent(
           new CustomEvent("student-profile-updated", {
-            detail: response.data.data,
+            detail: loadedProfile,
           })
         );
 
@@ -123,6 +217,10 @@ const PersonalInformationCard = () => {
       ...prev,
       [name]: value,
     }));
+
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+    }
   };
 
   //--------------------------------------------------
@@ -130,6 +228,36 @@ const PersonalInformationCard = () => {
   //--------------------------------------------------
 
   const handleSave = async () => {
+    const nextErrors = {};
+    const dob = profileData.dateOfBirth
+      ? String(profileData.dateOfBirth).substring(0, 10)
+      : "";
+    const today = new Date();
+    const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+    if (!dob) {
+      nextErrors.dateOfBirth = "Date of birth is required.";
+    } else if (dob > todayString) {
+      nextErrors.dateOfBirth = "Date of birth cannot be a future date.";
+    }
+
+    if (!profileData.gender) {
+      nextErrors.gender = "Gender is required.";
+    }
+
+    if (profileData.religion && profileData.religion.length > 30) {
+      nextErrors.religion = "Religion must be 30 characters or fewer.";
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      setSaveError("Please correct the highlighted fields.");
+      return;
+    }
+
+    setErrors({});
+    setSaveError("");
+
     try {
       if (profileExists) {
         await api.put("/mentee/profile/personal", profileData);
@@ -144,6 +272,10 @@ const PersonalInformationCard = () => {
       fetchProfile();
     } catch (error) {
       console.error(error);
+      setSaveError(
+        error.response?.data?.message ||
+          "Unable to save personal information. Please try again."
+      );
     }
   };
 
@@ -220,7 +352,7 @@ const PersonalInformationCard = () => {
 
             <div>
               <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                Date of Birth
+                Date of Birth <span className="text-red-600">*</span>
               </label>
 
               <div className="relative">
@@ -239,9 +371,16 @@ const PersonalInformationCard = () => {
                   }
                   onChange={handleChange}
                   disabled={profileExists && !isEditing}
-                  className="w-full h-9 rounded-lg border border-slate-200 pl-9 pr-3 text-[13px] outline-none disabled:bg-slate-50"
+                  max={(() => {
+                    const today = new Date();
+                    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+                  })()}
+                  className={`w-full h-9 rounded-lg border pl-9 pr-3 text-[13px] outline-none disabled:bg-slate-50 ${errors.dateOfBirth ? "border-red-500" : "border-slate-200"}`}
                 />
               </div>
+              {errors.dateOfBirth && (
+                <p className="mt-1 text-[11px] text-red-600">{errors.dateOfBirth}</p>
+              )}
             </div>
 
             {/* ================= Admission Number ================= */}
@@ -265,7 +404,7 @@ const PersonalInformationCard = () => {
 
             <div>
               <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                Gender
+                Gender <span className="text-red-600">*</span>
               </label>
 
               <select
@@ -273,13 +412,16 @@ const PersonalInformationCard = () => {
                 value={profileData.gender || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] disabled:bg-slate-50"
+                className={`w-full h-9 rounded-lg border px-3 text-[13px] disabled:bg-slate-50 ${errors.gender ? "border-red-500" : "border-slate-200"}`}
               >
                 <option value="">Select Gender</option>
                 <option value="MALE">Male</option>
                 <option value="FEMALE">Female</option>
                 <option value="OTHER">Other</option>
               </select>
+              {errors.gender && (
+                <p className="mt-1 text-[11px] text-red-600">{errors.gender}</p>
+              )}
             </div>
 
             {/* ================= Programme ================= */}
@@ -296,9 +438,9 @@ const PersonalInformationCard = () => {
                 disabled={profileExists && !isEditing}
                 className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none disabled:bg-slate-50"
               >
-                <option value="" disabled>Select Programme</option>
-                <option value="DS">DS</option>
+               <option value="CSE AIML">CSE AIML</option>
                 <option value="AIML">AIML</option>
+                <option value="DS">DS</option>
               </select>
             </div>
 
@@ -338,9 +480,8 @@ const PersonalInformationCard = () => {
               <select
                 name="semester"
                 value={profileData.semester || ""}
-                onChange={handleChange}
-                disabled={profileExists && !isEditing}
-                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] disabled:bg-slate-50"
+                disabled
+                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] bg-slate-100 text-slate-500"
               >
                 <option value="">Select Semester</option>
 
@@ -359,14 +500,26 @@ const PersonalInformationCard = () => {
                 Nationality
               </label>
 
-              <input
-                type="text"
+              <select
                 name="nationality"
                 value={profileData.nationality || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
                 className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none disabled:bg-slate-50"
-              />
+              >
+                <option value="">Select Nationality</option>
+                {profileData.nationality &&
+                  !NATIONALITY_OPTIONS.includes(profileData.nationality) && (
+                    <option value={profileData.nationality}>
+                      {profileData.nationality}
+                    </option>
+                  )}
+                {NATIONALITY_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
             </div>
 
             {/* ================= Section ================= */}
@@ -403,8 +556,12 @@ const PersonalInformationCard = () => {
                 value={profileData.religion || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none disabled:bg-slate-50"
+                maxLength={30}
+                className={`w-full h-9 rounded-lg border px-3 text-[13px] outline-none disabled:bg-slate-50 ${errors.religion ? "border-red-500" : "border-slate-200"}`}
               />
+              {errors.religion && (
+                <p className="mt-1 text-[11px] text-red-600">{errors.religion}</p>
+              )}
             </div>
 
             {/* ================= Student Type ================= */}
@@ -432,75 +589,36 @@ const PersonalInformationCard = () => {
               <label className="block text-[11px] font-medium text-slate-600 mb-1">
                 Department
               </label>
-              <input
-                type="text"
+              <select
                 name="department"
-                value={profileData.department || ""}
-                onChange={handleChange}
+                value={profileData.departmentId || ""}
+                onChange={(event) => {
+                  const department = departments.find(
+                    (option) => option.id === event.target.value
+                  );
+
+                  setProfileData((prev) => ({
+                    ...prev,
+                    departmentId: event.target.value,
+                    department: department?.name || "",
+                  }));
+                }}
                 disabled={profileExists && !isEditing}
                 className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none disabled:bg-slate-50"
-              />
-            </div>
-
-            {/* ================= Permanent Address ================= */}
-
-            <div className="sm:col-span-2">
-              <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                Permanent Address
-              </label>
-
-              <textarea
-                rows={2}
-                name="permanentAddress"
-                value={profileData.permanentAddress || ""}
-                onChange={handleChange}
-                disabled={profileExists && !isEditing}
-                className="
-                  w-full
-                  rounded-lg
-                  border
-                  border-slate-200
-                  px-3
-                  py-2
-                  text-[13px]
-                  resize-none
-                  outline-none
-                  disabled:bg-slate-50
-                "
-              />
+              >
+                <option value="">Select Department</option>
+                {departments.map((department) => (
+                  <option key={department.id} value={department.id}>
+                    {department.name}
+                    {department.code ? ` (${department.code})` : ""}
+                  </option>
+                ))}
+              </select>
             </div>
 
             {/* ================= Footer ================= */}
 
-            <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 mt-2">
-              {/* Same Address */}
-
-              <label className="flex items-center gap-2 text-[13px] text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={
-                    profileData.address !== "" &&
-                    profileData.address === profileData.permanentAddress
-                  }
-                  disabled={profileExists && !isEditing}
-                  onChange={(e) => {
-                    if (e.target.checked) {
-                      setProfileData((prev) => ({
-                        ...prev,
-                        permanentAddress: prev.address,
-                      }));
-                    } else {
-                      setProfileData((prev) => ({
-                        ...prev,
-                        permanentAddress: "",
-                      }));
-                    }
-                  }}
-                  className="w-3.5 h-3.5 accent-blue-600"
-                />
-                Same as Current Address
-              </label>
-
+            <div className="sm:col-span-2 flex flex-wrap items-center justify-end gap-3 mt-2">
               {/* Buttons */}
 
               <div className="flex items-center gap-3">
@@ -587,6 +705,11 @@ const PersonalInformationCard = () => {
                 )}
               </div>
             </div>
+            {saveError && (
+              <p className="sm:col-span-2 text-right text-[12px] text-red-600">
+                {saveError}
+              </p>
+            )}
           </div>
         </div>
       </div>
