@@ -208,6 +208,22 @@ const createInternship = async (userAccountId, payload) => {
     throw new ApiError(400, "Internship title is required");
   }
 
+  const normalizedDescription =
+    typeof description === "string" ? description.trim() : "";
+  const meaningfulDescriptionCharacters =
+    normalizedDescription.match(/[\p{L}\p{N}]/gu) || [];
+
+  if (
+    normalizedDescription.length < 30 ||
+    normalizedDescription.length > 3000 ||
+    meaningfulDescriptionCharacters.length < 10
+  ) {
+    throw new ApiError(
+      400,
+      "Description must be meaningful and between 30 and 3000 characters",
+    );
+  }
+
   const parsedStartDate = validateDate(startDate, "Start date", true);
   const parsedEndDate = validateDate(endDate, "End date");
 
@@ -236,7 +252,7 @@ const createInternship = async (userAccountId, payload) => {
       location: location?.trim() || null,
       mode: mode || null,
       projectName: projectName?.trim() || null,
-      description: description?.trim() || null,
+      description: normalizedDescription,
       status: "PENDING_INITIAL_VERIFICATION",
       verificationStatus: "PENDING",
       completionVerificationStatus: "NOT_SUBMITTED",

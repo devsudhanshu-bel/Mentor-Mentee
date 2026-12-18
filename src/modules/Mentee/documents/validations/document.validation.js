@@ -42,6 +42,49 @@ export const uploadDocumentSchema = z.object({
       .optional()
       .or(z.literal("")),
   }),
+}).superRefine((payload, context) => {
+  const { body } = payload;
+
+  if (
+    body.category === "RESEARCH" &&
+    body.documentName.trim().length < 5
+  ) {
+    context.addIssue({
+      code: "custom",
+      path: ["body", "documentName"],
+      message: "Research names must be at least 5 characters long.",
+    });
+  }
+
+  if (
+    !["RESEARCH", "CO_CURRICULAR", "EXTRA_CURRICULAR"].includes(body.category)
+  ) {
+    return;
+  }
+
+  const submittedDescription = body.description?.trim() || "";
+  const description = ["CO_CURRICULAR", "EXTRA_CURRICULAR"].includes(
+    body.category
+  )
+    ? submittedDescription
+        .replace(/^Other category:[^\n]*(?:\n\n)?/i, "")
+        .trim()
+    : submittedDescription;
+  const meaningfulCharacters = description.match(/[\p{L}\p{N}]/gu) || [];
+  const maxDescriptionLength =
+    body.category === "RESEARCH" ? 500 : 400;
+
+  if (
+    description.length < 20 ||
+    description.length > maxDescriptionLength ||
+    meaningfulCharacters.length < 10
+  ) {
+    context.addIssue({
+      code: "custom",
+      path: ["body", "description"],
+      message: `${body.category === "RESEARCH" ? "Research" : body.category === "CO_CURRICULAR" ? "Co-curricular" : "Extra-curricular"} descriptions must be meaningful and between 20 and ${maxDescriptionLength} characters long.`,
+    });
+  }
 });
 
 // ==========================================================
