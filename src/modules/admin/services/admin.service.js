@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import prisma from "../../../config/prisma.js";
 import hodPrisma from "../../../config/prisma.hod.js";
 
-import { hashPassword } from "../../../utils/hash.js";
+import { assertValidNewPassword, hashPassword } from "../../../utils/hash.js";
 import ApiError from "../../../utils/ApiError.js";
 
 class AdminService {
@@ -397,9 +397,7 @@ class AdminService {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       throw new ApiError(400, "Enter a valid email address.");
     }
-    if (normalizedPassword.length < 8) {
-      throw new ApiError(400, "Temporary password must contain at least 8 characters.");
-    }
+    assertValidNewPassword(normalizedPassword);
     if (!/^[a-z0-9._-]{3,60}$/.test(normalizedUsername)) {
       throw new ApiError(400, "Username must be 3–60 characters and contain only letters, numbers, dots, underscores, or hyphens.");
     }

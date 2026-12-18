@@ -23,6 +23,38 @@ const createUploadError = (message, statusCode = 400) => {
 // TEXT VALIDATION
 // ==========================================================
 
+// Uploads are held in memory until the response ends, so cap how many run at once.
+const MAX_ACTIVE_UPLOADS = 20;
+const MAX_ACTIVE_UPLOADS_PER_USER = 2;
+const activeUploads = new Map();
+let totalActiveUploads = 0;
+
+export const limitUploads = (req, res, next) => {
+  const userId = req.user.id;
+  const active = activeUploads.get(userId) || 0;
+
+  if (
+    active >= MAX_ACTIVE_UPLOADS_PER_USER ||
+    totalActiveUploads >= MAX_ACTIVE_UPLOADS
+  ) {
+    return next(
+      createUploadError("Too many uploads in progress. Please try again shortly.", 429)
+    );
+  }
+
+  activeUploads.set(userId, active + 1);
+  totalActiveUploads += 1;
+
+  res.once("close", () => {
+    const remaining = activeUploads.get(userId) - 1;
+    if (remaining > 0) activeUploads.set(userId, remaining);
+    else activeUploads.delete(userId);
+    totalActiveUploads -= 1;
+  });
+
+  next();
+};
+
 const isValidText = (buffer) => {
   try {
     new TextDecoder("utf-8", { fatal: true }).decode(buffer);

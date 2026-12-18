@@ -5,7 +5,11 @@ import StudentCredentialsEmailService from "../../../services/studentCredentials
 
 import ApiError from "../../../utils/ApiError.js";
 
-import { comparePassword, hashPassword } from "../../../utils/hash.js";
+import {
+  assertValidNewPassword,
+  comparePassword,
+  hashPassword,
+} from "../../../utils/hash.js";
 
 import { generateAccessToken } from "../../../utils/jwt.js";
 
@@ -16,7 +20,7 @@ class AuthService {
   // LOGIN USER
   // ========================================================
 
-  async login(identifier, password) {
+  async login(identifier, password, remember) {
     // ======================================================
     // VALIDATION
     // ======================================================
@@ -50,6 +54,13 @@ class AuthService {
       throw new ApiError(401, "Invalid credentials");
     }
 
+    if (user.role === "STUDENT" && user.mustChangePassword) {
+      throw new ApiError(
+        403,
+        "First time here? Use Forgot Password to set your own password.",
+      );
+    }
+
     // ======================================================
     // UPDATE LAST LOGIN
     // ======================================================
@@ -68,7 +79,7 @@ class AuthService {
     // GENERATE ACCESS TOKEN
     // ======================================================
 
-    const token = generateAccessToken(user);
+    const token = generateAccessToken(user, remember);
 
     // ======================================================
     // SAFE USER OBJECT
@@ -117,7 +128,7 @@ class AuthService {
   // CHANGE PASSWORD
   // ========================================================
 
-  async changePassword(userId, currentPassword, newPassword) {
+  async changePassword(userId, currentPassword, newPassword, remember) {
     // ======================================================
     // VALIDATION
     // ======================================================
@@ -130,12 +141,7 @@ class AuthService {
     // PASSWORD LENGTH
     // ======================================================
 
-    if (newPassword.length < 8) {
-      throw new ApiError(
-        400,
-        "New password must contain at least 8 characters",
-      );
-    }
+    assertValidNewPassword(newPassword);
 
     // ======================================================
     // PASSWORD DIFFERENCE
@@ -191,7 +197,7 @@ class AuthService {
     );
 
     if (!passwordMatches) {
-      throw new ApiError(401, "Current password is incorrect");
+      throw new ApiError(400, "Current password is incorrect");
     }
 
     // ======================================================
@@ -204,7 +210,7 @@ class AuthService {
     // UPDATE PASSWORD
     // ======================================================
 
-    await hodPrisma.user_accounts.update({
+    const updatedUser = await hodPrisma.user_accounts.update({
       where: {
         id: user.id,
       },
@@ -230,7 +236,7 @@ class AuthService {
 
     return {
       message: "Password changed successfully",
-      token: generateAccessToken({ ...user, password: hashedPassword, mustChangePassword: false }),
+      token: generateAccessToken(updatedUser, remember),
     };
   }
 
@@ -246,7 +252,10 @@ class AuthService {
     });
 
     if (user?.isActive && user.email) {
-      await this.issuePasswordReset(user);
+      // Not awaited: the wait would reveal that the account exists.
+      this.issuePasswordReset(user).catch((error) =>
+        console.error("Password reset request failed:", error.message),
+      );
     }
 
     // Same response whether or not the account exists.
@@ -339,18 +348,12 @@ class AuthService {
       throw new ApiError(400, "Reset token and new password are required");
     }
 
-    if (typeof newPassword !== "string" || newPassword.length < 8) {
-      throw new ApiError(400, "New password must contain at least 8 characters");
-    }
-
-    if (newPassword.length > 128) {
-      throw new ApiError(400, "New password is too long");
-    }
+    assertValidNewPassword(newPassword);
 
     const tokenHash = createHash("sha256").update(String(token)).digest("hex");
     const now = new Date();
 
-    await hodPrisma.$transaction(async (tx) => {
+    const userId = await hodPrisma.$transaction(async (tx) => {
       const record = await tx.otp_verifications.findFirst({
         where: {
           otpHash: tokenHash,
@@ -383,7 +386,7 @@ class AuthService {
       await tx.user_accounts.update({
         where: { id: record.userAccountId },
         data: {
-          password: hashedPassword,
+          password: await hashPassword(newPassword),
           mustChangePassword: false,
           updatedAt: now,
         },
@@ -398,9 +401,14 @@ class AuthService {
         },
         data: { verifiedAt: now },
       });
+
+      return record.userAccountId;
     });
 
-    return { message: "Password reset successfully. You can now sign in." };
+    return {
+      message: "Password reset successfully. You can now sign in.",
+      userId,
+    };
   }
 
 }

@@ -84,6 +84,6 @@ test("every mentor/chat route refuses requests with no token", async () => {
 });
 
 test("every mentor/chat route refuses a fake token", async () => {
-  const { failures } = await callAll({ Authorization: "Bearer abc.def.ghi" });
+  const { failures } = await callAll({ Cookie: "accessToken=abc.def.ghi" });
   assert.deepEqual(failures, []);
 });

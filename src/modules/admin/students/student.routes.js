@@ -7,6 +7,8 @@ import { authenticate } from "../../../middleware/auth.middleware.js";
 
 import { authorize } from "../../../middleware/role.middleware.js";
 
+import { limitUploads } from "../../../middleware/upload.middleware.js";
+
 const router = express.Router();
 
 // ==========================================================
@@ -75,6 +77,8 @@ router.post(
   authenticate,
 
   authorize("ADMIN", "SYSTEM_ADMIN"),
+
+  limitUploads,
 
   upload.single("file"),
 

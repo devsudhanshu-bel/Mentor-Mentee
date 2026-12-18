@@ -2,7 +2,7 @@
 import express from "express";
 import { authenticate } from "../../../../middleware/auth.middleware.js";
 import { authorize } from "../../../../middleware/role.middleware.js";
-import upload from "../../../../middleware/upload.middleware.js";
+import upload, { limitUploads } from "../../../../middleware/upload.middleware.js";
 import InternshipController from "../controllers/internship.controller.js";
 
 const router = express.Router();
@@ -23,6 +23,7 @@ router.delete("/:id", InternshipController.deleteInternship);
 // Other form-data field: documentType.
 router.post(
   "/:id/documents",
+  limitUploads,
   upload.single("document"),
   InternshipController.uploadDocument,
 );

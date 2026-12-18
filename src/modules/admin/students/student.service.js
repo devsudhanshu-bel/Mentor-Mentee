@@ -4,10 +4,8 @@ import hodPrisma from "../../../config/prisma.hod.js";
 
 import ApiError from "../../../utils/ApiError.js";
 
-import { hashPassword } from "../../../utils/hash.js";
 
 // Shared initial password for newly provisioned student accounts.
-const DEFAULT_STUDENT_PASSWORD = "Password@123";
 
 // ==========================================================
 // EMAIL REGEX
@@ -1031,7 +1029,6 @@ class StudentService {
         const studentId = randomUUID();
 
         const enrollmentId = randomUUID();
-        const hashedPassword = await hashPassword(DEFAULT_STUDENT_PASSWORD);
 
         // ==================================================
         // USER ACCOUNT
@@ -1057,7 +1054,7 @@ class StudentService {
             where: { id: existingOrphanAccount.id },
             data: {
               email: student.email,
-              password: hashedPassword,
+              password: null, // set by the student through Forgot Password
               isActive: true,
               mustChangePassword: true,
               updatedAt: now,
@@ -1069,7 +1066,7 @@ class StudentService {
               id: accountId,
               username: student.registerNumber,
               email: student.email,
-              password: hashedPassword,
+              password: null, // set by the student through Forgot Password
               role: "STUDENT",
               isActive: true,
               mustChangePassword: true,

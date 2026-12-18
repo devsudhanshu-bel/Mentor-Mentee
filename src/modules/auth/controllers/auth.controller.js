@@ -1,4 +1,25 @@
+import jwt from "jsonwebtoken";
+
 import AuthService from "../services/auth.service.js";
+
+const cookieOptions = () => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "strict",
+  path: "/",
+});
+
+// Without maxAge the cookie ends when the browser closes ("Remember me" off).
+const setSessionCookie = (res, token, remember) =>
+  res.cookie("accessToken", token, {
+    ...cookieOptions(),
+    ...(remember
+      ? { maxAge: jwt.decode(token).exp * 1000 - Date.now() }
+      : {}),
+  });
+
+const disconnectSockets = (req, userId) =>
+  req.app.get("io")?.in(`user:${userId}`).disconnectSockets(true);
 
 class AuthController {
   // ========================================================
@@ -7,13 +28,19 @@ class AuthController {
 
   login = async (req, res, next) => {
     try {
-      const { identifier, password } = req.body;
+      const { identifier, password, remember } = req.body;
 
       // ====================================================
       // AUTHENTICATE
       // ====================================================
 
-      const response = await AuthService.login(identifier, password);
+      const { token, user } = await AuthService.login(
+        identifier,
+        password,
+        remember,
+      );
+
+      setSessionCookie(res, token, remember);
 
       // ====================================================
       // RESPONSE
@@ -24,11 +51,20 @@ class AuthController {
 
         message: "Login successful",
 
-        data: response,
+        data: { user },
       });
     } catch (error) {
       next(error);
     }
+  };
+
+  logout = (req, res) => {
+    res.clearCookie("accessToken", cookieOptions());
+
+    return res.status(200).json({
+      success: true,
+      message: "Logged out",
+    });
   };
 
   // ========================================================
@@ -63,7 +99,11 @@ class AuthController {
         req.user.id,
         currentPassword,
         newPassword,
+        req.rememberSession,
       );
+
+      setSessionCookie(res, response.token, req.rememberSession);
+      disconnectSockets(req, req.user.id);
 
       // ====================================================
       // RESPONSE
@@ -73,7 +113,6 @@ class AuthController {
         success: true,
 
         message: response.message,
-        token: response.token,
       });
     } catch (error) {
       next(error);
@@ -124,6 +163,8 @@ class AuthController {
         req.body?.token,
         req.body?.newPassword,
       );
+
+      disconnectSockets(req, response.userId);
 
       return res.status(200).json({
         success: true,

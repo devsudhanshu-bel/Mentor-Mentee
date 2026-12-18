@@ -28,6 +28,8 @@ const loginSchema = Joi.object({
 
     "any.required": "Password is required",
   }),
+
+  remember: Joi.boolean().default(false),
 });
 
 // ==========================================================

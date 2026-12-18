@@ -39,8 +39,17 @@ export const matchesSessionVersion = (tokenVersion, passwordHash) => {
   return received.length === expected.length && timingSafeEqual(received, expected);
 };
 
+// Checked once at startup so a bad configuration stops the server immediately.
+export const assertJwtConfig = () => {
+  if (Buffer.byteLength(getJwtSecret(), "utf8") < 32) {
+    throw new Error("JWT_SECRET must be at least 32 bytes long.");
+  }
+
+  parseDurationSeconds(process.env.JWT_EXPIRES);
+};
+
 /** Generate an access token with a bounded absolute lifetime. */
-export const generateAccessToken = (user) => {
+export const generateAccessToken = (user, remember = false) => {
   const secret = getJwtSecret();
   return jwt.sign(
     {
@@ -48,6 +57,7 @@ export const generateAccessToken = (user) => {
       username: user.username,
       role: user.role,
       sv: createSessionVersion(user.password),
+      remember,
     },
     secret,
     { expiresIn: parseDurationSeconds(process.env.JWT_EXPIRES) },

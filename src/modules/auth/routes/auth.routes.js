@@ -9,16 +9,32 @@ import {
   passwordResetRequestRateLimit,
 } from "../../../middleware/authRateLimit.middleware.js";
 
+import {
+  loginIpLimiter,
+  resetIpLimiter,
+} from "../../../middleware/rateLimit.middleware.js";
+
 const router = express.Router();
 
-router.post("/login", loginAttemptRateLimit, validateLogin, AuthController.login);
+router.post(
+  "/login",
+  loginIpLimiter,
+  loginAttemptRateLimit,
+  validateLogin,
+  AuthController.login,
+);
+
+router.post("/logout", AuthController.logout);
+
 router.post(
   "/password-reset/request",
+  resetIpLimiter,
   passwordResetRequestRateLimit,
   AuthController.requestPasswordReset,
 );
 router.post(
   "/password-reset/complete",
+  resetIpLimiter,
   passwordResetCompletionRateLimit,
   AuthController.resetPassword,
 );

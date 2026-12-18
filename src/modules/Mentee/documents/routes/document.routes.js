@@ -2,7 +2,7 @@ import { Router } from "express";
 
 import documentController from "../controllers/document.controller.js";
 
-import upload from "../../../../middleware/upload.middleware.js";
+import upload, { limitUploads } from "../../../../middleware/upload.middleware.js";
 import validate from "../../../../middleware/validate.middleware.js";
 
 import {
@@ -16,6 +16,7 @@ const router = Router();
 
 router.post(
   "/",
+  limitUploads,
   upload.single("document"),
   validate(uploadDocumentSchema),
   documentController.uploadDocument
@@ -34,6 +35,7 @@ router.get(
 
 router.put(
   "/:documentId",
+  limitUploads,
   upload.single("document"),
   validate(updateDocumentSchema),
   documentController.updateDocument

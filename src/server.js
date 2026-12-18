@@ -4,10 +4,12 @@ dotenv.config();
 import http from "node:http";
 import { Server } from "socket.io";
 
-import jwt from "jsonwebtoken";
+import cookieParser from "cookie-parser";
 
 import app from "./app.js";
-import hodPrisma from "./config/prisma.hod.js";
+import corsOptions from "./config/cors.js";
+import { resolveSession } from "./middleware/auth.middleware.js";
+import { assertJwtConfig } from "./utils/jwt.js";
 import { getConversationForUser } from "./modules/chat/messages.service.js";
 
 /* ==========================================================
@@ -16,21 +18,8 @@ import { getConversationForUser } from "./modules/chat/messages.service.js";
 
 const PORT = process.env.PORT || 5000;
 
-/* ==========================================================
-   CORS CONFIGURATION
-========================================================== */
+assertJwtConfig();
 
-const allowedOrigins = [
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
-
-  ...(process.env.CLIENT_URL
-    ? process.env.CLIENT_URL
-        .split(",")
-        .map((origin) => origin.trim().replace(/\/+$/, ""))
-        .filter(Boolean)
-    : []),
-];
 
 /* ==========================================================
    HTTP SERVER
@@ -43,21 +32,7 @@ const server = http.createServer(app);
 ========================================================== */
 
 const io = new Server(server, {
-  cors: {
-    origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-
-      return callback(
-        new Error(`Socket.IO CORS blocked origin: ${origin}`)
-      );
-    },
-
-    credentials: true,
-
-    methods: ["GET", "POST"],
-  },
+  cors: corsOptions,
 
   // Allow reconnection after temporary network interruptions.
   connectionStateRecovery: {
@@ -77,22 +52,15 @@ app.set("io", io);
 ========================================================== */
 
 // Authenticate every socket with the same JWT + active-account rules as HTTP.
+const parseCookies = cookieParser();
+
 io.use(async (socket, next) => {
   try {
-    const token = socket.handshake.auth?.token;
+    parseCookies(socket.request, null, () => {});
 
-    if (!token) {
-      return next(new Error("Authentication required"));
-    }
+    const { user } = await resolveSession(socket.request.cookies.accessToken);
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    const user = await hodPrisma.user_accounts.findUnique({
-      where: { id: decoded?.id },
-      select: { id: true, role: true, isActive: true },
-    });
-
-    if (!user || !user.isActive) {
+    if (user.mustChangePassword) {
       return next(new Error("Authentication required"));
     }
 
@@ -107,6 +75,7 @@ io.use(async (socket, next) => {
 const conversationRoom = (conversationId) => `conversation:${conversationId}`;
 
 io.on("connection", (socket) => {
+  socket.join(`user:${socket.data.user.id}`);
   console.log(`💬 Socket connected: ${socket.id}`);
 
   // Join a conversation room only after verifying participation.

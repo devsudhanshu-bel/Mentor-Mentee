@@ -39,6 +39,7 @@ import fileRoutes from "./modules/files/files.routes.js";
 
 // Authentication
 import { authenticate } from "./middleware/auth.middleware.js";
+import corsOptions from "./config/cors.js";
 
 // ==========================================================
 // APP
@@ -50,52 +51,10 @@ const app = express();
 // CORS CONFIGURATION
 // ==========================================================
 
-const allowedOrigins = [
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
 
-  ...(process.env.CLIENT_URL
-    ? process.env.CLIENT_URL
-        .split(",")
-        .map((origin) => origin.trim().replace(/\/+$/, ""))
-        .filter(Boolean)
-    : []),
-];
 
-const corsOptions = {
-  origin(origin, callback) {
-    // Allow requests without an Origin header.
-    if (!origin || allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-
-    return callback(
-      new Error(`CORS blocked request from origin: ${origin}`)
-    );
-  },
-
-  credentials: true,
-
-  methods: [
-    "GET",
-    "POST",
-    "PUT",
-    "PATCH",
-    "DELETE",
-    "OPTIONS",
-  ],
-
-  allowedHeaders: [
-    "Accept",
-    "Authorization",
-    "Content-Type",
-    "Cache-Control",
-    "Pragma",
-    "X-Requested-With",
-  ],
-
-  optionsSuccessStatus: 204,
-};
+// Number of proxies in front of the backend, so req.ip is the real client.
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS ?? 1));
 
 app.use(cors(corsOptions));
 app.options(/.*/, cors(corsOptions));
