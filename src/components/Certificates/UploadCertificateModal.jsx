@@ -319,28 +319,18 @@ const UploadCertificateModal = ({
     try {
       setLoading(true);
 
-      console.log(
-        "Uploading Certificate:",
-        {
-          documentName: documentName.trim(),
-          category: "CERTIFICATES",
-          certificateType,
-          issueDate,
-          issuedBy: issuedBy.trim(),
-          file: file.name,
-        }
-      );
-
+      // Store the certificate details with the document (G3-04).
       await uploadDocument({
         documentName: documentName.trim(),
         category: "CERTIFICATES",
         description: description.trim(),
+        metadata: {
+          certificateType,
+          issueDate,
+          issuedBy: issuedBy.trim(),
+        },
         file,
       });
-
-      console.log(
-        "Certificate uploaded successfully."
-      );
 
       // ======================================================
       // SUCCESS
@@ -486,6 +476,7 @@ const UploadCertificateModal = ({
               <input
                 type="text"
                 value={documentName}
+                maxLength={100}
                 onChange={(event) =>
                   setDocumentName(event.target.value)
                 }
@@ -564,6 +555,7 @@ const UploadCertificateModal = ({
               <input
                 type="text"
                 value={issuedBy}
+                maxLength={150}
                 onChange={(event) =>
                   setIssuedBy(event.target.value)
                 }

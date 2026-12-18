@@ -1,5 +1,25 @@
 import api from "./axios";
 
+// Awards / certificates details stored with the document (G3-04).
+const METADATA_FIELDS = [
+  "achievementLevel",
+  "achievementDate",
+  "organization",
+  "certificateType",
+  "issueDate",
+  "issuedBy",
+];
+
+const appendMetadata = (formData, metadata) => {
+  if (!metadata) return;
+  for (const field of METADATA_FIELDS) {
+    const value = metadata[field];
+    if (value !== undefined && value !== null) {
+      formData.append(field, String(value).trim());
+    }
+  }
+};
+
 // ==========================================================
 // UPLOAD DOCUMENT
 // ==========================================================
@@ -8,6 +28,7 @@ export const uploadDocument = async ({
   documentName,
   category,
   description,
+  metadata,
   file,
   signal,
 }) => {
@@ -31,6 +52,8 @@ export const uploadDocument = async ({
   if (description) {
     formData.append("description", description);
   }
+
+  appendMetadata(formData, metadata);
 
   formData.append("document", file);
 
@@ -103,6 +126,7 @@ export const updateDocument = async ({
   documentName,
   category,
   description,
+  metadata,
   file,
 }) => {
   if (!documentId) {
@@ -122,6 +146,8 @@ export const updateDocument = async ({
   if (description !== undefined) {
     formData.append("description", description);
   }
+
+  appendMetadata(formData, metadata);
 
   if (file) {
     formData.append("document", file);

@@ -16,6 +16,13 @@ import {
 } from "../../api/document.api";
 import { MAX_DOCUMENT_UPLOAD_BYTES } from "../../utils/uploadLimits";
 
+// Today's date in the student's local time zone, as YYYY-MM-DD.
+const getTodayDateValue = () => {
+  const today = new Date();
+  const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000);
+  return localDate.toISOString().slice(0, 10);
+};
+
 const UploadAchievementModal = ({
   isOpen,
   onClose,
@@ -235,6 +242,11 @@ const UploadAchievementModal = ({
       return;
     }
 
+    if (achievementDate > getTodayDateValue()) {
+      setError("Achievement date cannot be in the future.");
+      return;
+    }
+
     if (!organization.trim()) {
       setError(
         "Please enter the organization or event name."
@@ -263,34 +275,22 @@ const UploadAchievementModal = ({
     try {
       setIsUploading(true);
 
+      // Store the title the student typed (not the file name) and the
+      // award details, so the level filter and cards have real data (G3-04).
       const uploadPayload = {
-        documentName: selectedFile.name,
+        documentName: achievementTitle.trim(),
         category: "AWARDS",
         description: description.trim(),
-        file: selectedFile,
-      };
-
-      console.log(
-        "Uploading achievement document:",
-        {
-          documentName: selectedFile.name,
-          category: "AWARDS",
-          achievementTitle: achievementTitle.trim(),
+        metadata: {
           achievementLevel,
           achievementDate,
           organization: organization.trim(),
-          description: description.trim(),
-          file: selectedFile.name,
-        }
-      );
+        },
+        file: selectedFile,
+      };
 
       const response = await uploadDocument(
         uploadPayload
-      );
-
-      console.log(
-        "Achievement upload response:",
-        response
       );
 
       // ======================================================
@@ -429,6 +429,7 @@ const UploadAchievementModal = ({
               <input
                 type="text"
                 value={achievementTitle}
+                maxLength={100}
                 onChange={(event) =>
                   setAchievementTitle(event.target.value)
                 }
@@ -489,6 +490,7 @@ const UploadAchievementModal = ({
                 <input
                   type="date"
                   value={achievementDate}
+                  max={getTodayDateValue()}
                   onChange={(event) =>
                     setAchievementDate(event.target.value)
                   }
@@ -509,6 +511,7 @@ const UploadAchievementModal = ({
               <input
                 type="text"
                 value={organization}
+                maxLength={150}
                 onChange={(event) =>
                   setOrganization(event.target.value)
                 }
@@ -679,3 +682,4 @@ const UploadAchievementModal = ({
 };
 
 export default UploadAchievementModal;
+

@@ -164,6 +164,7 @@ const AssignmentWorkspace = ({
               search={search}
               selectedStudents={selectedStudents}
               setSelectedStudents={setSelectedStudents}
+              onRefresh={onRefresh}
             />
 
             <div className="flex items-center justify-center">

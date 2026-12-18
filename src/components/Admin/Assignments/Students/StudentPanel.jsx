@@ -10,6 +10,7 @@ const StudentPanel = ({
   selectedStudents = [],
   setSelectedStudents,
   loading = false,
+  onRefresh,
 }) => {
   // ============================================================
   // PAGINATION
