@@ -7,6 +7,7 @@ import ResearchBanner from "../components/Research/ResearchBanner";
 import ResearchStats from "../components/Research/ResearchStats";
 import ResearchWorkList from "../components/Research/ResearchWorkList";
 import UploadResearchCard from "../components/Research/UploadResearchCard";
+import UploadResearchModal from "../components/Research/UploadResearchModal";
 import ResearchTips from "../components/Research/ResearchTips";
 import EditResearchModal from "../components/Research/EditResearchModal";
 
@@ -15,7 +16,12 @@ import { updateDocument } from "../api/document.api";
 const Research = () => {
   const [selectedResearch, setSelectedResearch] = useState(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  const handleResearchUploaded = useCallback(() => {
+    setRefreshKey((previous) => previous + 1);
+  }, []);
 
   // Open edit modal.
   const handleEditResearch = useCallback((research) => {
@@ -89,7 +95,9 @@ const Research = () => {
             </div>
 
             <div className="flex min-w-0 flex-col gap-4 sm:gap-5 lg:col-span-4 lg:gap-6">
-              <UploadResearchCard />
+              <UploadResearchCard
+                onUploadClick={() => setIsUploadModalOpen(true)}
+              />
               <ResearchTips />
             </div>
           </div>
@@ -102,6 +110,12 @@ const Research = () => {
         onClose={handleCloseEditModal}
         onSave={handleSaveResearch}
         onSuccess={handleResearchUpdated}
+      />
+
+      <UploadResearchModal
+        isOpen={isUploadModalOpen}
+        onClose={() => setIsUploadModalOpen(false)}
+        onSuccess={handleResearchUploaded}
       />
     </div>
   );

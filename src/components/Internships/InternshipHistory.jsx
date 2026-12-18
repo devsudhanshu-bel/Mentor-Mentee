@@ -27,7 +27,7 @@ const InternshipHistory = ({
   onView,
 }) => {
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("COMPLETED");
+  const [filter, setFilter] = useState("ALL");
 
   const rows = useMemo(() => {
     const source =
@@ -99,10 +99,10 @@ const InternshipHistory = ({
               aria-label="Filter internships"
               className="w-full appearance-none rounded-lg border border-slate-200 bg-white py-2.5 pl-3 pr-9 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             >
+              <option value="ALL">All records</option>
               <option value="COMPLETED">Completed</option>
               <option value="PENDING">Pending verification</option>
               <option value="REJECTED">Needs attention</option>
-              <option value="ALL">All records</option>
             </select>
             <ChevronDown
               size={15}

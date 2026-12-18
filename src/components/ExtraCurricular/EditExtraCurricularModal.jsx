@@ -8,7 +8,9 @@ import {
   FileCheck2,
 } from "lucide-react";
 
-const MAX_FILE_SIZE = 20 * 1024 * 1024;
+import { MAX_DOCUMENT_UPLOAD_BYTES } from "../../utils/uploadLimits";
+
+const MAX_FILE_SIZE = MAX_DOCUMENT_UPLOAD_BYTES;
 
 const ALLOWED_EXTENSIONS = [".pdf", ".doc", ".docx", ".ppt", ".pptx"];
 
@@ -120,7 +122,7 @@ const EditExtraCurricularModal = ({
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      return "File size must not exceed 20 MB.";
+      return "File size must not exceed 10 MB.";
     }
 
     if (!ALLOWED_EXTENSIONS.includes(getExtension(file.name))) {
@@ -462,7 +464,7 @@ const EditExtraCurricularModal = ({
                     </p>
 
                     <p className="mt-3 text-[11px] text-slate-400">
-                      PDF, DOC, DOCX, PPT, PPTX · Maximum 20 MB
+                      PDF, DOC, DOCX, PPT, PPTX · Maximum 10 MB
                     </p>
                   </>
                 )}

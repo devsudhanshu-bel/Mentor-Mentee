@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import internshipService from "../../services/internshipService";
+import { MAX_DOCUMENT_UPLOAD_BYTES } from "../../utils/uploadLimits";
 
 const DOCUMENT_OPTIONS = {
   INITIAL: [
@@ -56,7 +57,7 @@ const DocumentUploadModal = ({
       return;
     }
 
-    if (file.size > 10 * 1024 * 1024) {
+    if (file.size > MAX_DOCUMENT_UPLOAD_BYTES) {
       setError("The maximum file size is 10 MB.");
       return;
     }

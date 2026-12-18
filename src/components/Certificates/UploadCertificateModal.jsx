@@ -14,6 +14,13 @@ import {
 import {
   uploadDocument,
 } from "../../api/document.api";
+import { MAX_DOCUMENT_UPLOAD_BYTES } from "../../utils/uploadLimits";
+
+const getTodayDateValue = () => {
+  const today = new Date();
+  const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000);
+  return localDate.toISOString().slice(0, 10);
+};
 
 const UploadCertificateModal = ({
   isOpen,
@@ -98,10 +105,10 @@ const UploadCertificateModal = ({
       return "Please select a certificate file.";
     }
 
-    const maxSize = 5 * 1024 * 1024;
+    const maxSize = MAX_DOCUMENT_UPLOAD_BYTES;
 
     if (selectedFile.size > maxSize) {
-      return "File size must not exceed 5MB.";
+      return "File size must not exceed 10 MB.";
     }
 
     const allowedTypes = [
@@ -274,6 +281,11 @@ const UploadCertificateModal = ({
         "Please select the certificate issue date."
       );
 
+      return;
+    }
+
+    if (issueDate > getTodayDateValue()) {
+      setError("Issue date cannot be in the future.");
       return;
     }
 
@@ -529,6 +541,7 @@ const UploadCertificateModal = ({
                 <input
                   type="date"
                   value={issueDate}
+                  max={getTodayDateValue()}
                   onChange={(event) =>
                     setIssueDate(event.target.value)
                   }
@@ -581,6 +594,15 @@ const UploadCertificateModal = ({
                 onDrop={handleDrop}
                 onDragOver={handleDragOver}
                 onClick={handleBrowse}
+                onKeyDown={(event) => {
+                  if (!loading && (event.key === "Enter" || event.key === " ")) {
+                    event.preventDefault();
+                    handleBrowse();
+                  }
+                }}
+                role="button"
+                tabIndex={loading ? -1 : 0}
+                aria-label={file ? "Replace certificate file" : "Choose certificate file"}
                 className={`border-2 border-dashed rounded-lg p-6 flex flex-col items-center justify-center text-center transition ${
                   loading
                     ? "border-slate-200 bg-slate-50 cursor-not-allowed"
@@ -633,23 +655,11 @@ const UploadCertificateModal = ({
                     </p>
 
                     <p className="text-xs text-slate-500 mt-1">
-                      or click below to browse
+                      or click this area to browse
                     </p>
 
-                    <button
-                      type="button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        handleBrowse();
-                      }}
-                      disabled={loading}
-                      className="mt-3 h-9 px-4 rounded-md border border-slate-300 text-xs font-medium hover:bg-slate-50 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      Browse Files
-                    </button>
-
                     <p className="text-[11px] text-slate-400 mt-3">
-                      PDF, JPG, PNG • Max 5MB
+                      PDF, JPG, PNG • Max 10 MB
                     </p>
 
                   </>

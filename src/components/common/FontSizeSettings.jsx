@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ChevronDown } from "lucide-react";
 
 const STORAGE_KEY = "mentorMenteeFontSize";
 const VALID_SIZES = ["small", "medium", "large"];
@@ -113,17 +114,23 @@ export default function FontSizeSettings({ compact = false, initializerOnly = fa
   return (
     <label className={`inline-flex items-center gap-2 ${compact ? "" : "rounded-xl border border-slate-200 bg-white px-4 py-3"}`}>
       {!compact && <span className="text-sm font-medium text-slate-700">Font size</span>}
-      <select
-        aria-label="Application font size"
-        title="Change application font size"
-        value={fontSize}
-        onChange={handleChange}
-        className={`rounded-lg border border-slate-200 bg-white text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 ${compact ? "h-9 max-w-[105px] px-2 text-xs sm:max-w-[120px] sm:text-sm" : "h-10 px-3 text-sm"}`}
-      >
-        <option value="small">Small</option>
-        <option value="medium">Medium</option>
-        <option value="large">Large</option>
-      </select>
+      <span className="relative inline-flex min-w-0">
+        <select
+          aria-label="Application font size"
+          title="Change application font size"
+          value={fontSize}
+          onChange={handleChange}
+          className={`appearance-none rounded-lg border border-slate-200 bg-white text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 ${compact ? "h-9 max-w-[105px] py-0 pl-2 pr-7 text-xs sm:max-w-[120px] sm:text-sm" : "h-10 pl-3 pr-8 text-sm"}`}
+        >
+          <option value="small">Small</option>
+          <option value="medium">Medium</option>
+          <option value="large">Large</option>
+        </select>
+        <ChevronDown
+          aria-hidden="true"
+          className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+        />
+      </span>
     </label>
   );
 }

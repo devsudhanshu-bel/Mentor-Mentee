@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
 import {
-  Plus,
   FileSearch,
   AlertCircle,
   RotateCcw,
@@ -10,7 +9,6 @@ import {
 import api from "../../api/axios";
 
 import CoCurricularActivityCard from "./CoCurricularActivityCard";
-import UploadCoCurricularModal from "./UploadCoCurricularModal";
 
 import {
   getCoCurricularDocuments,
@@ -32,14 +30,12 @@ const resolveFileUrl = (fileUrl) => {
 };
 
 const CoCurricularActivityList = ({
-  onUploadClick,
   onEditActivity,
 }) => {
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
-  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
 
   // ==========================================================
   // FETCH CO-CURRICULAR ACTIVITIES
@@ -317,30 +313,6 @@ const CoCurricularActivityList = ({
   };
 
   // ==========================================================
-  // UPLOAD SUCCESS
-  // ==========================================================
-
-  const handleUploadSuccess = async () => {
-    setIsUploadModalOpen(false);
-    setLoading(true);
-
-    await fetchActivities();
-  };
-
-  // ==========================================================
-  // OPEN UPLOAD MODAL
-  // ==========================================================
-
-  const openUploadModal = () => {
-    if (typeof onUploadClick === "function") {
-      onUploadClick();
-      return;
-    }
-
-    setIsUploadModalOpen(true);
-  };
-
-  // ==========================================================
   // RENDER
   // ==========================================================
 
@@ -354,14 +326,6 @@ const CoCurricularActivityList = ({
             My Co-Curricular Activities
           </h2>
 
-          <button
-            type="button"
-            onClick={openUploadModal}
-            className="flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-md bg-blue-600 px-3 text-xs font-medium text-white transition hover:bg-blue-700 sm:w-auto sm:text-sm"
-          >
-            <Plus size={15} />
-            Upload Activity
-          </button>
         </div>
 
         {/* LOADING */}
@@ -410,14 +374,6 @@ const CoCurricularActivityList = ({
               participation document.
             </p>
 
-            <button
-              type="button"
-              onClick={openUploadModal}
-              className="mt-4 flex h-9 items-center gap-2 rounded-md bg-blue-600 px-4 text-xs font-medium text-white transition hover:bg-blue-700"
-            >
-              <Plus size={15} />
-              Upload Activity
-            </button>
           </div>
         ) : (
           /* ACTIVITY LIST */
@@ -439,15 +395,6 @@ const CoCurricularActivityList = ({
         )}
       </div>
 
-      {/* FALLBACK UPLOAD MODAL */}
-
-      {!onUploadClick && (
-        <UploadCoCurricularModal
-          isOpen={isUploadModalOpen}
-          onClose={() => setIsUploadModalOpen(false)}
-          onSuccess={handleUploadSuccess}
-        />
-      )}
     </>
   );
 };

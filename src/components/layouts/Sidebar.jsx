@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   NavLink,
   useLocation,
@@ -52,6 +52,10 @@ const menuItems = [
   { title: "Documents", path: "/student/documents", icon: FileText },
 ];
 
+// The student pages mount their own Sidebar instance. Keep the menu position
+// outside the component so route changes do not send the navigation back to top.
+let savedStudentSidebarScrollTop = 0;
+
 // ==========================================================
 // HELPERS
 // ==========================================================
@@ -76,6 +80,14 @@ const Sidebar = () => {
   const [user, setUser] = useState(null);
   const [unreadProjects, setUnreadProjects] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const desktopNavigationRef = useRef(null);
+  const mobileNavigationRef = useRef(null);
+
+  useLayoutEffect(() => {
+    [desktopNavigationRef.current, mobileNavigationRef.current].forEach((nav) => {
+      if (nav) nav.scrollTop = savedStudentSidebarScrollTop;
+    });
+  }, []);
 
   // ========================================================
   // LOAD USER
@@ -270,14 +282,19 @@ const Sidebar = () => {
   // NAVIGATION
   // ========================================================
 
-  const renderNavigation = () => (
+  const renderNavigation = (navigationRef) => (
     <nav className="
       scrollbar-thin
       flex-1
       space-y-1.5
       overflow-y-auto
       px-3 py-4
-    ">
+    "
+      ref={navigationRef}
+      onScroll={(event) => {
+        savedStudentSidebarScrollTop = event.currentTarget.scrollTop;
+      }}
+    >
       {menuItems.map((item) => {
         const Icon = item.icon;
 
@@ -472,9 +489,9 @@ const Sidebar = () => {
   // IMPORTANT: Does NOT include the logo header
   // ========================================================
 
-  const renderSidebarBody = () => (
+  const renderSidebarBody = (navigationRef) => (
     <>
-      {renderNavigation()}
+      {renderNavigation(navigationRef)}
       {renderUserProfile()}
     </>
   );
@@ -537,7 +554,7 @@ const Sidebar = () => {
 
         {/* NAVIGATION AND PROFILE */}
 
-        {renderSidebarBody()}
+        {renderSidebarBody(mobileNavigationRef)}
       </aside>
 
       {/* ==================================================
@@ -555,7 +572,7 @@ const Sidebar = () => {
         lg:flex
       ">
         {renderLogo(false)}
-        {renderSidebarBody()}
+        {renderSidebarBody(desktopNavigationRef)}
       </aside>
     </>
   );

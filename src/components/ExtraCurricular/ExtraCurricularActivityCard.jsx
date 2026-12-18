@@ -65,11 +65,6 @@ const STATUS_CONFIG = {
     className: "border-red-200 bg-red-50 text-red-700",
     icon: RotateCcw,
   },
-  DRAFT: {
-    label: "Draft",
-    className: "border-slate-200 bg-slate-50 text-slate-600",
-    icon: FileText,
-  },
 };
 
 // ==========================================================

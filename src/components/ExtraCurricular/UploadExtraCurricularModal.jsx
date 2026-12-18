@@ -13,6 +13,7 @@ import {
 import {
   uploadDocument,
 } from "../../api/document.api";
+import { MAX_DOCUMENT_UPLOAD_BYTES } from "../../utils/uploadLimits";
 
 const UploadExtraCurricularModal = ({
   isOpen,
@@ -26,6 +27,12 @@ const UploadExtraCurricularModal = ({
     useState("");
 
   const [description, setDescription] =
+    useState("");
+
+  const [category, setCategory] =
+    useState("");
+
+  const [otherCategory, setOtherCategory] =
     useState("");
 
   const [file, setFile] =
@@ -44,6 +51,8 @@ const UploadExtraCurricularModal = ({
   const resetForm = () => {
     setDocumentName("");
     setDescription("");
+    setCategory("");
+    setOtherCategory("");
     setFile(null);
     setError("");
 
@@ -81,17 +90,14 @@ const UploadExtraCurricularModal = ({
 
     setError("");
 
-    // 20 MB
-
-    const maxSize =
-      20 * 1024 * 1024;
+    const maxSize = MAX_DOCUMENT_UPLOAD_BYTES;
 
     if (
       selectedFile.size >
       maxSize
     ) {
       setError(
-        "File size must be less than 20MB."
+        "File size must not exceed 10 MB."
       );
 
       event.target.value = "";
@@ -140,15 +146,14 @@ const UploadExtraCurricularModal = ({
       return;
     }
 
-    const maxSize =
-      20 * 1024 * 1024;
+    const maxSize = MAX_DOCUMENT_UPLOAD_BYTES;
 
     if (
       droppedFile.size >
       maxSize
     ) {
       setError(
-        "File size must be less than 20MB."
+        "File size must not exceed 10 MB."
       );
 
       return;
@@ -185,6 +190,29 @@ const UploadExtraCurricularModal = ({
       return;
     }
 
+    if (!category) {
+      setError("Please select an activity category.");
+      return;
+    }
+
+    if (category === "Other" && !otherCategory.trim()) {
+      setError("Please specify the activity category.");
+      return;
+    }
+
+    const normalizedDescription = description.trim();
+    const meaningfulDescriptionCharacters =
+      normalizedDescription.match(/[\p{L}\p{N}]/gu) || [];
+
+    if (
+      normalizedDescription.length < 20 ||
+      normalizedDescription.length > 400 ||
+      meaningfulDescriptionCharacters.length < 10
+    ) {
+      setError("Description must be meaningful and between 20 and 400 characters.");
+      return;
+    }
+
     if (!file) {
       setError(
         "Please select a certificate or activity document."
@@ -204,7 +232,9 @@ const UploadExtraCurricularModal = ({
           "EXTRA_CURRICULAR",
 
         description:
-          description.trim(),
+          category === "Other"
+            ? `Other category: ${otherCategory.trim()}\n\n${normalizedDescription}`
+            : normalizedDescription,
 
         file,
       });
@@ -323,58 +353,86 @@ const UploadExtraCurricularModal = ({
             </label>
 
             <select
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
               disabled={loading}
+              required
               className="h-10 w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 text-sm outline-none transition focus:border-blue-500 disabled:bg-slate-50"
             >
-              <option>
+              <option value="">
+                Select a category
+              </option>
+
+              <option value="Photography">
                 Photography
               </option>
 
-              <option>
+              <option value="Music">
                 Music
               </option>
 
-              <option>
+              <option value="Dance">
                 Dance
               </option>
 
-              <option>
+              <option value="Writing">
                 Writing
               </option>
 
-              <option>
+              <option value="Art">
                 Art
               </option>
 
-              <option>
+              <option value="Sports">
                 Sports
               </option>
 
-              <option>
+              <option value="Gaming">
                 Gaming
               </option>
 
-              <option>
+              <option value="Content Creation">
                 Content Creation
               </option>
 
-              <option>
+              <option value="Travel">
                 Travel
               </option>
 
-              <option>
+              <option value="Public Speaking">
                 Public Speaking
               </option>
 
-              <option>
+              <option value="Other">
                 Other
               </option>
             </select>
 
+            {category === "Other" && (
+              <div className="mt-3">
+                <label
+                  htmlFor="extra-curricular-other-category"
+                  className="mb-1 block text-xs font-medium text-slate-700"
+                >
+                  Specify category *
+                </label>
+                <input
+                  id="extra-curricular-other-category"
+                  type="text"
+                  value={otherCategory}
+                  onChange={(event) => setOtherCategory(event.target.value)}
+                  maxLength={70}
+                  required
+                  disabled={loading}
+                  placeholder="Enter the activity category"
+                  className="h-10 w-full min-w-0 rounded-md border border-slate-300 px-3 text-sm outline-none transition focus:border-blue-500 disabled:bg-slate-50"
+                />
+              </div>
+            )}
+
             <p className="mt-1 text-[11px] leading-4 text-slate-400">
-              This is for display purposes.
-              The backend document category is
-              EXTRA_CURRICULAR.
+              If you choose Other, its label is saved with the description.
+              The document category remains EXTRA_CURRICULAR.
             </p>
 
           </div>
@@ -390,9 +448,17 @@ const UploadExtraCurricularModal = ({
             <div
               onDragOver={handleDragOver}
               onDrop={handleDrop}
-              onClick={() =>
-                fileInputRef.current?.click()
-              }
+              role="button"
+              tabIndex={loading ? -1 : 0}
+              aria-label="Select activity proof file"
+              aria-disabled={loading}
+              onClick={() => !loading && fileInputRef.current?.click()}
+              onKeyDown={(event) => {
+                if (!loading && (event.key === "Enter" || event.key === " ")) {
+                  event.preventDefault();
+                  fileInputRef.current?.click();
+                }
+              }}
               className="flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 px-3 py-6 text-center transition hover:border-blue-500 hover:bg-slate-50 sm:px-5 sm:py-7"
             >
 
@@ -410,26 +476,15 @@ const UploadExtraCurricularModal = ({
               </p>
 
               <p className="mt-1 text-xs text-slate-500">
-                or click to browse
+                Drop a file here or click this area to select one.
               </p>
-
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-
-                  fileInputRef.current?.click();
-                }}
-                disabled={loading}
-                className="mt-3 flex h-9 w-full max-w-[160px] items-center justify-center rounded-md border border-slate-300 px-4 text-xs font-medium transition hover:bg-slate-50 disabled:opacity-50"
-              >
-                Browse Files
-              </button>
 
               <input
                 ref={fileInputRef}
                 type="file"
                 hidden
+                required
+                disabled={loading}
                 accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png"
                 onChange={
                   handleFileChange
@@ -437,8 +492,7 @@ const UploadExtraCurricularModal = ({
               />
 
               <p className="mt-3 break-words text-[11px] leading-5 text-slate-400">
-                PDF, DOC, DOCX, PPT, PPTX,
-                JPG, PNG • Max 20MB
+              PDF, DOC, DOCX, PPT, PPTX, JPG, PNG • Max 10 MB
               </p>
 
             </div>
@@ -478,11 +532,12 @@ const UploadExtraCurricularModal = ({
 
           <div>
 
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              Description
+            <label htmlFor="extra-curricular-description" className="mb-1 block text-xs font-medium text-slate-700">
+              Description *
             </label>
 
             <textarea
+              id="extra-curricular-description"
               rows={4}
               value={description}
               onChange={(event) =>
@@ -491,9 +546,15 @@ const UploadExtraCurricularModal = ({
                 )
               }
               disabled={loading}
+              required
+              minLength={20}
+              maxLength={400}
               placeholder="Describe your activity, achievements and highlights..."
               className="w-full min-w-0 resize-none rounded-md border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 disabled:bg-slate-50"
             />
+            <p className="mt-1 text-right text-[11px] text-slate-400">
+              {description.trim().length}/400 characters (minimum 20).
+            </p>
 
           </div>
 

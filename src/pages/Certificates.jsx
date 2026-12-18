@@ -91,7 +91,6 @@ const Certificates = () => {
 
             <div className="min-w-0 xl:col-span-8">
               <CertificateList
-                onUploadClick={handleOpenUploadModal}
                 refreshKey={refreshKey}
                 onRefresh={handleCertificatesRefresh}
               />
@@ -102,11 +101,11 @@ const Certificates = () => {
             ================================================== */}
 
             <div className="flex min-w-0 flex-col gap-3 xl:col-span-4">
-              <CertificatesTips />
-
               <UploadCertificateCard
                 onUploadClick={handleOpenUploadModal}
               />
+
+              <CertificatesTips />
             </div>
           </div>
         </main>

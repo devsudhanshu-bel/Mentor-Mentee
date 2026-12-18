@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 
-import { Plus, FileSearch } from "lucide-react";
+import { FileSearch } from "lucide-react";
 
 import ExtraCurricularActivityCard from "./ExtraCurricularActivityCard";
 import ExtraCurricularDocumentViewerModal from "./ExtraCurricularDocumentViewerModal";
@@ -12,8 +12,9 @@ import {
   deleteDocument,
   updateDocument,
 } from "../../api/document.api";
+import { downloadPrivateFile } from "../../utils/privateFileAccess";
 
-const ExtraCurricularActivityList = ({ onUploadClick }) => {
+const ExtraCurricularActivityList = () => {
   // ==========================================================
   // ACTIVITIES
   // ==========================================================
@@ -125,23 +126,21 @@ const ExtraCurricularActivityList = ({ onUploadClick }) => {
   // DOWNLOAD DOCUMENT
   // ==========================================================
 
-  const handleDownload = (activity) => {
+  const handleDownload = async (activity) => {
     if (!activity?.fileUrl) {
       alert("File URL is not available.");
       return;
     }
 
-    const link = window.document.createElement("a");
-
-    link.href = activity.fileUrl;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.download =
-      activity.documentName || "extra-curricular-activity";
-
-    window.document.body.appendChild(link);
-    link.click();
-    window.document.body.removeChild(link);
+    try {
+      await downloadPrivateFile(
+        activity.fileUrl,
+        activity.documentName || "extra-curricular-activity"
+      );
+    } catch (error) {
+      console.error("Extra-curricular download failed:", error);
+      alert(error?.response?.data?.message || "Unable to download this activity file.");
+    }
   };
 
   // ==========================================================
@@ -303,14 +302,6 @@ const ExtraCurricularActivityList = ({ onUploadClick }) => {
             My Extra-Curricular Activities
           </h2>
 
-          <button
-            type="button"
-            onClick={onUploadClick}
-            className="flex h-9 w-full shrink-0 items-center justify-center gap-1.5 rounded-md bg-blue-600 px-3 text-xs font-medium text-white transition hover:bg-blue-700 sm:w-auto"
-          >
-            <Plus size={15} />
-            Upload Activity
-          </button>
         </div>
 
         {/* LOADING */}
@@ -343,13 +334,6 @@ const ExtraCurricularActivityList = ({ onUploadClick }) => {
               participation document.
             </p>
 
-            <button
-              type="button"
-              onClick={onUploadClick}
-              className="mt-4 h-9 rounded-md bg-blue-600 px-4 text-xs font-medium text-white transition hover:bg-blue-700"
-            >
-              Upload Activity
-            </button>
           </div>
         ) : (
           /* ACTIVITY LIST */
