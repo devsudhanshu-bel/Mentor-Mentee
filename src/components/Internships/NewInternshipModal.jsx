@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { X, BriefcaseBusiness, LoaderCircle } from "lucide-react";
 import internshipService from "../../services/internshipService";
+import { MAX_DOCUMENT_UPLOAD_BYTES } from "../../utils/uploadLimits";
 
 const initialForm = {
   internshipType: "ONGOING",
@@ -16,21 +17,80 @@ const initialForm = {
   description: "",
 };
 
+const MIN_DESCRIPTION_LENGTH = 30;
+const MAX_OFFER_LETTER_SIZE = MAX_DOCUMENT_UPLOAD_BYTES;
+const REQUIRED_DOCUMENTS = [
+  { type: "OFFER_LETTER", label: "Offer Letter" },
+  { type: "COMPLETION_CERTIFICATE", label: "Completion Certificate" },
+  { type: "COMPLETION_LETTER", label: "Completion Letter" },
+  { type: "FINAL_REPORT", label: "Final Report" },
+];
+
+const hasMeaningfulDescription = (value) => {
+  const normalized = value.trim();
+  const meaningfulCharacters = normalized.match(/[\p{L}\p{N}]/gu) || [];
+
+  return (
+    normalized.length >= MIN_DESCRIPTION_LENGTH &&
+    meaningfulCharacters.length >= 10
+  );
+};
+
 const NewInternshipModal = ({ onClose, onCreated }) => {
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [documents, setDocuments] = useState({});
+  const [uploadedDocumentTypes, setUploadedDocumentTypes] = useState([]);
+  const [createdInternshipId, setCreatedInternshipId] = useState(null);
 
   const isAlreadyCompleted = form.internshipType === "ALREADY_COMPLETED";
+  const requiredDocuments = isAlreadyCompleted
+    ? REQUIRED_DOCUMENTS
+    : REQUIRED_DOCUMENTS.slice(0, 1);
 
   const update = (event) => {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
   };
 
+  const handleDocumentChange = (event, documentType) => {
+    const file = event.target.files?.[0] || null;
+
+    if (file && file.size > MAX_OFFER_LETTER_SIZE) {
+      setDocuments((current) => ({ ...current, [documentType]: null }));
+      event.target.value = "";
+      setError("Each required document must be 10 MB or smaller.");
+      return;
+    }
+
+    setDocuments((current) => ({ ...current, [documentType]: file }));
+    setError("");
+  };
+
   const submit = async (event) => {
     event.preventDefault();
     setError("");
+
+    if (!hasMeaningfulDescription(form.description)) {
+      setError(
+        `Enter a meaningful description with at least ${MIN_DESCRIPTION_LENGTH} characters.`
+      );
+      return;
+    }
+
+    const missingDocuments = requiredDocuments.filter(
+      ({ type }) => !documents[type] && !uploadedDocumentTypes.includes(type)
+    );
+
+    if (missingDocuments.length > 0) {
+      setError(
+        `Attach the required document${missingDocuments.length === 1 ? "" : "s"}: ${missingDocuments
+          .map(({ label }) => label)
+          .join(", ")}.`
+      );
+      return;
+    }
 
     if (form.endDate && form.endDate < form.startDate) {
       setError("The end date cannot be before the start date.");
@@ -50,7 +110,33 @@ const NewInternshipModal = ({ onClose, onCreated }) => {
         description: form.description.trim() || null,
       };
 
-      await internshipService.create(payload);
+      let internshipId = createdInternshipId;
+
+      if (!internshipId) {
+        const response = await internshipService.create(payload);
+        internshipId = response?.data?.id || response?.id;
+
+        if (!internshipId) {
+          throw new Error(
+            "The internship was created, but its ID was not returned. Refresh your internships before trying again."
+          );
+        }
+
+        setCreatedInternshipId(internshipId);
+      }
+
+      for (const { type } of requiredDocuments) {
+        if (uploadedDocumentTypes.includes(type)) continue;
+
+        await internshipService.uploadDocument(
+          internshipId,
+          documents[type],
+          type
+        );
+
+        setUploadedDocumentTypes((current) => [...current, type]);
+      }
+
       await onCreated?.();
     } catch (err) {
       setError(err.message || "Could not create the internship.");
@@ -126,6 +212,7 @@ const NewInternshipModal = ({ onClose, onCreated }) => {
               value={form.internshipType}
               onChange={update}
               className={inputClass}
+              disabled={saving || Boolean(createdInternshipId)}
               required
             >
               <option value="ONGOING">Ongoing Internship</option>
@@ -154,6 +241,7 @@ const NewInternshipModal = ({ onClose, onCreated }) => {
                 className={inputClass}
                 placeholder="e.g. Acme Technologies"
                 maxLength={150}
+                disabled={saving || Boolean(createdInternshipId)}
                 required
               />
             </div>
@@ -170,6 +258,7 @@ const NewInternshipModal = ({ onClose, onCreated }) => {
                 className={inputClass}
                 placeholder="e.g. Software Engineering Intern"
                 maxLength={150}
+                disabled={saving || Boolean(createdInternshipId)}
                 required
               />
             </div>
@@ -186,6 +275,7 @@ const NewInternshipModal = ({ onClose, onCreated }) => {
                 className={inputClass}
                 placeholder="e.g. Frontend Developer"
                 maxLength={150}
+                disabled={saving || Boolean(createdInternshipId)}
               />
             </div>
 
@@ -201,6 +291,7 @@ const NewInternshipModal = ({ onClose, onCreated }) => {
                 className={inputClass}
                 placeholder="Optional"
                 maxLength={200}
+                disabled={saving || Boolean(createdInternshipId)}
               />
             </div>
 
@@ -215,6 +306,7 @@ const NewInternshipModal = ({ onClose, onCreated }) => {
                 value={form.startDate}
                 onChange={update}
                 className={inputClass}
+                disabled={saving || Boolean(createdInternshipId)}
                 required
               />
             </div>
@@ -231,6 +323,7 @@ const NewInternshipModal = ({ onClose, onCreated }) => {
                 onChange={update}
                 min={form.startDate || undefined}
                 className={inputClass}
+                disabled={saving || Boolean(createdInternshipId)}
                 required={isAlreadyCompleted}
               />
             </div>
@@ -247,6 +340,7 @@ const NewInternshipModal = ({ onClose, onCreated }) => {
                 className={inputClass}
                 placeholder="e.g. Bengaluru or Remote"
                 maxLength={200}
+                disabled={saving || Boolean(createdInternshipId)}
               />
             </div>
 
@@ -260,6 +354,7 @@ const NewInternshipModal = ({ onClose, onCreated }) => {
                 value={form.mode}
                 onChange={update}
                 className={inputClass}
+                disabled={saving || Boolean(createdInternshipId)}
               >
                 <option value="ONSITE">On-site</option>
                 <option value="REMOTE">Remote</option>
@@ -270,7 +365,7 @@ const NewInternshipModal = ({ onClose, onCreated }) => {
 
           <div>
             <label className={labelClass} htmlFor="description">
-              Description
+              Description *
             </label>
             <textarea
               id="description"
@@ -278,11 +373,56 @@ const NewInternshipModal = ({ onClose, onCreated }) => {
               value={form.description}
               onChange={update}
               rows={4}
+              minLength={MIN_DESCRIPTION_LENGTH}
               maxLength={3000}
+              required
+              disabled={saving || Boolean(createdInternshipId)}
               className={`${inputClass} resize-y`}
-              placeholder="Describe your responsibilities or internship work."
+              placeholder="Describe your responsibilities or internship work (at least 30 characters)."
             />
+            <p className="mt-1.5 text-xs text-slate-500">
+              {form.description.trim().length}/3000 characters (minimum 30).
+            </p>
           </div>
+
+          <fieldset className="space-y-3">
+            <legend className={labelClass}>Required Documents *</legend>
+            <p className="text-xs leading-5 text-slate-500">
+              {isAlreadyCompleted
+                ? "Attach the offer letter and all completion documents for mentor verification."
+                : "Attach the offer letter for mentor verification."} Maximum file size: 10 MB each.
+            </p>
+
+            {requiredDocuments.map(({ type, label }) => (
+              <div key={type}>
+                <label
+                  className="mb-1 block text-sm font-medium text-slate-700"
+                  htmlFor={`internship-document-${type}`}
+                >
+                  {label} *
+                </label>
+                <input
+                  id={`internship-document-${type}`}
+                  type="file"
+                  accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.webp,.txt,.csv,.zip"
+                  onChange={(event) => handleDocumentChange(event, type)}
+                  disabled={saving}
+                  required={!uploadedDocumentTypes.includes(type)}
+                  className={`${inputClass} file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-blue-700`}
+                />
+                {documents[type] && (
+                  <p className="mt-1 text-xs font-medium text-slate-700">
+                    Selected: {documents[type].name}
+                  </p>
+                )}
+                {uploadedDocumentTypes.includes(type) && (
+                  <p className="mt-1 text-xs font-medium text-green-700">
+                    Uploaded successfully
+                  </p>
+                )}
+              </div>
+            ))}
+          </fieldset>
 
           <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
             <button
@@ -300,7 +440,13 @@ const NewInternshipModal = ({ onClose, onCreated }) => {
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
               {saving && <LoaderCircle size={17} className="animate-spin" />}
-              {saving ? "Creating..." : "Create Internship"}
+              {saving
+                ? createdInternshipId
+                  ? "Uploading required documents..."
+                  : "Creating..."
+                : createdInternshipId
+                  ? "Retry Required Document Uploads"
+                  : "Create Internship"}
             </button>
           </div>
         </form>

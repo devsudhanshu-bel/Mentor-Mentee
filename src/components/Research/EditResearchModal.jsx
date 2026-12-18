@@ -9,7 +9,13 @@ import {
   FileCheck2,
 } from "lucide-react";
 
-const MAX_FILE_SIZE = 20 * 1024 * 1024;
+import { MAX_DOCUMENT_UPLOAD_BYTES } from "../../utils/uploadLimits";
+
+const MAX_FILE_SIZE = MAX_DOCUMENT_UPLOAD_BYTES;
+const MIN_RESEARCH_NAME_LENGTH = 5;
+const MAX_RESEARCH_NAME_LENGTH = 100;
+const MIN_RESEARCH_DESCRIPTION_LENGTH = 20;
+const MAX_RESEARCH_DESCRIPTION_LENGTH = 500;
 
 const ALLOWED_EXTENSIONS = [".pdf", ".doc", ".docx", ".ppt", ".pptx"];
 
@@ -103,7 +109,7 @@ const EditResearchModal = ({
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      return "File size must not exceed 20 MB.";
+      return "File size must not exceed 10 MB.";
     }
 
     if (!ALLOWED_EXTENSIONS.includes(getExtension(file.name))) {
@@ -182,18 +188,23 @@ const EditResearchModal = ({
     const trimmedName = documentName.trim();
     const trimmedDescription = description.trim();
 
-    if (!trimmedName) {
-      setErrorMessage("Please enter a research name.");
+    if (
+      trimmedName.length < MIN_RESEARCH_NAME_LENGTH ||
+      trimmedName.length > MAX_RESEARCH_NAME_LENGTH
+    ) {
+      setErrorMessage("Research name must be between 5 and 100 characters.");
       return;
     }
 
-    if (trimmedName.length > 100) {
-      setErrorMessage("Research name cannot exceed 100 characters.");
-      return;
-    }
+    const meaningfulDescriptionCharacters =
+      trimmedDescription.match(/[\p{L}\p{N}]/gu) || [];
 
-    if (trimmedDescription.length > 500) {
-      setErrorMessage("Description cannot exceed 500 characters.");
+    if (
+      trimmedDescription.length < MIN_RESEARCH_DESCRIPTION_LENGTH ||
+      trimmedDescription.length > MAX_RESEARCH_DESCRIPTION_LENGTH ||
+      meaningfulDescriptionCharacters.length < 10
+    ) {
+      setErrorMessage("Description must be meaningful and between 20 and 500 characters.");
       return;
     }
 
@@ -322,13 +333,14 @@ const EditResearchModal = ({
                 value={documentName}
                 onChange={(event) => setDocumentName(event.target.value)}
                 disabled={isSaving}
-                maxLength={100}
+                minLength={MIN_RESEARCH_NAME_LENGTH}
+                maxLength={MAX_RESEARCH_NAME_LENGTH}
                 required
                 placeholder="Enter research name"
                 className="h-10 w-full min-w-0 rounded-md border border-slate-300 px-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
               />
               <p className="mt-1 text-right text-xs text-slate-400">
-                {documentName.length}/100
+                {documentName.trim().length}/100 characters (minimum 5).
               </p>
             </div>
 
@@ -347,12 +359,14 @@ const EditResearchModal = ({
                 onChange={(event) => setDescription(event.target.value)}
                 disabled={isSaving}
                 rows={3}
-                maxLength={500}
+                minLength={MIN_RESEARCH_DESCRIPTION_LENGTH}
+                maxLength={MAX_RESEARCH_DESCRIPTION_LENGTH}
+                required
                 placeholder="Describe the changes made to your research..."
                 className="w-full min-w-0 resize-y rounded-md border border-slate-300 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
               />
               <p className="mt-1 text-right text-xs text-slate-400">
-                {description.length}/500
+                {description.trim().length}/500 characters (minimum 20).
               </p>
             </div>
 
@@ -413,7 +427,7 @@ const EditResearchModal = ({
                       Click to browse or drag and drop
                     </p>
                     <p className="mt-3 text-[11px] text-slate-400">
-                      PDF, DOC, DOCX, PPT, PPTX · Maximum 20 MB
+                      PDF, DOC, DOCX, PPT, PPTX · Maximum 10 MB
                     </p>
                   </>
                 )}

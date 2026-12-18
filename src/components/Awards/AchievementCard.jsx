@@ -238,6 +238,8 @@ const AchievementCard = ({
   const badgeColor = {
     "University Level": "bg-blue-50 text-blue-600",
     "Department Level": "bg-slate-100 text-slate-600",
+    "District Level": "bg-cyan-50 text-cyan-700",
+    "State Level": "bg-teal-50 text-teal-700",
     "National Level": "bg-indigo-50 text-indigo-600",
     "International Level": "bg-purple-50 text-purple-600",
   };

@@ -101,13 +101,7 @@ const Awards = () => {
 
             <div className="min-w-0 xl:col-span-8">
 
-              <AchievementList
-                onUploadClick={() =>
-                  setIsUploadModalOpen(
-                    true
-                  )
-                }
-              />
+              <AchievementList />
 
             </div>
 
@@ -117,8 +111,6 @@ const Awards = () => {
 
             <div className="flex min-w-0 flex-col gap-3 xl:col-span-4">
 
-              <AwardsTips />
-
               <UploadAchievementCard
                 onUploadClick={() =>
                   setIsUploadModalOpen(
@@ -126,6 +118,8 @@ const Awards = () => {
                   )
                 }
               />
+
+              <AwardsTips />
 
             </div>
 

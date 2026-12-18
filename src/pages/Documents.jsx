@@ -450,10 +450,6 @@ const Documents = () => {
                 documents={documents}
                 loading={loading}
 
-                onUploadClick={
-                  handleOpenUpload
-                }
-
                 onView={
                   handleViewDocument
                 }

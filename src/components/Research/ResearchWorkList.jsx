@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
-import { Plus, FileSearch } from "lucide-react";
+import { FileSearch } from "lucide-react";
 
 import api from "../../api/axios";
 
 import ResearchWorkCard from "./ResearchWorkCard";
-import UploadResearchModal from "./UploadResearchModal";
 import ResearchDocumentPreviewModal from "./ResearchDocumentPreviewModal";
 
 import {
@@ -48,7 +47,6 @@ const ResearchWorkList = ({ onEditResearch }) => {
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
   const [selectedDocument, setSelectedDocument] = useState(null);
-  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
 
   // ==========================================================
   // INITIAL FETCH
@@ -84,29 +82,6 @@ const ResearchWorkList = ({ onEditResearch }) => {
     return () => {
       isActive = false;
     };
-  }, []);
-
-  // ==========================================================
-  // REFRESH RESEARCH DOCUMENTS
-  // ==========================================================
-
-  const fetchResearchDocuments = useCallback(async () => {
-    try {
-      const data = await getResearchDocuments();
-
-      setResearchDocuments(normalizeResearchDocuments(data));
-    } catch (error) {
-      console.error(
-        "ResearchWorkList.fetchResearchDocuments error:",
-        error
-      );
-
-      console.error("Backend response:", error?.response?.data);
-
-      setResearchDocuments([]);
-    } finally {
-      setLoading(false);
-    }
   }, []);
 
   // ==========================================================
@@ -233,17 +208,6 @@ const ResearchWorkList = ({ onEditResearch }) => {
   };
 
   // ==========================================================
-  // UPLOAD SUCCESS
-  // ==========================================================
-
-  const handleUploadSuccess = async () => {
-    setIsUploadModalOpen(false);
-    setLoading(true);
-
-    await fetchResearchDocuments();
-  };
-
-  // ==========================================================
   // RENDER
   // ==========================================================
 
@@ -257,14 +221,6 @@ const ResearchWorkList = ({ onEditResearch }) => {
             My Research Works
           </h2>
 
-          <button
-            type="button"
-            onClick={() => setIsUploadModalOpen(true)}
-            className="inline-flex min-h-9 w-full shrink-0 items-center justify-center gap-1.5 rounded-md bg-blue-600 px-3 py-2 text-xs font-medium text-white transition hover:bg-blue-700 sm:w-auto"
-          >
-            <Plus size={15} />
-            Upload Research
-          </button>
         </div>
 
         {/* LOADING */}
@@ -293,13 +249,6 @@ const ResearchWorkList = ({ onEditResearch }) => {
               Upload your first research paper, presentation, or report.
             </p>
 
-            <button
-              type="button"
-              onClick={() => setIsUploadModalOpen(true)}
-              className="mt-4 h-9 px-4 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition"
-            >
-              Upload Research
-            </button>
           </div>
         ) : (
           /* RESEARCH DOCUMENT LIST */
@@ -319,15 +268,6 @@ const ResearchWorkList = ({ onEditResearch }) => {
           </div>
         )}
       </div>
-
-      {/* UPLOAD RESEARCH MODAL */}
-
-      <UploadResearchModal
-        isOpen={isUploadModalOpen}
-        onClose={() => setIsUploadModalOpen(false)}
-        onSuccess={handleUploadSuccess}
-        onUploaded={handleUploadSuccess}
-      />
 
       {/* RESEARCH DOCUMENT PREVIEW MODAL */}
 

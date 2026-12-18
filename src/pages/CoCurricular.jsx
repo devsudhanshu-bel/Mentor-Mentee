@@ -123,7 +123,6 @@ const CoCurricular = () => {
             <div className="min-w-0 xl:col-span-8">
               <CoCurricularActivityList
                 key={`activities-${refreshKey}`}
-                onUploadClick={handleOpenUploadModal}
                 onEditActivity={handleEditActivity}
               />
             </div>

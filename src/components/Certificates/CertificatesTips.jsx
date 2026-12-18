@@ -37,7 +37,7 @@ const CertificatesTips = () => {
 
         <div className="flex items-start gap-2.5 sm:gap-3">
           <Upload size={15} className="mt-0.5 shrink-0 text-slate-500" />
-          <p>Use PDF, JPG, or PNG formats (Max. 5MB).</p>
+          <p>Use PDF, JPG, or PNG formats (Max. 10 MB).</p>
         </div>
 
         <div className="flex items-start gap-2.5 sm:gap-3">

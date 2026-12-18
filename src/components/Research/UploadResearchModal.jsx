@@ -9,8 +9,13 @@ import {
 } from "lucide-react";
 
 import { uploadDocument } from "../../api/document.api";
+import { MAX_DOCUMENT_UPLOAD_BYTES } from "../../utils/uploadLimits";
 
-const MAX_FILE_SIZE = 20 * 1024 * 1024;
+const MAX_FILE_SIZE = MAX_DOCUMENT_UPLOAD_BYTES;
+const MIN_RESEARCH_NAME_LENGTH = 5;
+const MAX_RESEARCH_NAME_LENGTH = 100;
+const MIN_RESEARCH_DESCRIPTION_LENGTH = 20;
+const MAX_RESEARCH_DESCRIPTION_LENGTH = 500;
 
 const ALLOWED_FILE_TYPES = [
   "application/pdf",
@@ -95,7 +100,7 @@ const UploadResearchModal = ({
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      return "File size must not exceed 20MB.";
+      return "File size must not exceed 10 MB.";
     }
 
     const extension = getFileExtension(file.name);
@@ -205,8 +210,30 @@ const UploadResearchModal = ({
     event.preventDefault();
     setErrorMessage("");
 
-    if (!documentName.trim()) {
-      setErrorMessage("Please enter a research document name.");
+    const normalizedName = documentName.trim();
+    const normalizedDescription = description.trim();
+
+    if (
+      normalizedName.length < MIN_RESEARCH_NAME_LENGTH ||
+      normalizedName.length > MAX_RESEARCH_NAME_LENGTH
+    ) {
+      setErrorMessage("Research name must be between 5 and 100 characters.");
+      return;
+    }
+
+    if (
+      normalizedDescription.length < MIN_RESEARCH_DESCRIPTION_LENGTH ||
+      normalizedDescription.length > MAX_RESEARCH_DESCRIPTION_LENGTH
+    ) {
+      setErrorMessage("Description must be between 20 and 500 characters.");
+      return;
+    }
+
+    const meaningfulDescriptionCharacters =
+      normalizedDescription.match(/[\p{L}\p{N}]/gu) || [];
+
+    if (meaningfulDescriptionCharacters.length < 10) {
+      setErrorMessage("Please enter a meaningful research description.");
       return;
     }
 
@@ -226,9 +253,9 @@ const UploadResearchModal = ({
       setIsUploading(true);
 
       await uploadDocument({
-        documentName: documentName.trim(),
+        documentName: normalizedName,
         category: "RESEARCH",
-        description: description.trim(),
+        description: normalizedDescription,
         file: selectedFile,
       });
 
@@ -343,10 +370,14 @@ const UploadResearchModal = ({
                 onChange={(event) => setDocumentName(event.target.value)}
                 placeholder="Enter research document name"
                 disabled={isUploading}
-                maxLength={200}
+                minLength={MIN_RESEARCH_NAME_LENGTH}
+                maxLength={MAX_RESEARCH_NAME_LENGTH}
                 required
                 className="h-10 w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
               />
+              <p className="mt-1 text-right text-[11px] text-slate-400">
+                {documentName.trim().length}/100 characters (minimum 5).
+              </p>
             </div>
 
             {/* DESCRIPTION */}
@@ -356,7 +387,7 @@ const UploadResearchModal = ({
                 htmlFor="upload-research-description"
                 className="mb-1.5 block text-xs font-medium text-slate-700"
               >
-                Description
+                Description <span className="text-red-500">*</span>
               </label>
 
               <textarea
@@ -365,10 +396,15 @@ const UploadResearchModal = ({
                 onChange={(event) => setDescription(event.target.value)}
                 placeholder="Add a short description about this research..."
                 rows={3}
-                maxLength={5000}
+                minLength={MIN_RESEARCH_DESCRIPTION_LENGTH}
+                maxLength={MAX_RESEARCH_DESCRIPTION_LENGTH}
+                required
                 disabled={isUploading}
                 className="w-full min-w-0 resize-none rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
               />
+              <p className="mt-1 text-right text-[11px] text-slate-400">
+                {description.trim().length}/500 characters (minimum 20).
+              </p>
             </div>
 
             {/* RESEARCH FILE */}
@@ -437,7 +473,7 @@ const UploadResearchModal = ({
                     </p>
 
                     <p className="mt-3 text-[11px] text-slate-400">
-                      PDF, DOC, DOCX, PPT, PPTX · Maximum 20MB
+                      PDF, DOC, DOCX, PPT, PPTX · Maximum 10 MB
                     </p>
                   </>
                 )}

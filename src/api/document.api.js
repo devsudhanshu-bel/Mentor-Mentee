@@ -9,6 +9,7 @@ export const uploadDocument = async ({
   category,
   description,
   file,
+  signal,
 }) => {
   if (!documentName) {
     throw new Error("Document name is required.");
@@ -35,7 +36,8 @@ export const uploadDocument = async ({
 
   const response = await api.post(
     "/mentee/documents",
-    formData
+    formData,
+    { signal }
   );
 
   return response.data;

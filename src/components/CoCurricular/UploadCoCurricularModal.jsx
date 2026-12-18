@@ -13,6 +13,7 @@ import {
 import {
   uploadDocument,
 } from "../../api/document.api";
+import { MAX_DOCUMENT_UPLOAD_BYTES } from "../../utils/uploadLimits";
 
 const UploadCoCurricularModal = ({
   isOpen,
@@ -26,6 +27,12 @@ const UploadCoCurricularModal = ({
     useState("");
 
   const [description, setDescription] =
+    useState("");
+
+  const [category, setCategory] =
+    useState("");
+
+  const [otherCategory, setOtherCategory] =
     useState("");
 
   const [file, setFile] =
@@ -44,6 +51,8 @@ const UploadCoCurricularModal = ({
   const resetForm = () => {
     setDocumentName("");
     setDescription("");
+    setCategory("");
+    setOtherCategory("");
     setFile(null);
     setError("");
 
@@ -81,17 +90,14 @@ const UploadCoCurricularModal = ({
 
     setError("");
 
-    // 20 MB
-
-    const maxSize =
-      20 * 1024 * 1024;
+    const maxSize = MAX_DOCUMENT_UPLOAD_BYTES;
 
     if (
       selectedFile.size >
       maxSize
     ) {
       setError(
-        "File size must be less than 20MB."
+        "File size must not exceed 10 MB."
       );
 
       event.target.value = "";
@@ -140,15 +146,14 @@ const UploadCoCurricularModal = ({
       return;
     }
 
-    const maxSize =
-      20 * 1024 * 1024;
+    const maxSize = MAX_DOCUMENT_UPLOAD_BYTES;
 
     if (
       droppedFile.size >
       maxSize
     ) {
       setError(
-        "File size must be less than 20MB."
+        "File size must not exceed 10 MB."
       );
 
       return;
@@ -185,6 +190,29 @@ const UploadCoCurricularModal = ({
       return;
     }
 
+    if (!category) {
+      setError("Please select an activity category.");
+      return;
+    }
+
+    if (category === "Other" && !otherCategory.trim()) {
+      setError("Please specify the activity category.");
+      return;
+    }
+
+    const normalizedDescription = description.trim();
+    const meaningfulDescriptionCharacters =
+      normalizedDescription.match(/[\p{L}\p{N}]/gu) || [];
+
+    if (
+      normalizedDescription.length < 20 ||
+      normalizedDescription.length > 400 ||
+      meaningfulDescriptionCharacters.length < 10
+    ) {
+      setError("Description must be meaningful and between 20 and 400 characters.");
+      return;
+    }
+
     if (!file) {
       setError(
         "Please select a certificate or activity document."
@@ -204,7 +232,9 @@ const UploadCoCurricularModal = ({
           "CO_CURRICULAR",
 
         description:
-          description.trim(),
+          category === "Other"
+            ? `Other category: ${otherCategory.trim()}\n\n${normalizedDescription}`
+            : normalizedDescription,
 
         file,
       });
@@ -323,62 +353,90 @@ const UploadCoCurricularModal = ({
             </label>
 
             <select
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
               disabled={loading}
+              required
               className="h-10 w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
             >
-              <option>
+              <option value="">
+                Select a category
+              </option>
+
+              <option value="Event Participation">
                 Event Participation
               </option>
 
-              <option>
+              <option value="Workshop">
                 Workshop
               </option>
 
-              <option>
+              <option value="Seminar">
                 Seminar
               </option>
 
-              <option>
+              <option value="Conference">
                 Conference
               </option>
 
-              <option>
+              <option value="Competition">
                 Competition
               </option>
 
-              <option>
+              <option value="Hackathon">
                 Hackathon
               </option>
 
-              <option>
+              <option value="Volunteer Service">
                 Volunteer Service
               </option>
 
-              <option>
+              <option value="Community Service">
                 Community Service
               </option>
 
-              <option>
+              <option value="Sports">
                 Sports
               </option>
 
-              <option>
+              <option value="Cultural Activity">
                 Cultural Activity
               </option>
 
-              <option>
+              <option value="Club Activity">
                 Club Activity
               </option>
 
-              <option>
+              <option value="Other">
                 Other
               </option>
             </select>
 
+            {category === "Other" && (
+              <div className="mt-3">
+                <label
+                  htmlFor="co-curricular-other-category"
+                  className="mb-1.5 block text-xs font-medium text-slate-700"
+                >
+                  Specify category *
+                </label>
+                <input
+                  id="co-curricular-other-category"
+                  type="text"
+                  value={otherCategory}
+                  onChange={(event) => setOtherCategory(event.target.value)}
+                  maxLength={70}
+                  required
+                  disabled={loading}
+                  placeholder="Enter the activity category"
+                  className="h-10 w-full min-w-0 rounded-md border border-slate-300 px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
+                />
+              </div>
+            )}
+
             <p className="mt-1 break-words text-[11px] leading-relaxed text-slate-400">
-              This is for display purposes.
-              The backend document category is
-              CO_CURRICULAR.
+              If you choose Other, its label is saved with the description.
+              The document category remains CO_CURRICULAR.
             </p>
 
           </div>
@@ -446,7 +504,7 @@ const UploadCoCurricularModal = ({
 
               <p className="mt-3 break-words text-[11px] leading-relaxed text-slate-400">
                 PDF, DOC, DOCX, PPT, PPTX,
-                JPG, PNG • Max 20MB
+                      JPG, PNG • Max 10 MB
               </p>
 
             </div>
@@ -486,11 +544,15 @@ const UploadCoCurricularModal = ({
 
           <div>
 
-            <label className="mb-1.5 block text-xs font-medium text-slate-700">
-              Description
+            <label
+              htmlFor="co-curricular-description"
+              className="mb-1.5 block text-xs font-medium text-slate-700"
+            >
+              Description *
             </label>
 
             <textarea
+              id="co-curricular-description"
               rows={4}
               value={description}
               onChange={(event) =>
@@ -499,9 +561,15 @@ const UploadCoCurricularModal = ({
                 )
               }
               disabled={loading}
+              required
+              minLength={20}
+              maxLength={400}
               placeholder="Briefly describe your participation or role..."
               className="w-full min-w-0 resize-none rounded-md border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
             />
+            <p className="mt-1 text-right text-[11px] text-slate-400">
+              {description.trim().length}/400 characters (minimum 20).
+            </p>
 
           </div>
 
