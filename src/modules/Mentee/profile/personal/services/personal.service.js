@@ -268,29 +268,6 @@ class PersonalService {
 
         yearsAtUniversity: data.yearsAtUniversity ?? null,
 
-        totalCredits:
-          data.totalCredits !== undefined &&
-          data.totalCredits !== null &&
-          data.totalCredits !== ""
-            ? Number(data.totalCredits)
-            : null,
-
-        currentCGPA:
-          data.currentCGPA !== undefined &&
-          data.currentCGPA !== null &&
-          data.currentCGPA !== ""
-            ? Number(data.currentCGPA)
-            : null,
-
-        overallAttendance:
-          data.overallAttendance !== undefined &&
-          data.overallAttendance !== null &&
-          data.overallAttendance !== ""
-            ? Number(data.overallAttendance)
-            : null,
-
-        academicStanding: data.academicStanding ?? null,
-
         academicSetupCompleted: false,
 
         userAccountId: user.id,
@@ -749,55 +726,6 @@ class PersonalService {
         data.yearsAtUniversity === ""
           ? null
           : String(data.yearsAtUniversity).trim();
-    }
-
-    if (data.totalCredits !== undefined) {
-      if (data.totalCredits === "" || data.totalCredits === null) {
-        updateData.totalCredits = null;
-      } else {
-        const value = Number(data.totalCredits);
-
-        if (!Number.isInteger(value)) {
-          throw new ApiError(400, "Total credits must be a valid integer");
-        }
-
-        updateData.totalCredits = value;
-      }
-    }
-
-    if (data.currentCGPA !== undefined) {
-      if (data.currentCGPA === "" || data.currentCGPA === null) {
-        updateData.currentCGPA = null;
-      } else {
-        const value = Number(data.currentCGPA);
-
-        if (Number.isNaN(value)) {
-          throw new ApiError(400, "Current CGPA must be a valid number");
-        }
-
-        updateData.currentCGPA = value;
-      }
-    }
-
-    if (data.overallAttendance !== undefined) {
-      if (data.overallAttendance === "" || data.overallAttendance === null) {
-        updateData.overallAttendance = null;
-      } else {
-        const value = Number(data.overallAttendance);
-
-        if (Number.isNaN(value)) {
-          throw new ApiError(400, "Overall attendance must be a valid number");
-        }
-
-        updateData.overallAttendance = value;
-      }
-    }
-
-    if (data.academicStanding !== undefined) {
-      updateData.academicStanding =
-        data.academicStanding === ""
-          ? null
-          : String(data.academicStanding).trim();
     }
 
     /*

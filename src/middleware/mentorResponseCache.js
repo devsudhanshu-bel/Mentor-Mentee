@@ -9,6 +9,16 @@ import {
 const TTL_SECONDS = 5;
 const PREFIX = 'mentor:v1:response';
 
+// Student-scoped mentor endpoints must always execute live active-term
+// authorization checks rather than serving cached responses.
+const SENSITIVE_PATH_PATTERN =
+  /\/(students|attendance|academics|research|reports?|co-curricular|cocurricular|extra-curricular|extracurricular|certificates?|internships?|projects?)\b/i;
+
+const shouldBypassForAuth = (originalUrl = '') => {
+  const path = String(originalUrl).split('?')[0];
+  return SENSITIVE_PATH_PATTERN.test(path);
+};
+
 export async function mentorResponseCache(req, res, next) {
   const userId = req.user?.id;
   if (!userId) return next();
@@ -19,6 +29,11 @@ export async function mentorResponseCache(req, res, next) {
   }
 
   if (req.method !== 'GET') return next();
+
+  if (shouldBypassForAuth(req.originalUrl)) {
+    res.set('Cache-Control', 'private, no-store');
+    return next();
+  }
 
   const bypassRead =
     /no-cache|no-store/i.test(req.get('Cache-Control') || '') ||

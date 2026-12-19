@@ -1,5 +1,9 @@
 import prisma from "../../../config/prisma.hod.js";
 import { createFileAccessToken } from "../../../utils/fileAccessToken.js";
+import {
+  parseExpectedUpdatedAt,
+  nextDocumentUpdatedAt,
+} from "../../../utils/documentRevision.js";
 
 const CATEGORY_BY_RESOURCE = {
   research: "RESEARCH",
@@ -503,6 +507,8 @@ const reviewDocument = async (
     throw fail("Unsupported review resource.", 400);
   }
 
+  const expectedUpdatedAt = parseExpectedUpdatedAt(body.expectedUpdatedAt);
+
   const document = await prisma.student_documents.findFirst({
     where: {
       id: documentId,
@@ -511,6 +517,7 @@ const reviewDocument = async (
     },
     select: {
       id: true,
+      updatedAt: true,
     },
   });
 
@@ -537,9 +544,14 @@ const reviewDocument = async (
     );
   }
 
-  const updated = await prisma.student_documents.update({
+  const nextUpdatedAt = nextDocumentUpdatedAt(expectedUpdatedAt);
+
+  const result = await prisma.student_documents.updateMany({
     where: {
       id: documentId,
+      studentId,
+      category,
+      updatedAt: expectedUpdatedAt,
     },
     data: {
       researchReviewStatus: status,
@@ -548,9 +560,24 @@ const reviewDocument = async (
       // Do not misattribute this review to a mentor.
       reviewedByTeacherId: null,
 
-      reviewedAt: new Date(),
+      reviewedAt: nextUpdatedAt,
       mentorRemark,
-      updatedAt: new Date(),
+      updatedAt: nextUpdatedAt,
+    },
+  });
+
+  if (result.count !== 1) {
+    throw fail(
+      "This document was modified since you opened it. Please refresh and review the latest version.",
+      409
+    );
+  }
+
+  const updated = await prisma.student_documents.findFirst({
+    where: {
+      id: documentId,
+      studentId,
+      category,
     },
   });
 
@@ -997,14 +1024,11 @@ const getInternshipQueue = async (
     success: true,
     data: all.filter((item) =>
       stage === "initial"
-        ? [
-            "PENDING",
-            "PENDING_INITIAL_VERIFICATION",
-          ].includes(item.verificationStatus)
-        : [
-            "PENDING",
-            "PENDING_COMPLETION_VERIFICATION",
-          ].includes(item.completionVerificationStatus)
+        ? item.status === "PENDING_INITIAL_VERIFICATION" &&
+          item.verificationStatus === "PENDING"
+        : item.status === "PENDING_COMPLETION_VERIFICATION" &&
+          item.verificationStatus === "APPROVED" &&
+          item.completionVerificationStatus === "PENDING"
     ),
   };
 };
@@ -1046,21 +1070,32 @@ const getInternshipById = async (internshipId, userId) => {
    REVIEW INTERNSHIP
 ========================================================== */
 
+const INTERNSHIP_COMPLETION_DOCS = [
+  "COMPLETION_CERTIFICATE",
+  "COMPLETION_LETTER",
+  "FINAL_REPORT",
+];
+
+const getMissingInternshipDocuments = (internship, requiredTypes, stage) => {
+  const uploaded = new Set(
+    (internship?.internship_documents || [])
+      .filter((doc) => doc.submissionStage === stage)
+      .map((doc) => doc.documentType)
+  );
+  return requiredTypes.filter((type) => !uploaded.has(type));
+};
+
 const reviewInternship = async (
   internshipId,
   stage,
   body = {},
   userId
 ) => {
-  const existing = await prisma.student_internships.findUnique({
-    where: {
-      id: internshipId,
-    },
-  });
-
-  if (!existing) {
-    throw fail("Internship not found.", 404);
+  if (!["initial", "completion"].includes(stage)) {
+    throw fail("Unsupported internship review stage.", 400);
   }
+
+  const expectedUpdatedAt = parseExpectedUpdatedAt(body.expectedUpdatedAt);
 
   const decision = String(
     body.decision || ""
@@ -1086,45 +1121,187 @@ const reviewInternship = async (
   const remarks =
     String(body.remarks || "").trim() || null;
 
-  const now = new Date();
+  let validatedRating;
+  if (stage === "completion" && decision === "APPROVED" && body.rating !== undefined && body.rating !== null && body.rating !== "") {
+    const parsedRating = Number(body.rating);
+    if (
+      !Number.isFinite(parsedRating) ||
+      parsedRating < 1 ||
+      parsedRating > 5
+    ) {
+      throw fail("Rating must be a number between 1 and 5.", 400);
+    }
+    validatedRating = parsedRating;
+  }
 
-  const data =
-    stage === "completion"
-      ? {
-          completionVerificationStatus: decision,
-          completionMentorRemark: remarks,
-          completionVerifiedAt: now,
+  const updated = await prisma.$transaction(async (tx) => {
+    const existing = await tx.student_internships.findUnique({
+      where: {
+        id: internshipId,
+      },
+      include: {
+        internship_documents: true,
+      },
+    });
 
-          ...(decision === "APPROVED"
-            ? {
-                status: "COMPLETED",
-                ...(Number.isFinite(Number(body.rating))
-                  ? { rating: Number(body.rating) }
-                  : {}),
-              }
-            : {}),
-        }
-      : {
-          verificationStatus: decision,
-          mentorRemark: remarks,
-          verifiedAt: now,
+    if (!existing) {
+      throw fail("Internship not found.", 404);
+    }
 
-          ...(decision === "REJECTED"
-            ? { status: "ONGOING" }
-            : {}),
-        };
+    const nextUpdatedAt = nextDocumentUpdatedAt(expectedUpdatedAt);
+    const approved = decision === "APPROVED";
 
-  const updated = await prisma.student_internships.update({
-    where: {
-      id: internshipId,
-    },
-    data,
+    if (stage === "completion") {
+      if (
+        existing.status !== "PENDING_COMPLETION_VERIFICATION" ||
+        existing.completionVerificationStatus !== "PENDING" ||
+        existing.verificationStatus !== "APPROVED"
+      ) {
+        throw fail(
+          "This internship is not eligible for completion verification.",
+          409
+        );
+      }
+
+      const documentStage =
+        existing.internshipType === "ALREADY_COMPLETED"
+          ? "INITIAL"
+          : "COMPLETION";
+      const missingDocs = getMissingInternshipDocuments(
+        existing,
+        INTERNSHIP_COMPLETION_DOCS,
+        documentStage
+      );
+
+      if (missingDocs.length > 0) {
+        throw fail(
+          `Required documents are missing: ${missingDocs.join(", ")}`,
+          400
+        );
+      }
+
+      const data = {
+        completionVerificationStatus: decision,
+        completionMentorRemark: remarks,
+        completionVerifiedAt: nextUpdatedAt,
+        updatedAt: nextUpdatedAt,
+        ...(approved
+          ? {
+              status: "COMPLETED",
+              ...(validatedRating !== undefined
+                ? { rating: validatedRating }
+                : {}),
+            }
+          : {
+              status: "ONGOING",
+            }),
+      };
+
+      const result = await tx.student_internships.updateMany({
+        where: {
+          id: internshipId,
+          status: "PENDING_COMPLETION_VERIFICATION",
+          verificationStatus: "APPROVED",
+          completionVerificationStatus: "PENDING",
+          updatedAt: expectedUpdatedAt,
+        },
+        data,
+      });
+
+      if (result.count !== 1) {
+        throw fail(
+          "This internship was modified since you opened it. Please refresh and review the latest version.",
+          409
+        );
+      }
+    } else {
+      if (
+        existing.status !== "PENDING_INITIAL_VERIFICATION" ||
+        existing.verificationStatus !== "PENDING"
+      ) {
+        throw fail(
+          "This internship is not awaiting initial verification.",
+          409
+        );
+      }
+
+      const requiredDocs =
+        existing.internshipType === "ALREADY_COMPLETED"
+          ? ["OFFER_LETTER", ...INTERNSHIP_COMPLETION_DOCS]
+          : ["OFFER_LETTER"];
+      const missingDocs = getMissingInternshipDocuments(
+        existing,
+        requiredDocs,
+        "INITIAL"
+      );
+
+      if (missingDocs.length > 0) {
+        throw fail(
+          `Required documents are missing: ${missingDocs.join(", ")}`,
+          400
+        );
+      }
+
+      const isAlreadyCompleted =
+        existing.internshipType === "ALREADY_COMPLETED";
+
+      // F-035: keep rejected initial submissions in PENDING_INITIAL_VERIFICATION (never ONGOING).
+      const data = approved
+        ? {
+            verificationStatus: "APPROVED",
+            mentorRemark: remarks,
+            verifiedAt: nextUpdatedAt,
+            updatedAt: nextUpdatedAt,
+            ...(isAlreadyCompleted
+              ? {
+                  status: "PENDING_COMPLETION_VERIFICATION",
+                  completionVerificationStatus: "PENDING",
+                  completionRequestedAt: nextUpdatedAt,
+                }
+              : {
+                  status: "ONGOING",
+                }),
+          }
+        : {
+            status: "PENDING_INITIAL_VERIFICATION",
+            verificationStatus: "REJECTED",
+            mentorRemark: remarks,
+            verifiedAt: nextUpdatedAt,
+            updatedAt: nextUpdatedAt,
+          };
+
+      const result = await tx.student_internships.updateMany({
+        where: {
+          id: internshipId,
+          status: "PENDING_INITIAL_VERIFICATION",
+          verificationStatus: "PENDING",
+          updatedAt: expectedUpdatedAt,
+        },
+        data,
+      });
+
+      if (result.count !== 1) {
+        throw fail(
+          "This internship was modified since you opened it. Please refresh and review the latest version.",
+          409
+        );
+      }
+    }
+
+    return tx.student_internships.findUnique({
+      where: {
+        id: internshipId,
+      },
+      include: {
+        internship_documents: true,
+      },
+    });
   });
 
   return {
     success: true,
     message: "Internship review saved.",
-    data: updated,
+    data: decorateInternship(updated, userId),
   };
 };
 

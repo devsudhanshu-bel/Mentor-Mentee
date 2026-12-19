@@ -7,6 +7,7 @@ import {
 } from "../../../../utils/localStorage.js";
 
 import { createFileAccessToken } from "../../../../utils/fileAccessToken.js";
+import { nextDocumentUpdatedAt } from "../../../../utils/documentRevision.js";
 import { randomUUID } from "node:crypto";
 
 class StudentProjectsService {
@@ -263,6 +264,7 @@ class StudentProjectsService {
         id: true,
         status: true,
         submissionPublicId: true,
+        updatedAt: true,
       },
     });
 
@@ -300,11 +302,17 @@ class StudentProjectsService {
 
     try {
       const now = new Date();
+      const nextUpdatedAt = nextDocumentUpdatedAt(project.updatedAt);
 
-      // Update project and create optional message atomically.
+      // Update project and create optional message atomically only if still editable at the expected revision (F-037).
       updatedProject = await hodPrisma.$transaction(async (tx) => {
-        const updated = await tx.mentor_projects.update({
-          where: { id: projectId },
+        const result = await tx.mentor_projects.updateMany({
+          where: {
+            id: projectId,
+            studentId: student.id,
+            status: { not: "COMPLETED" },
+            updatedAt: project.updatedAt,
+          },
           data: {
             submissionUrl: null,
             submissionPublicId: uploaded.storageKey,
@@ -313,9 +321,16 @@ class StudentProjectsService {
               file.mimetype || "application/octet-stream",
             submissionSize: file.size,
             submittedAt: now,
-            updatedAt: now,
+            updatedAt: nextUpdatedAt,
           },
         });
+
+        if (result.count !== 1) {
+          throw new ApiError(
+            409,
+            "This project was updated or marked completed while uploading. Please refresh and try again."
+          );
+        }
 
         if (optionalMessage) {
           await tx.mentor_project_messages.create({
@@ -329,7 +344,12 @@ class StudentProjectsService {
           });
         }
 
-        return updated;
+        return tx.mentor_projects.findFirst({
+          where: {
+            id: projectId,
+            studentId: student.id,
+          },
+        });
       });
     } catch (error) {
       // Database transaction failed: remove the newly uploaded file.

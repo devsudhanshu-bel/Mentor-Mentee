@@ -1,5 +1,9 @@
 import prisma from "../../../config/prisma.hod.js";
 import { createFileAccessToken } from "../../../utils/fileAccessToken.js";
+import {
+  parseExpectedUpdatedAt,
+  nextDocumentUpdatedAt,
+} from "../../../utils/documentRevision.js";
 
 class MentorCertificatesService {
   // ==========================================================
@@ -262,6 +266,8 @@ class MentorCertificatesService {
 
     await this.assertAssignedStudent(mentor.id, studentId);
 
+    const expectedUpdatedAt = parseExpectedUpdatedAt(body?.expectedUpdatedAt);
+
     const document = await prisma.student_documents.findFirst({
       where: {
         id: documentId,
@@ -270,6 +276,7 @@ class MentorCertificatesService {
       },
       select: {
         id: true,
+        updatedAt: true,
       },
     });
 
@@ -309,16 +316,37 @@ class MentorCertificatesService {
       throw error;
     }
 
-    const updatedDocument = await prisma.student_documents.update({
+    const nextUpdatedAt = nextDocumentUpdatedAt(expectedUpdatedAt);
+
+    const result = await prisma.student_documents.updateMany({
       where: {
         id: documentId,
+        studentId,
+        category: "CERTIFICATES",
+        updatedAt: expectedUpdatedAt,
       },
       data: {
         researchReviewStatus: status,
         reviewedByTeacherId: mentor.id,
-        reviewedAt: new Date(),
+        reviewedAt: nextUpdatedAt,
         mentorRemark: normalizedRemark,
-        updatedAt: new Date(),
+        updatedAt: nextUpdatedAt,
+      },
+    });
+
+    if (result.count !== 1) {
+      const error = new Error(
+        "This certificate was modified since you opened it. Please refresh and review the latest version."
+      );
+      error.statusCode = 409;
+      throw error;
+    }
+
+    const updatedDocument = await prisma.student_documents.findFirst({
+      where: {
+        id: documentId,
+        studentId,
+        category: "CERTIFICATES",
       },
     });
 

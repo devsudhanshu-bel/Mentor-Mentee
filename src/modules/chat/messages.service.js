@@ -5,6 +5,21 @@ import prisma from "../../config/prisma.hod.js";
 const DEFAULT_PAGE_SIZE = 30;
 const MAX_PAGE_SIZE = 100;
 
+const TEACHER_CHAT_SELECT = {
+  id: true,
+  userAccountId: true,
+  fullName: true,
+  profileImage: true,
+};
+
+const STUDENT_CHAT_SELECT = {
+  id: true,
+  userAccountId: true,
+  fullName: true,
+  registerNumber: true,
+  profileImage: true,
+};
+
 const createError = (message, statusCode = 400) => {
   const error = new Error(message);
   error.statusCode = statusCode;
@@ -142,7 +157,7 @@ export const getConversationForUser = async (
  * createMissing is true (POST /api/chat/conversations/sync), so the
  * GET route never writes to the database.
  *
- * Returns participant details, latest message, and unread count.
+ * Returns minimal participant identity, latest message, and unread count.
  */
 export const getMyConversations = async (
   authenticatedUserId,
@@ -153,10 +168,12 @@ export const getMyConversations = async (
   const [teacher, student] = await Promise.all([
     prisma.teachers.findUnique({
       where: { userAccountId: userId },
+      select: TEACHER_CHAT_SELECT,
     }),
 
     prisma.students.findUnique({
       where: { userAccountId: userId },
+      select: STUDENT_CHAT_SELECT,
     }),
   ]);
 
@@ -179,8 +196,11 @@ export const getMyConversations = async (
       where: {
         teacherId: teacher.id,
       },
-      include: {
-        students: true,
+      select: {
+        status: true,
+        students: {
+          select: STUDENT_CHAT_SELECT,
+        },
       },
     });
   } else {
@@ -189,8 +209,11 @@ export const getMyConversations = async (
       where: {
         studentId: student.id,
       },
-      include: {
-        teachers: true,
+      select: {
+        status: true,
+        teachers: {
+          select: TEACHER_CHAT_SELECT,
+        },
       },
     });
   }
@@ -315,36 +338,29 @@ export const getMyConversations = async (
     );
     const teacherProfile = pair?.teacherProfile;
     const studentProfile = pair?.studentProfile;
-    const studentName = [studentProfile?.firstName, studentProfile?.lastName]
-      .filter(Boolean)
-      .join(" ");
-    const mentorName = [teacherProfile?.firstName, teacherProfile?.lastName]
-      .filter(Boolean)
-      .join(" ");
 
     return {
-      ...conversation,
-      messages: undefined,
+      id: conversation.id,
+      mentorUserAccountId: conversation.mentorUserAccountId,
+      menteeUserAccountId: conversation.menteeUserAccountId,
+      mentorLastReadAt: conversation.mentorLastReadAt,
+      menteeLastReadAt: conversation.menteeLastReadAt,
+      createdAt: conversation.createdAt,
+      updatedAt: conversation.updatedAt,
       mentee: {
-        ...(studentProfile || {}),
-        name:
-          studentProfile?.fullName ||
-          studentProfile?.name ||
-          studentName ||
-          "Mentee",
-        profileImage:
-          studentProfile?.profileImage ||
-          studentProfile?.profilePicture ||
-          studentProfile?.avatar ||
-          null,
+        id: studentProfile?.id || null,
+        userAccountId: studentProfile?.userAccountId || null,
+        name: studentProfile?.fullName || "Mentee",
+        fullName: studentProfile?.fullName || "Mentee",
+        registerNumber: studentProfile?.registerNumber || null,
+        profileImage: studentProfile?.profileImage || null,
       },
       mentor: {
-        ...(teacherProfile || {}),
-        name:
-          teacherProfile?.fullName ||
-          teacherProfile?.name ||
-          mentorName ||
-          "Mentor",
+        id: teacherProfile?.id || null,
+        userAccountId: teacherProfile?.userAccountId || null,
+        name: teacherProfile?.fullName || "Mentor",
+        fullName: teacherProfile?.fullName || "Mentor",
+        profileImage: teacherProfile?.profileImage || null,
       },
       lastMessage: conversation.messages[0] || null,
       unreadCount: unreadCounts.get(conversation.id) || 0,

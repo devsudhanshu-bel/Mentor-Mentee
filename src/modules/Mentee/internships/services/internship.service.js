@@ -9,6 +9,10 @@ import {
 } from "../../../../utils/localStorage.js";
 
 import { createFileAccessToken } from "../../../../utils/fileAccessToken.js";
+import {
+  parseExpectedUpdatedAt,
+  nextDocumentUpdatedAt,
+} from "../../../../utils/documentRevision.js";
 
 const INITIAL_DOCUMENT_TYPES = ["OFFER_LETTER"];
 
@@ -393,10 +397,13 @@ const uploadInternshipDocument = async (
 
       submissionStage = "INITIAL";
     } else {
-      if (internship.status !== "ONGOING") {
+      if (
+        internship.status !== "ONGOING" ||
+        internship.verificationStatus !== "APPROVED"
+      ) {
         throw new ApiError(
           400,
-          "Completion documents can only be uploaded while the internship is ongoing",
+          "Completion documents can only be uploaded after initial verification is approved",
         );
       }
 
@@ -439,7 +446,7 @@ const uploadInternshipDocument = async (
   let document;
 
   try {
-    const now = new Date();
+    const nextUpdatedAt = nextDocumentUpdatedAt(internship.updatedAt);
 
     const documentData = {
       documentType,
@@ -450,46 +457,88 @@ const uploadInternshipDocument = async (
       cloudinaryPublicId: uploadedFile.storageKey,
       fileUrl: null,
       resourceType: uploadedFile.resourceType || "raw",
-      uploadedAt: now,
-      updatedAt: now,
+      uploadedAt: nextUpdatedAt,
+      updatedAt: nextUpdatedAt,
     };
 
     document = await prisma.$transaction(async (tx) => {
-      let savedDocument;
+      // Claim the owned parent in its exact stage and revision before mutating child documents (F-031 / F-033).
+      const claimedParent = await tx.student_internships.updateMany({
+        where: {
+          id: internship.id,
+          studentId: student.id,
+          status: internship.status,
+          verificationStatus: internship.verificationStatus,
+          completionVerificationStatus: internship.completionVerificationStatus,
+          updatedAt: internship.updatedAt,
+        },
+        data: {
+          updatedAt: nextUpdatedAt,
+          ...(documentType === "OFFER_LETTER" && isRejectedOfferReplacement
+            ? {
+                verificationStatus: "PENDING",
+                verifiedAt: null,
+              }
+            : {}),
+        },
+      });
+
+      if (claimedParent.count !== 1) {
+        throw new ApiError(
+          409,
+          "This internship was updated while uploading. Please refresh and try again.",
+        );
+      }
 
       if (existingDocument) {
-        savedDocument = await tx.internship_documents.update({
+        const updatedDoc = await tx.internship_documents.updateMany({
           where: {
             id: existingDocument.id,
+            internshipId: internship.id,
+            documentType,
+            submissionStage,
           },
           data: documentData,
         });
-      } else {
-        savedDocument = await tx.internship_documents.create({
-          data: {
-            id: randomUUID(),
-            internshipId: internship.id,
-            ...documentData,
-          },
-        });
-      }
 
-      if (
-        documentType === "OFFER_LETTER" &&
-        isRejectedOfferReplacement
-      ) {
-        await tx.student_internships.update({
+        if (updatedDoc.count !== 1) {
+          throw new ApiError(
+            409,
+            "This internship document was modified concurrently. Please refresh and try again.",
+          );
+        }
+
+        return tx.internship_documents.findFirst({
           where: {
-            id: internship.id,
-          },
-          data: {
-            verificationStatus: "PENDING",
-            verifiedAt: null,
+            id: existingDocument.id,
+            internshipId: internship.id,
           },
         });
       }
 
-      return savedDocument;
+      const duplicate = await tx.internship_documents.findFirst({
+        where: {
+          internshipId: internship.id,
+          documentType,
+          submissionStage,
+        },
+        select: { id: true },
+      });
+
+      if (duplicate) {
+        throw new ApiError(
+          409,
+          "A document of this type was already uploaded concurrently. Please refresh and try again.",
+        );
+      }
+
+      return tx.internship_documents.create({
+        data: {
+          id: randomUUID(),
+          internshipId: internship.id,
+          ...documentData,
+        },
+      });
     });
   } catch (error) {
     await cleanupStoredFile(uploadedFile.storageKey);
@@ -545,7 +594,8 @@ const deleteInternshipDocument = async (
 
   const canDeleteCompletion =
     document.submissionStage === "COMPLETION" &&
-    internship.status === "ONGOING";
+    internship.status === "ONGOING" &&
+    internship.verificationStatus === "APPROVED";
 
   if (
     !canDeleteInitial &&
@@ -558,10 +608,45 @@ const deleteInternshipDocument = async (
     );
   }
 
-  await prisma.internship_documents.delete({
-    where: {
-      id: document.id,
-    },
+  const nextUpdatedAt = nextDocumentUpdatedAt(internship.updatedAt);
+
+  await prisma.$transaction(async (tx) => {
+    // Claim the owned parent in its exact stage and revision before deleting the child document (F-031 / F-034).
+    const claimedParent = await tx.student_internships.updateMany({
+      where: {
+        id: internship.id,
+        studentId: student.id,
+        status: internship.status,
+        verificationStatus: internship.verificationStatus,
+        completionVerificationStatus: internship.completionVerificationStatus,
+        updatedAt: internship.updatedAt,
+      },
+      data: {
+        updatedAt: nextUpdatedAt,
+      },
+    });
+
+    if (claimedParent.count !== 1) {
+      throw new ApiError(
+        409,
+        "This internship was modified concurrently. Please refresh and try again.",
+      );
+    }
+
+    const deleted = await tx.internship_documents.deleteMany({
+      where: {
+        id: document.id,
+        internshipId: internship.id,
+        submissionStage: document.submissionStage,
+      },
+    });
+
+    if (deleted.count !== 1) {
+      throw new ApiError(
+        409,
+        "This internship document was already removed or modified. Please refresh and try again.",
+      );
+    }
   });
 
   await cleanupStoredFile(document.cloudinaryPublicId);
@@ -581,60 +666,113 @@ const requestCompletion = async (
   internshipId,
   payload = {},
 ) => {
+  const expectedUpdatedAt = parseExpectedUpdatedAt(payload?.expectedUpdatedAt);
+
   const student = await getStudent(userAccountId);
 
-  const internship = await getOwnedInternship(
-    student.id,
-    internshipId,
-  );
+  const updated = await prisma.$transaction(async (tx) => {
+    const internship = await tx.student_internships.findFirst({
+      where: {
+        id: internshipId,
+        studentId: student.id,
+      },
+      include: {
+        internship_documents: true,
+      },
+    });
 
-  if (internship.status !== "ONGOING") {
-    throw new ApiError(
-      400,
-      "Only an approved ongoing internship can be submitted for completion verification",
+    if (!internship) {
+      throw new ApiError(404, "Internship not found");
+    }
+
+    // F-035: require BOTH ONGOING and initial APPROVED verification.
+    if (
+      internship.status !== "ONGOING" ||
+      internship.verificationStatus !== "APPROVED"
+    ) {
+      throw new ApiError(
+        400,
+        "Only an initially approved ongoing internship can be submitted for completion verification",
+      );
+    }
+
+    if (
+      !["NOT_SUBMITTED", "REJECTED"].includes(
+        internship.completionVerificationStatus,
+      )
+    ) {
+      throw new ApiError(
+        409,
+        "Completion verification has already been submitted or approved.",
+      );
+    }
+
+    const parsedEndDate = validateDate(
+      payload.endDate || internship.endDate,
+      "End date",
+      true,
     );
-  }
 
-  const parsedEndDate = validateDate(
-    payload.endDate || internship.endDate,
-    "End date",
-    true,
-  );
+    if (parsedEndDate < internship.startDate) {
+      throw new ApiError(
+        400,
+        "End date cannot be before start date",
+      );
+    }
 
-  if (parsedEndDate < internship.startDate) {
-    throw new ApiError(
-      400,
-      "End date cannot be before start date",
+    const missingDocuments = getMissingDocuments(
+      internship.internship_documents,
+      COMPLETION_DOCUMENT_TYPES,
+      "COMPLETION",
     );
-  }
 
-  const missingDocuments = getMissingDocuments(
-    internship.internship_documents,
-    COMPLETION_DOCUMENT_TYPES,
-    "COMPLETION",
-  );
+    if (missingDocuments.length > 0) {
+      throw new ApiError(
+        400,
+        `Upload all required completion documents first: ${missingDocuments.join(", ")}`,
+      );
+    }
 
-  if (missingDocuments.length > 0) {
-    throw new ApiError(
-      400,
-      `Upload all required completion documents first: ${missingDocuments.join(", ")}`,
-    );
-  }
+    const nextUpdatedAt = nextDocumentUpdatedAt(expectedUpdatedAt);
 
-  const updated = await prisma.student_internships.update({
-    where: {
-      id: internship.id,
-    },
-    data: {
-      endDate: parsedEndDate,
-      status: "PENDING_COMPLETION_VERIFICATION",
-      completionVerificationStatus: "PENDING",
-      completionRequestedAt: new Date(),
-      completionMentorRemark: null,
-    },
-    include: {
-      internship_documents: true,
-    },
+    // F-036: guard transition atomically by expected revision, initial approval, and completion state.
+    const result = await tx.student_internships.updateMany({
+      where: {
+        id: internship.id,
+        studentId: student.id,
+        status: "ONGOING",
+        verificationStatus: "APPROVED",
+        completionVerificationStatus: {
+          in: ["NOT_SUBMITTED", "REJECTED"],
+        },
+        updatedAt: expectedUpdatedAt,
+      },
+      data: {
+        endDate: parsedEndDate,
+        status: "PENDING_COMPLETION_VERIFICATION",
+        completionVerificationStatus: "PENDING",
+        completionRequestedAt: nextUpdatedAt,
+        completionMentorRemark: null,
+        updatedAt: nextUpdatedAt,
+      },
+    });
+
+    if (result.count !== 1) {
+      throw new ApiError(
+        409,
+        "This internship was modified concurrently. Please refresh and try again.",
+      );
+    }
+
+    return tx.student_internships.findFirst({
+      where: {
+        id: internship.id,
+        studentId: student.id,
+      },
+      include: {
+        internship_documents: true,
+      },
+    });
   });
 
   return decorateInternship(updated, userAccountId);

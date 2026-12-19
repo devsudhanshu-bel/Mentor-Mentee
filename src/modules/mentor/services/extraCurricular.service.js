@@ -1,5 +1,9 @@
 import prisma from "../../../config/prisma.hod.js";
 import { createFileAccessToken } from "../../../utils/fileAccessToken.js";
+import {
+  parseExpectedUpdatedAt,
+  nextDocumentUpdatedAt,
+} from "../../../utils/documentRevision.js";
 
 class MentorExtraCurricularService {
   // ==========================================================
@@ -272,6 +276,8 @@ class MentorExtraCurricularService {
 
     await this.assertAssignedStudent(mentor.id, studentId);
 
+    const expectedUpdatedAt = parseExpectedUpdatedAt(body?.expectedUpdatedAt);
+
     const document = await prisma.student_documents.findFirst({
       where: {
         id: documentId,
@@ -280,6 +286,7 @@ class MentorExtraCurricularService {
       },
       select: {
         id: true,
+        updatedAt: true,
       },
     });
 
@@ -325,18 +332,37 @@ class MentorExtraCurricularService {
       throw error;
     }
 
-    const now = new Date();
+    const nextUpdatedAt = nextDocumentUpdatedAt(expectedUpdatedAt);
 
-    const updatedDocument = await prisma.student_documents.update({
+    const result = await prisma.student_documents.updateMany({
       where: {
         id: documentId,
+        studentId,
+        category: "EXTRA_CURRICULAR",
+        updatedAt: expectedUpdatedAt,
       },
       data: {
         researchReviewStatus: status,
         reviewedByTeacherId: mentor.id,
-        reviewedAt: now,
+        reviewedAt: nextUpdatedAt,
         mentorRemark: normalizedRemark,
-        updatedAt: now,
+        updatedAt: nextUpdatedAt,
+      },
+    });
+
+    if (result.count !== 1) {
+      const error = new Error(
+        "This Extra Curricular activity was modified since you opened it. Please refresh and review the latest version."
+      );
+      error.statusCode = 409;
+      throw error;
+    }
+
+    const updatedDocument = await prisma.student_documents.findFirst({
+      where: {
+        id: documentId,
+        studentId,
+        category: "EXTRA_CURRICULAR",
       },
     });
 
