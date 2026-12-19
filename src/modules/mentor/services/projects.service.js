@@ -2,6 +2,10 @@ import { randomUUID } from "node:crypto";
 
 import prisma from "../../../config/prisma.hod.js";
 import ApiError from "../../../utils/ApiError.js";
+import {
+  parseExpectedUpdatedAt,
+  nextDocumentUpdatedAt,
+} from "../../../utils/documentRevision.js";
 
 import { createFileAccessToken } from "../../../utils/fileAccessToken.js";
 
@@ -308,13 +312,18 @@ class ProjectsService {
   // UPDATE PROJECT STATUS
   // ==========================================================
 
-  async updateProjectStatus(userId, projectId, status) {
+  async updateProjectStatus(userId, projectId, status, expectedUpdatedAtRaw) {
     if (!PROJECT_STATUSES.includes(status)) {
       throw new ApiError(
         400,
         "Status must be ASSIGNED, ONGOING, or COMPLETED."
       );
     }
+
+    const expectedUpdatedAt =
+      status === "COMPLETED" || expectedUpdatedAtRaw !== undefined
+        ? parseExpectedUpdatedAt(expectedUpdatedAtRaw)
+        : null;
 
     const mentor = await this.getMentor(userId);
 
@@ -326,6 +335,8 @@ class ProjectsService {
       select: {
         id: true,
         studentId: true,
+        status: true,
+        updatedAt: true,
       },
     });
 
@@ -338,13 +349,45 @@ class ProjectsService {
       project.studentId
     );
 
-    return prisma.mentor_projects.update({
+    if (
+      String(project.status).toUpperCase() === "COMPLETED" &&
+      status !== "COMPLETED"
+    ) {
+      throw new ApiError(
+        409,
+        "A completed project cannot be reopened to an earlier status."
+      );
+    }
+
+    const nextUpdatedAt = nextDocumentUpdatedAt(
+      expectedUpdatedAt || project.updatedAt
+    );
+
+    const result = await prisma.mentor_projects.updateMany({
       where: {
         id: projectId,
+        mentorId: mentor.id,
+        studentId: project.studentId,
+        ...(status !== "COMPLETED" ? { status: { not: "COMPLETED" } } : {}),
+        ...(expectedUpdatedAt ? { updatedAt: expectedUpdatedAt } : {}),
       },
       data: {
         status,
-        updatedAt: new Date(),
+        updatedAt: nextUpdatedAt,
+      },
+    });
+
+    if (result.count !== 1) {
+      throw new ApiError(
+        409,
+        "This project submission changed since you opened it. Please refresh and try again."
+      );
+    }
+
+    return prisma.mentor_projects.findFirst({
+      where: {
+        id: projectId,
+        mentorId: mentor.id,
       },
     });
   }

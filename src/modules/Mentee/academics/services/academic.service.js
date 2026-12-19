@@ -1,21 +1,15 @@
 import crypto from "crypto";
 import hodPrisma from "../../../../config/prisma.hod.js";
 import ApiError from "../../../../utils/ApiError.js";
+import {
+  getCurrentSemesterNumber,
+  assertAcademicSemesterEditable,
+  validateSubjectCredits,
+} from "../../../../utils/academicValidation.js";
 
 // ==========================================================
 // CONSTANTS
 // ==========================================================
-
-const ROMAN_TO_NUMBER = {
-  I: 1,
-  II: 2,
-  III: 3,
-  IV: 4,
-  V: 5,
-  VI: 6,
-  VII: 7,
-  VIII: 8,
-};
 
 const GRADE_POINTS = {
   O: 10,
@@ -40,8 +34,6 @@ const MARK_LIMITS = {
 };
 
 const MAX_SUBJECT_MAXIMUM_MARKS = 200;
-
-const MAX_SUBJECT_CREDITS = 10;
 
 const MAX_GRADE_POINT = 10;
 
@@ -72,33 +64,6 @@ const MARK_LABELS = {
   mse: "MSE",
   cia3: "CIA 3",
   ese: "ESE",
-};
-
-// ==========================================================
-// SEMESTER NUMBER
-// ==========================================================
-
-const getCurrentSemesterNumber = (semester) => {
-  if (semester === null || semester === undefined || semester === "") {
-    return null;
-  }
-
-  const value = String(semester).trim().toUpperCase();
-
-  const numericMatch = value.match(/^\s*(?:SEMESTER\s*)?(\d+)\s*$/);
-
-  if (numericMatch) {
-    const numeric = Number(numericMatch[1]);
-    return numeric >= 1 && numeric <= 8 ? numeric : null;
-  }
-
-  for (const [roman, number] of Object.entries(ROMAN_TO_NUMBER)) {
-    if (value === roman || value === `SEMESTER ${roman}`) {
-      return number;
-    }
-  }
-
-  return null;
 };
 
 // ==========================================================
@@ -155,21 +120,9 @@ const normaliseAcademicMarks = (subject) => {
 
   const ese = nullableNumber(subject.ese);
 
-  const suppliedTotal = nullableNumber(subject.totalMarksObtained);
-
-  const calculatedTotal = [cia1, mse, cia3, ese]
-    .filter((value) => value !== null)
-    .reduce((total, value) => total + Number(value), 0);
-
-  const hasComponentMarks = [cia1, mse, cia3, ese].some(
-    (value) => value !== null,
-  );
-
-  // Total is always the sum of the components when any are
-  // entered, so it cannot drift from them.
-  const totalMarksObtained = hasComponentMarks
-    ? calculatedTotal
-    : suppliedTotal;
+  // Total is entered manually by the student; it is never
+  // derived from the component marks.
+  const totalMarksObtained = nullableNumber(subject.totalMarksObtained);
 
   const grade = subject.grade
     ? String(subject.grade).trim().toUpperCase()
@@ -654,15 +607,7 @@ class AcademicService {
 
     const student = await findStudentByUserId(userId);
 
-    const currentSemester = getCurrentSemesterNumber(student.semester);
-
-    if (currentSemester === null) {
-      throw new ApiError(409, "Student semester is not assigned. Contact the administrator.");
-    }
-
-    if (semesterNumber > currentSemester) {
-      throw new ApiError(403, "This semester is currently locked");
-    }
+    assertAcademicSemesterEditable(student.semester, semesterNumber);
 
     if (!Array.isArray(body.subjects) || body.subjects.length === 0) {
       throw new ApiError(400, "At least one subject is required");
@@ -726,18 +671,9 @@ class AcademicService {
           throw new ApiError(400, `Course name is required for ${label}.`);
         }
 
-        const credits = Number(subject?.credits);
-
-        if (
-          !Number.isInteger(credits) ||
-          credits < 0 ||
-          credits > MAX_SUBJECT_CREDITS
-        ) {
-          throw new ApiError(
-            400,
-            `Credits for ${courseCode} must be a whole number between 0 and ${MAX_SUBJECT_CREDITS}.`,
-          );
-        }
+        const credits = validateSubjectCredits(subject?.credits, courseCode, {
+          required: true,
+        });
 
         existing =
           existingSubjects.find(
@@ -1005,22 +941,11 @@ class AcademicService {
 
     const student = await findStudentByUserId(userId);
 
-    const currentSemester = getCurrentSemesterNumber(student.semester);
-
-    if (currentSemester === null) {
-      throw new ApiError(409, "Student semester is not assigned. Contact the administrator.");
-    }
-
     // ------------------------------------------------------
     // CURRENT + FUTURE SEMESTERS ARE LOCKED
     // ------------------------------------------------------
 
-    if (number >= currentSemester) {
-      throw new ApiError(
-        403,
-        `Semester ${number} is currently locked and cannot be edited`,
-      );
-    }
+    assertAcademicSemesterEditable(student.semester, number);
 
     // ------------------------------------------------------
     // GET EXISTING SEMESTER
@@ -1085,20 +1010,10 @@ class AcademicService {
         throw new ApiError(400, "Course code must be 64 characters or fewer.");
       }
 
-      const credits = incoming.credits === undefined
-        ? Number(existingSubject.credits ?? 0)
-        : Number(incoming.credits);
-
-      if (
-        !Number.isInteger(credits) ||
-        credits < 0 ||
-        credits > MAX_SUBJECT_CREDITS
-      ) {
-        throw new ApiError(
-          400,
-          `Credits for ${code} must be a whole number between 0 and ${MAX_SUBJECT_CREDITS}.`,
-        );
-      }
+      const credits =
+        incoming.credits === undefined
+          ? Number(existingSubject.credits ?? 0)
+          : validateSubjectCredits(incoming.credits, code, { required: true });
 
       return { id: incoming.id, code, credits };
     });

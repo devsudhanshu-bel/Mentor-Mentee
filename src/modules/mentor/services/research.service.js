@@ -1,5 +1,9 @@
 import prisma from "../../../config/prisma.hod.js";
 import { createFileAccessToken } from "../../../utils/fileAccessToken.js";
+import {
+  parseExpectedUpdatedAt,
+  nextDocumentUpdatedAt,
+} from "../../../utils/documentRevision.js";
 
 class MentorResearchService {
   // ==========================================================
@@ -91,18 +95,28 @@ class MentorResearchService {
   }
 
   // ==========================================================
-  // VERIFY ACTIVE STUDENT ASSIGNMENT
+  // VERIFY ACTIVE STUDENT ASSIGNMENT (ACTIVE TERM REQUIRED)
   // ==========================================================
 
   async assertAssignedStudent(mentorId, studentId) {
+    if (!studentId || typeof studentId !== "string") {
+      const error = new Error("A valid student ID is required.");
+      error.statusCode = 400;
+      throw error;
+    }
+
     const assignment = await prisma.mentor_assignments.findFirst({
       where: {
         teacherId: mentorId,
         studentId,
         status: "ACTIVE",
+        academic_terms: {
+          status: "ACTIVE",
+        },
       },
       select: {
         id: true,
+        studentId: true,
       },
     });
 
@@ -114,6 +128,8 @@ class MentorResearchService {
       error.statusCode = 403;
       throw error;
     }
+
+    return assignment;
   }
 
   // ==========================================================
@@ -151,13 +167,16 @@ class MentorResearchService {
   async getResearchDocuments(userId, studentId) {
     const mentor = await this.getMentor(userId);
 
-    await this.assertAssignedStudent(mentor.id, studentId);
+    const assignment = await this.assertAssignedStudent(
+      mentor.id,
+      studentId
+    );
 
-    const student = await this.getStudent(studentId);
+    const student = await this.getStudent(assignment.studentId);
 
     const documents = await prisma.student_documents.findMany({
       where: {
-        studentId,
+        studentId: assignment.studentId,
         category: "RESEARCH",
       },
       orderBy: {
@@ -229,12 +248,15 @@ class MentorResearchService {
   async getDocumentById(userId, studentId, documentId) {
     const mentor = await this.getMentor(userId);
 
-    await this.assertAssignedStudent(mentor.id, studentId);
+    const assignment = await this.assertAssignedStudent(
+      mentor.id,
+      studentId
+    );
 
     const document = await prisma.student_documents.findFirst({
       where: {
         id: documentId,
-        studentId,
+        studentId: assignment.studentId,
         category: "RESEARCH",
       },
     });
@@ -258,16 +280,22 @@ class MentorResearchService {
   async reviewDocument(userId, studentId, documentId, body) {
     const mentor = await this.getMentor(userId);
 
-    await this.assertAssignedStudent(mentor.id, studentId);
+    const assignment = await this.assertAssignedStudent(
+      mentor.id,
+      studentId
+    );
+
+    const expectedUpdatedAt = parseExpectedUpdatedAt(body?.expectedUpdatedAt);
 
     const document = await prisma.student_documents.findFirst({
       where: {
         id: documentId,
-        studentId,
+        studentId: assignment.studentId,
         category: "RESEARCH",
       },
       select: {
         id: true,
+        updatedAt: true,
       },
     });
 
@@ -307,16 +335,40 @@ class MentorResearchService {
       throw error;
     }
 
-    const updatedDocument = await prisma.student_documents.update({
+    // Recheck active mentor + active term authorization before committing decision.
+    await this.assertAssignedStudent(mentor.id, assignment.studentId);
+
+    const nextUpdatedAt = nextDocumentUpdatedAt(expectedUpdatedAt);
+
+    const result = await prisma.student_documents.updateMany({
       where: {
         id: documentId,
+        studentId: assignment.studentId,
+        category: "RESEARCH",
+        updatedAt: expectedUpdatedAt,
       },
       data: {
         researchReviewStatus: status,
         reviewedByTeacherId: mentor.id,
-        reviewedAt: new Date(),
+        reviewedAt: nextUpdatedAt,
         mentorRemark: normalizedRemark,
-        updatedAt: new Date(),
+        updatedAt: nextUpdatedAt,
+      },
+    });
+
+    if (result.count !== 1) {
+      const error = new Error(
+        "This research document was modified since you opened it. Please refresh and review the latest version."
+      );
+      error.statusCode = 409;
+      throw error;
+    }
+
+    const updatedDocument = await prisma.student_documents.findFirst({
+      where: {
+        id: documentId,
+        studentId: assignment.studentId,
+        category: "RESEARCH",
       },
     });
 

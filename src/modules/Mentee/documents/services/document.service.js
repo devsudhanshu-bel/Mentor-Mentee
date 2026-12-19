@@ -8,6 +8,26 @@ import {
 } from "../../../../utils/localStorage.js";
 
 import { createFileAccessToken } from "../../../../utils/fileAccessToken.js";
+import ApiError from "../../../../utils/ApiError.js";
+import {
+  METADATA_FIELDS_BY_CATEGORY,
+  DATE_METADATA_FIELDS,
+  getIncompatibleMetadataClearData,
+  hasMaterialDocumentChange,
+  nextDocumentUpdatedAt,
+  validateCategoryDocumentContent,
+} from "../../../../utils/documentRevision.js";
+
+const DELETABLE_REVIEW_STATUSES = [
+  "NOT_REVIEWED",
+  "PENDING",
+  "PENDING_REVIEW",
+  "UNDER_REVIEW",
+  "SUBMITTED",
+  "DRAFT",
+  "REJECTED",
+  "CORRECTIONS_REQUESTED",
+];
 
 class DocumentService {
   // ==========================================================
@@ -38,20 +58,15 @@ class DocumentService {
   // ==========================================================
 
   pickMetadata(category, body = {}) {
-    const fieldsByCategory = {
-      AWARDS: ["achievementLevel", "achievementDate", "organization"],
-      CERTIFICATES: ["certificateType", "issueDate", "issuedBy"],
-    };
-    const dateFields = new Set(["achievementDate", "issueDate"]);
     const data = {};
 
-    for (const field of fieldsByCategory[category] || []) {
+    for (const field of METADATA_FIELDS_BY_CATEGORY[category] || []) {
       const value = body[field];
       if (value === undefined) continue;
       const text = typeof value === "string" ? value.trim() : value;
       if (!text) {
         data[field] = null;
-      } else if (dateFields.has(field)) {
+      } else if (DATE_METADATA_FIELDS.has(field)) {
         data[field] = new Date(`${text}T00:00:00Z`);
       } else {
         data[field] = text;
@@ -379,65 +394,84 @@ class DocumentService {
     }
 
     const newCategory = category ?? existingDocument.category;
+    const categoryChanged = newCategory !== existingDocument.category;
     const hasReplacementFile = Boolean(file);
 
     // ========================================================
-    // DETECT RESUBMISSIONS
+    // BUILD PROPOSED UPDATE DATA
     // ========================================================
 
-    const isCertificateResubmission =
-      existingDocument.category === "CERTIFICATES" &&
-      newCategory === "CERTIFICATES" &&
-      hasReplacementFile;
-
-    const isResearchResubmission =
-      existingDocument.category === "RESEARCH" &&
-      newCategory === "RESEARCH" &&
-      hasReplacementFile;
-
-    const isCoCurricularResubmission =
-      existingDocument.category === "CO_CURRICULAR" &&
-      newCategory === "CO_CURRICULAR" &&
-      hasReplacementFile;
-
-    const isExtraCurricularResubmission =
-      existingDocument.category === "EXTRA_CURRICULAR" &&
-      newCategory === "EXTRA_CURRICULAR" &&
-      hasReplacementFile;
-
-    const isAwardsResubmission =
-      existingDocument.category === "AWARDS" &&
-      newCategory === "AWARDS" &&
-      hasReplacementFile;
-
-    const isReviewResubmission =
-      isCertificateResubmission ||
-      isResearchResubmission ||
-      isCoCurricularResubmission ||
-      isExtraCurricularResubmission ||
-      isAwardsResubmission;
-
-    // ========================================================
-    // BUILD UPDATE DATA
-    // ========================================================
-
-    const updateData = {
-      updatedAt: new Date(),
-    };
+    const proposedUpdate = {};
 
     if (documentName !== undefined) {
-      updateData.documentName = documentName;
+      proposedUpdate.documentName =
+        typeof documentName === "string" ? documentName.trim() : documentName;
     }
 
     if (category !== undefined) {
-      updateData.category = category;
+      proposedUpdate.category = category;
     }
 
     if (description !== undefined) {
-      updateData.description = description || null;
+      const normalizedDescription =
+        typeof description === "string" ? description.trim() : description;
+      proposedUpdate.description = normalizedDescription || null;
     }
 
-    Object.assign(updateData, this.pickMetadata(newCategory, body));
+    Object.assign(proposedUpdate, this.pickMetadata(newCategory, body));
+
+    if (categoryChanged) {
+      Object.assign(
+        proposedUpdate,
+        getIncompatibleMetadataClearData(newCategory),
+      );
+    }
+
+    // Shared F-012 / F-013 change detector: covers metadata, text, category, and file.
+    const hasMaterialChange = hasMaterialDocumentChange(
+      existingDocument,
+      proposedUpdate,
+      {
+        hasReplacementFile,
+        nextCategory: newCategory,
+      },
+    );
+
+    // Preserve existing review state and revision timestamp on genuine no-op saves.
+    if (!hasMaterialChange) {
+      return {
+        success: true,
+        message: "Document updated successfully.",
+        data: this.decorateDocument(existingDocument, userId),
+      };
+    }
+
+    // RA-04: validate merged target category name/description rules on recategorization or content edits.
+    const mergedName =
+      proposedUpdate.documentName !== undefined
+        ? proposedUpdate.documentName
+        : existingDocument.documentName;
+    const mergedDescription =
+      proposedUpdate.description !== undefined
+        ? proposedUpdate.description
+        : existingDocument.description;
+    if (
+      categoryChanged ||
+      proposedUpdate.documentName !== undefined ||
+      proposedUpdate.description !== undefined
+    ) {
+      validateCategoryDocumentContent(
+        newCategory,
+        mergedName,
+        mergedDescription,
+      );
+    }
+
+    const nextUpdatedAt = nextDocumentUpdatedAt(existingDocument.updatedAt);
+    const updateData = {
+      ...proposedUpdate,
+      updatedAt: nextUpdatedAt,
+    };
 
     // ========================================================
     // UPLOAD REPLACEMENT FILE TO LOCAL STORAGE
@@ -462,33 +496,47 @@ class DocumentService {
       updateData.cloudinaryPublicId = uploadedFile.storageKey;
 
       updateData.fileUrl = null;
+      updateData.uploadedAt = nextUpdatedAt;
     }
 
     // ========================================================
-    // RESET REVIEW AFTER RESUBMISSION
+    // RESET REVIEW AFTER ANY MATERIAL CHANGE (F-012 / F-013)
     // ========================================================
 
-    if (isReviewResubmission) {
-      updateData.researchReviewStatus = "NOT_REVIEWED";
-      updateData.reviewedByTeacherId = null;
-      updateData.reviewedAt = null;
-      updateData.mentorRemark = null;
-
-      updateData.uploadedAt = new Date();
-    }
+    updateData.researchReviewStatus = "NOT_REVIEWED";
+    updateData.reviewedByTeacherId = null;
+    updateData.reviewedAt = null;
+    updateData.mentorRemark = null;
 
     // ========================================================
-    // UPDATE DATABASE
+    // GUARDED DATABASE UPDATE
     // ========================================================
 
     let updatedDocument;
 
     try {
-      updatedDocument = await prisma.student_documents.update({
+      const result = await prisma.student_documents.updateMany({
         where: {
           id: documentId,
+          studentId: student.id,
+          category: existingDocument.category,
+          updatedAt: existingDocument.updatedAt,
         },
         data: updateData,
+      });
+
+      if (result.count !== 1) {
+        throw new ApiError(
+          409,
+          "This document was modified concurrently. Please refresh and try again.",
+        );
+      }
+
+      updatedDocument = await prisma.student_documents.findFirst({
+        where: {
+          id: documentId,
+          studentId: student.id,
+        },
       });
     } catch (error) {
       if (uploadedFile?.storageKey) {
@@ -531,24 +579,18 @@ class DocumentService {
     // RESPONSE MESSAGE
     // ========================================================
 
-    let message = "Document updated successfully.";
+    const messageByCategory = {
+      CERTIFICATES: "Certificate resubmitted successfully for mentor review.",
+      RESEARCH: "Research document resubmitted successfully for mentor review.",
+      CO_CURRICULAR: "Co-Curricular activity resubmitted successfully for mentor review.",
+      EXTRA_CURRICULAR: "Extra-Curricular activity resubmitted successfully for mentor review.",
+      AWARDS: "Award document resubmitted successfully for mentor review.",
+    };
 
-    if (isCertificateResubmission) {
-      message =
-        "Certificate resubmitted successfully for mentor review.";
-    } else if (isResearchResubmission) {
-      message =
-        "Research document resubmitted successfully for mentor review.";
-    } else if (isCoCurricularResubmission) {
-      message =
-        "Co-Curricular activity resubmitted successfully for mentor review.";
-    } else if (isExtraCurricularResubmission) {
-      message =
-        "Extra-Curricular activity resubmitted successfully for mentor review.";
-    } else if (isAwardsResubmission) {
-      message =
-        "Award document resubmitted successfully for mentor review.";
-    }
+    const message =
+      hasReplacementFile && !categoryChanged
+        ? messageByCategory[newCategory] || "Document updated successfully."
+        : "Document updated successfully. Please submit it for review if verification is required.";
 
     return {
       success: true,
@@ -578,50 +620,23 @@ class DocumentService {
       throw new Error("Document not found.");
     }
 
-    const protectedCategories = [
-      "RESEARCH",
-      "CO_CURRICULAR",
-      "EXTRA_CURRICULAR",
-      "AWARDS",
-      "CERTIFICATES",
-      "PERSONAL",
-      "OTHER",
-    ];
-
-    if (protectedCategories.includes(existingDocument.category)) {
-      const allowedStatuses = [
-        "NOT_REVIEWED",
-        "PENDING",
-        "PENDING_REVIEW",
-        "UNDER_REVIEW",
-        "SUBMITTED",
-        "DRAFT",
-        "REJECTED",
-        "CORRECTIONS_REQUESTED",
-      ];
-
-      const result = await prisma.student_documents.deleteMany({
-        where: {
-          id: documentId,
-          studentId: student.id,
-          category: existingDocument.category,
-          researchReviewStatus: {
-            in: allowedStatuses,
-          },
+    // Enforce deletion against current review state atomically across ALL categories (F-014).
+    const result = await prisma.student_documents.deleteMany({
+      where: {
+        id: documentId,
+        studentId: student.id,
+        category: existingDocument.category,
+        researchReviewStatus: {
+          in: DELETABLE_REVIEW_STATUSES,
         },
-      });
+      },
+    });
 
-      if (result.count !== 1) {
-        throw new Error(
-          "This document can no longer be deleted at its current verification stage."
-        );
-      }
-    } else {
-      await prisma.student_documents.delete({
-        where: {
-          id: documentId,
-        },
-      });
+    if (result.count !== 1) {
+      throw new ApiError(
+        409,
+        "This document can no longer be deleted at its current verification stage.",
+      );
     }
 
     if (existingDocument.cloudinaryPublicId) {

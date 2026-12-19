@@ -43,7 +43,7 @@ class FilesService {
       return;
     }
 
-    // MENTOR: ACTIVE ASSIGNMENT ONLY
+    // MENTOR: ACTIVE ASSIGNMENT IN ACTIVE TERM ONLY
 
     if (user.role === "MENTOR") {
       const mentor = await prisma.teachers.findUnique({
@@ -68,6 +68,9 @@ class FilesService {
           teacherId: mentor.id,
           studentId,
           status: "ACTIVE",
+          academic_terms: {
+            status: "ACTIVE",
+          },
         },
         select: {
           id: true,
