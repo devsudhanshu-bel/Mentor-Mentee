@@ -1,4 +1,3 @@
-
 import prisma from "../../../config/prisma.hod.js";
 import ApiError from "../../../utils/ApiError.js";
 
@@ -8,11 +7,12 @@ class StudentReportService {
       throw new ApiError(401, "Authentication required");
     }
 
-    if (!studentId) {
+    if (!studentId || typeof studentId !== "string") {
       throw new ApiError(400, "Student ID is required");
     }
 
     let mentor = null;
+    let authorizedStudentId = studentId;
 
     if (role === "MENTOR") {
       mentor = await prisma.teachers.findUnique({
@@ -35,8 +35,14 @@ class StudentReportService {
           teacherId: mentor.id,
           studentId,
           status: "ACTIVE",
+          academic_terms: {
+            status: "ACTIVE",
+          },
         },
-        select: { id: true },
+        select: {
+          id: true,
+          studentId: true,
+        },
       });
 
       if (!assignment) {
@@ -45,6 +51,8 @@ class StudentReportService {
           "You are not currently assigned to this student",
         );
       }
+
+      authorizedStudentId = assignment.studentId;
     } else if (["ADMIN", "SYSTEM_ADMIN"].includes(role)) {
       mentor = {
         id: null,
@@ -58,7 +66,7 @@ class StudentReportService {
     }
 
     const student = await prisma.students.findUnique({
-      where: { id: studentId },
+      where: { id: authorizedStudentId },
       select: {
         id: true,
         fullName: true,
@@ -122,7 +130,7 @@ class StudentReportService {
     }
 
     const internships = await prisma.student_internships.findMany({
-      where: { studentId },
+      where: { studentId: authorizedStudentId },
       orderBy: { createdAt: "desc" },
       select: {
         companyName: true,
@@ -159,7 +167,7 @@ class StudentReportService {
 
     const meetings = await prisma.mentor_meetings.findMany({
       where: {
-        studentId,
+        studentId: authorizedStudentId,
         ...(role === "MENTOR" ? { mentorTeacherId: mentor.id } : {}),
       },
       orderBy: { startAt: "desc" },

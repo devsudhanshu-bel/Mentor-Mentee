@@ -91,18 +91,28 @@ class MentorCoCurricularService {
   }
 
   // ==========================================================
-  // VERIFY ACTIVE STUDENT ASSIGNMENT
+  // VERIFY ACTIVE STUDENT ASSIGNMENT (ACTIVE TERM REQUIRED)
   // ==========================================================
 
   async assertAssignedStudent(mentorId, studentId) {
+    if (!studentId || typeof studentId !== "string") {
+      const error = new Error("A valid student ID is required.");
+      error.statusCode = 400;
+      throw error;
+    }
+
     const assignment = await prisma.mentor_assignments.findFirst({
       where: {
         teacherId: mentorId,
         studentId,
         status: "ACTIVE",
+        academic_terms: {
+          status: "ACTIVE",
+        },
       },
       select: {
         id: true,
+        studentId: true,
       },
     });
 
@@ -114,6 +124,8 @@ class MentorCoCurricularService {
       error.statusCode = 403;
       throw error;
     }
+
+    return assignment;
   }
 
   // ==========================================================
@@ -152,13 +164,16 @@ class MentorCoCurricularService {
   async getCoCurricularDocuments(userId, studentId) {
     const mentor = await this.getMentor(userId);
 
-    await this.assertAssignedStudent(mentor.id, studentId);
+    const assignment = await this.assertAssignedStudent(
+      mentor.id,
+      studentId
+    );
 
-    const student = await this.getStudent(studentId);
+    const student = await this.getStudent(assignment.studentId);
 
     const documents = await prisma.student_documents.findMany({
       where: {
-        studentId,
+        studentId: assignment.studentId,
         category: "CO_CURRICULAR",
       },
       orderBy: {
@@ -237,12 +252,15 @@ class MentorCoCurricularService {
   async getDocumentById(userId, studentId, documentId) {
     const mentor = await this.getMentor(userId);
 
-    await this.assertAssignedStudent(mentor.id, studentId);
+    const assignment = await this.assertAssignedStudent(
+      mentor.id,
+      studentId
+    );
 
     const document = await prisma.student_documents.findFirst({
       where: {
         id: documentId,
-        studentId,
+        studentId: assignment.studentId,
         category: "CO_CURRICULAR",
       },
     });
@@ -266,12 +284,15 @@ class MentorCoCurricularService {
   async reviewDocument(userId, studentId, documentId, body) {
     const mentor = await this.getMentor(userId);
 
-    await this.assertAssignedStudent(mentor.id, studentId);
+    const assignment = await this.assertAssignedStudent(
+      mentor.id,
+      studentId
+    );
 
     const document = await prisma.student_documents.findFirst({
       where: {
         id: documentId,
-        studentId,
+        studentId: assignment.studentId,
         category: "CO_CURRICULAR",
       },
       select: {
@@ -317,6 +338,9 @@ class MentorCoCurricularService {
       error.statusCode = 400;
       throw error;
     }
+
+    // Recheck active mentor + active term authorization before committing decision.
+    await this.assertAssignedStudent(mentor.id, assignment.studentId);
 
     const now = new Date();
 

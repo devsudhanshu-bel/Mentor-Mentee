@@ -1,4 +1,3 @@
-
 import hodPrisma from "../../../config/prisma.hod.js";
 
 const MIN_SEMESTER = 1;
@@ -168,19 +167,27 @@ const getStudentSemesterAttendance = async ({
     );
   }
 
+  if (!studentId || typeof studentId !== "string") {
+    throw httpError("A valid student ID is required.", 400);
+  }
+
   // Resolve the authenticated mentor.
   const mentor = await getMentor(mentorUserId);
 
-  // Verify that this student is actively assigned to the mentor.
+  // Verify that this student is actively assigned to the mentor in an ACTIVE term.
   const assignment =
     await hodPrisma.mentor_assignments.findFirst({
       where: {
         studentId,
         teacherId: mentor.id,
         status: "ACTIVE",
+        academic_terms: {
+          status: "ACTIVE",
+        },
       },
       select: {
         id: true,
+        studentId: true,
       },
     });
 
@@ -194,7 +201,7 @@ const getStudentSemesterAttendance = async ({
   // Fetch the assigned student.
   const student = await hodPrisma.students.findUnique({
     where: {
-      id: studentId,
+      id: assignment.studentId,
     },
     select: {
       id: true,
@@ -221,7 +228,7 @@ const getStudentSemesterAttendance = async ({
     await hodPrisma.academic_semesters.findUnique({
       where: {
         studentId_semesterNumber: {
-          studentId,
+          studentId: assignment.studentId,
           semesterNumber: semester,
         },
       },
