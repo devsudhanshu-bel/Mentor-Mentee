@@ -83,3 +83,6 @@ uploads/
 .env.*
 !.env.example
 src/generated/prisma-hod/
+
+# Chrome Web Store upload zips (built by browser-extension/package-extension.mjs)
+extension-dist/
