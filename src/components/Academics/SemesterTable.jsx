@@ -11,7 +11,6 @@ import {
   MARK_LIMITS,
   MAX_SUBJECT_CREDITS,
   MAX_SUBJECT_MAXIMUM_MARKS,
-  calculateTotalMarks,
   validateSubjectMarks,
 } from "../../constants/academicLimits";
 
@@ -303,15 +302,6 @@ const SemesterTable = ({ semesterNumber = 1, onSaved }) => {
         ...updated[index],
         [field]: value,
       };
-
-      // Keep Total in sync with the component marks.
-      if (field in MARK_LIMITS) {
-        const total = calculateTotalMarks(updated[index]);
-
-        if (total !== null) {
-          updated[index].totalMarksObtained = total;
-        }
-      }
 
       return updated;
     });
@@ -887,12 +877,6 @@ const SemesterTable = ({ semesterNumber = 1, onSaved }) => {
                         type="number"
                         min="0"
                         value={subject.totalMarksObtained ?? ""}
-                        readOnly={calculateTotalMarks(subject) !== null}
-                        title={
-                          calculateTotalMarks(subject) !== null
-                            ? "Calculated from CIA 1, MSE, CIA 3 and ESE"
-                            : undefined
-                        }
                         onChange={(event) =>
                           handleSubjectChange(
                             index,
