@@ -207,7 +207,7 @@ const CertificatesStats = ({
   // ==========================================================
 
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3 xl:grid-cols-4">
+    <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 sm:grid-cols-1 min-[360px]:grid-cols-2 sm:gap-3 xl:grid-cols-4">
       {statItems.map((item) => {
         const Icon = item.icon;
 

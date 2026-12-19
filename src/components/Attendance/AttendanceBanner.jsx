@@ -215,7 +215,7 @@ const AttendanceBanner = ({
                 ATTENDANCE INFORMATION
             ================================================== */}
 
-            <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-3 2xl:grid-cols-5 2xl:gap-x-6">
+            <div className="mt-5 grid grid-cols-1 min-[360px]:grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-3 2xl:grid-cols-5 2xl:gap-x-6">
 
               {/* Overall Attendance */}
 

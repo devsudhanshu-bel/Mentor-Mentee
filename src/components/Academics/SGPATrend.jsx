@@ -130,8 +130,8 @@ const SGPATrend = ({ academicData = null }) => {
               />
 
               <YAxis
-                domain={[0, 10]}
-                ticks={[0, 2, 4, 6, 8, 10]}
+                domain={[0, 4]} allowDataOverflow
+                ticks={[0, 1, 2, 3, 4]}
                 tick={{
                   fontSize: 9,
                   fill: "#94A3B8",

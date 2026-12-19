@@ -462,6 +462,7 @@ const CoCurricular = ({ studentId: studentIdProp }) => {
           body: JSON.stringify({
             status,
             mentorRemark: remark,
+            expectedUpdatedAt: reviewActivity?.updatedAt || undefined,
           }),
         }
       );
@@ -477,6 +478,11 @@ const CoCurricular = ({ studentId: studentIdProp }) => {
 
       await loadActivities();
     } catch (requestError) {
+      if (requestError.status === 409) {
+        setReviewActivity(null);
+        await loadActivities();
+      }
+
       setError(
         requestError.message ||
           "Unable to submit the activity review."

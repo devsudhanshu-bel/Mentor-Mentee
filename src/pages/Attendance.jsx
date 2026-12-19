@@ -493,7 +493,7 @@ const Attendance = () => {
               OVERVIEW CARDS
           ================================================== */}
 
-          <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-3">
 
             {/* Overall */}
 
@@ -515,7 +515,7 @@ const Attendance = () => {
 
             {/* Category */}
 
-            <div className="min-w-0 md:col-span-2 xl:col-span-1">
+            <div className="min-w-0 xl:col-span-1">
               <AttendanceCategory
                 selectedSemester={selectedSemester}
                 attendanceData={attendanceData}

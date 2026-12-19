@@ -196,7 +196,7 @@ const CoCurricularStats = ({ refreshKey = 0 }) => {
         </div>
       )}
 
-      <div className="grid w-full min-w-0 grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
+      <div className="grid w-full min-w-0 grid-cols-1 min-[360px]:grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
         {statItems.map((item) => {
           const Icon = item.icon;
 

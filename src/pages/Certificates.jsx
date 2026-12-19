@@ -69,7 +69,8 @@ const Certificates = () => {
           ================================================== */}
 
           <div className="mb-3 w-full min-w-0">
-            <CertificatesBanner />
+            <h1 className="mb-3 text-xl font-bold text-slate-900 sm:hidden">Certificates</h1>
+          <CertificatesBanner />
           </div>
 
           {/* ==================================================

@@ -159,7 +159,9 @@ const InternshipDetailsModal = ({
     setRequestingCompletion(true);
 
     try {
-      await internshipService.requestCompletion(internship.id);
+      await internshipService.requestCompletion(internship.id, {
+        expectedUpdatedAt: internship.updatedAt,
+      });
 
       setMessage(
         "Completion verification requested successfully."

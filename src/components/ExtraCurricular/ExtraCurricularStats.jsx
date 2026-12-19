@@ -148,7 +148,7 @@ const ExtraCurricularStats = ({ refreshKey = 0 }) => {
   // ==========================================================
 
   return (
-    <div className="grid w-full min-w-0 grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-3">
+    <div className="grid w-full min-w-0 grid-cols-1 min-[360px]:grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-3">
       {statItems.map((item) => {
         const Icon = item.icon;
 

@@ -39,7 +39,7 @@ const KPICard = ({ icon: Icon, iconBg, iconColor, title, value }) => {
           />
         </div>
 
-        <h2 className="truncate text-[13px] font-medium text-slate-600 leading-tight">
+        <h2 className="break-words text-[13px] font-medium text-slate-600 leading-tight">
           {title}
         </h2>
       </div>

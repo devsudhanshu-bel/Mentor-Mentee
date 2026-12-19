@@ -365,7 +365,7 @@ const UploadAchievementModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-2 py-3 backdrop-blur-sm sm:px-4 sm:py-6"
+      data-student-dialog className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-2 py-3 backdrop-blur-sm sm:px-4 sm:py-6"
       onMouseDown={(event) => {
         if (
           event.target === event.currentTarget &&
@@ -375,7 +375,7 @@ const UploadAchievementModal = ({
         }
       }}
     >
-      <div className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:max-h-[95vh]">
+      <div role="dialog" aria-modal="true" aria-label="Upload achievement" className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:max-h-[calc(100dvh-2rem)]">
 
         {/* HEADER */}
 
@@ -391,7 +391,7 @@ const UploadAchievementModal = ({
             </p>
           </div>
 
-          <button
+          <button aria-label="Close dialog"
             type="button"
             onClick={handleClose}
             disabled={isUploading}
@@ -638,7 +638,7 @@ const UploadAchievementModal = ({
 
           <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-slate-200 bg-white px-4 py-3 sm:flex-row sm:justify-end sm:gap-3 sm:px-6 sm:py-4">
 
-            <button
+            <button aria-label="Close dialog"
               type="button"
               onClick={handleClose}
               disabled={isUploading}

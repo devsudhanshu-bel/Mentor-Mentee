@@ -39,6 +39,7 @@ const LIVE = !ARGS.has("--dev");
 const SNAPSHOT = LIVE && ARGS.has("--snapshot");
 const PULL = !ARGS.has("--no-pull");
 const PORTS = { db: 5433, api: 5000, web: 5173 };
+const MAX_HTTP_BODY_BYTES = 64 * 1024;
 const MIRROR = "https://registry.npmmirror.com";
 const BRANCH = { frontend: "vps-frontend-latest", backend: "vps-backend-latest" };
 
@@ -115,16 +116,52 @@ const postgresUp = (port) =>
     s.on("timeout", () => (s.destroy(), resolve(false)));
     s.on("error", () => resolve(false));
   });
+
 const httpBody = (url) =>
   new Promise((resolve) => {
+    let settled = false;
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+
     const req = http.get(url, { timeout: 3000 }, (res) => {
-      let b = "";
-      res.on("data", (d) => (b += d));
-      res.on("end", () => resolve({ status: res.statusCode, body: b }));
+      let bytes = 0;
+      const chunks = [];
+
+      res.on("data", (chunk) => {
+        bytes += chunk.length;
+        if (bytes > MAX_HTTP_BODY_BYTES) {
+          res.destroy();
+          req.destroy();
+          finish(null);
+          return;
+        }
+        chunks.push(chunk);
+      });
+
+      res.on("end", () =>
+        finish({
+          status: res.statusCode,
+          body: Buffer.concat(chunks).toString("utf8"),
+        })
+      );
+      res.on("error", () => finish(null));
     });
-    req.on("error", () => resolve(null));
-    req.on("timeout", () => (req.destroy(), resolve(null)));
+
+    req.on("error", () => finish(null));
+    req.on("timeout", () => {
+      req.destroy();
+      finish(null);
+    });
   });
+
+const isMentorFrontend = (res) =>
+  res?.status === 200 &&
+  typeof res.body === "string" &&
+  /<title>[^<]*(Mentor|Mentee)/i.test(res.body);
+
 const waitFor = async (check, seconds, label) => {
   for (let i = 0; i < seconds; i += 2) {
     if (await check()) return true;
@@ -133,6 +170,7 @@ const waitFor = async (check, seconds, label) => {
   }
   return false;
 };
+
 const openWindow = (title, cwd, command) =>
   spawn("cmd.exe", ["/c", "start", JSON.stringify(title), "cmd", "/k", command], {
     cwd,
@@ -275,7 +313,11 @@ if (ARGS.has("--setup-only")) {
 /* 5. tunnel */
 step(5, "Connecting to the dev database (SSH tunnel)");
 if (await postgresUp(PORTS.db)) {
-  say(`  Tunnel already open on 127.0.0.1:${PORTS.db}.`);
+  say(`  ⚠ Port 127.0.0.1:${PORTS.db} is already responding (not started by this launcher).`);
+  const trustExisting = await ask("Use this existing tunnel? (y/N)", { def: "N" });
+  if (trustExisting.toLowerCase() !== "y") {
+    fail(`Close the unknown process on port ${PORTS.db} and run this launcher again.`);
+  }
 } else {
   let t = readEnv(tunnelFile);
   if (!t.SSH_HOST || !t.SSH_USER || !t.SSH_KEY) {
@@ -331,8 +373,8 @@ else {
           '"npx vite build && npx vite preview --config vite.live.config.js"'
         : `npm run dev -- --port ${PORTS.web} --strictPort`
   );
-  if (!(await waitFor(async () => !!(await httpBody(`http://127.0.0.1:${PORTS.web}/`)), LIVE ? 240 : 120, "the frontend")))
-    fail('Frontend did not start. Check the "Mentor frontend" window for the error.');
+  if (!(await waitFor(async () => isMentorFrontend(await httpBody(`http://127.0.0.1:${PORTS.web}/`)), LIVE ? 240 : 120, "the frontend")))
+    fail('Frontend did not start or did not pass verification. Check the "Mentor frontend" window for the error.');
   say(`  ✔ Frontend running: ${WEB_URL}${SNAPSHOT ? "  (frozen production snapshot)" : LIVE ? "  (production build of the latest code)" : ""}`);
 }
 

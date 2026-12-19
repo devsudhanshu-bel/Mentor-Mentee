@@ -1066,6 +1066,7 @@ const Research = ({ studentId: studentIdProp }) => {
           body: JSON.stringify({
             status,
             mentorRemark: remark,
+            expectedUpdatedAt: reviewResearch?.updatedAt || undefined,
           }),
         }
       );
@@ -1081,6 +1082,11 @@ const Research = ({ studentId: studentIdProp }) => {
 
       await loadResearch();
     } catch (requestError) {
+      if (requestError.status === 409) {
+        setReviewResearch(null);
+        await loadResearch();
+      }
+
       setError(
         requestError.message ||
           "Unable to submit the research review."

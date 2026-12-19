@@ -122,7 +122,7 @@ const AcademicProgress = ({
               />
 
               <YAxis
-                domain={[0, 10]}
+                domain={[0, 4]} allowDataOverflow
                 tick={{ fontSize: 10 }}
                 tickLine={false}
                 axisLine={false}

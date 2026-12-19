@@ -1,0 +1,25 @@
+
+/* Student shell and dialogs only. */
+body:has([data-student-dialog]) { overflow: hidden; }
+[data-student-header] { isolation: isolate; }
+[data-student-header] button { min-height: 44px; }
+[data-student-header] input[type=search] { min-width: 0; }
+[data-student-dialog] { overscroll-behavior: contain; }
+[data-student-dialog] button { min-height: 44px; }
+[data-student-dialog] button[aria-label] { min-width: 44px; }
+[data-student-dialog] [role=dialog] { overscroll-behavior: contain; }
+@media (max-height: 500px) {
+  [data-student-dialog] > [role=dialog] {
+    display: block !important;
+    max-height: calc(100dvh - 1rem) !important;
+    overflow-y: auto !important;
+  }
+  [data-student-dialog] > [role=dialog] .overflow-y-auto {
+    overflow-y: visible !important;
+    max-height: none !important;
+  }
+}
+@media (max-width: 639px) {
+  [data-student-header] { gap: 6px; padding-inline: 8px; }
+  [data-student-dialog] textarea { min-height: 84px; }
+}

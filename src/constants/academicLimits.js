@@ -28,17 +28,6 @@ const toNumberOrNull = (value) => {
   return Number.isFinite(number) ? number : null;
 };
 
-// Sum of the entered components, or null when none are entered.
-export const calculateTotalMarks = (subject) => {
-  const values = Object.keys(MARK_LIMITS)
-    .map((field) => toNumberOrNull(subject?.[field]))
-    .filter((value) => value !== null);
-
-  if (values.length === 0) return null;
-
-  return values.reduce((total, value) => total + value, 0);
-};
-
 // Returns an error message, or "" when the subject is valid.
 // maxField / totalField let callers use their own field names.
 export const validateSubjectMarks = (

@@ -76,9 +76,10 @@ export const internshipService = {
       { method: "DELETE" }
     ),
 
-  requestCompletion: (internshipId) =>
+  requestCompletion: (internshipId, payload = {}) =>
     request(`/${encodeURIComponent(internshipId)}/completion`, {
       method: "POST",
+      body: JSON.stringify(payload),
     }),
 };
 

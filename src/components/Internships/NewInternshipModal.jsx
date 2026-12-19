@@ -152,7 +152,7 @@ const NewInternshipModal = ({ onClose, onCreated }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-2 sm:p-4 md:p-6"
+      data-student-dialog className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-2 sm:p-4 md:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !saving) onClose?.();
       }}
@@ -161,7 +161,7 @@ const NewInternshipModal = ({ onClose, onCreated }) => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="new-internship-title"
-        className="my-auto flex max-h-[96dvh] w-full min-w-0 max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:max-h-[92dvh]"
+        className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full min-w-0 max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:max-h-[92dvh]"
       >
         <header className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 bg-white px-4 py-4 sm:px-6 md:px-7">
           <div className="flex min-w-0 items-center gap-3">
@@ -425,7 +425,7 @@ const NewInternshipModal = ({ onClose, onCreated }) => {
           </fieldset>
 
           <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
-            <button
+            <button aria-label="Close dialog"
               type="button"
               onClick={onClose}
               disabled={saving}

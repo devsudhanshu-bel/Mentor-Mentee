@@ -10,8 +10,8 @@ const stats = [
   {
     id: 1,
     title: "CGPA (Current)",
-    value: "8.72",
-    suffix: "/10",
+    value: "3.49",
+    suffix: "/4",
     subtitle: "Till Semester IV",
     icon: GraduationCap,
     iconBg: "bg-blue-100",
@@ -20,8 +20,8 @@ const stats = [
   {
     id: 2,
     title: "SGPA (Semester IV)",
-    value: "8.45",
-    suffix: "/10",
+    value: "3.38",
+    suffix: "/4",
     subtitle: "Current Semester",
     icon: BarChart3,
     iconBg: "bg-sky-100",

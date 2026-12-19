@@ -3,6 +3,11 @@ import { CalendarDays, CheckCircle2, AlertCircle } from "lucide-react";
 import { getPersonalProfile } from "../../api/profile.api";
 import authStorage from "../../utils/storage";
 
+function formatDisplayDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+}
 const INITIAL_FORM = {
   fullName: "",
   registerNumber: "",
@@ -56,7 +61,7 @@ const PersonalInformationCard = () => {
             payload?.programme ||
             "",
           classSection: payload?.classSection || payload?.section || "",
-          dob: payload?.dob || payload?.dateOfBirth || "",
+          dob: formatDisplayDate(payload?.dob || payload?.dateOfBirth),
           gender: payload?.gender || "",
           bio: payload?.bio || "",
         };
@@ -126,7 +131,7 @@ const PersonalInformationCard = () => {
             type="button"
             onClick={handleCancel}
             disabled={loading}
-            className="h-9 flex-1 rounded-lg border border-slate-300 px-4 text-xs font-medium transition hover:bg-slate-50 disabled:opacity-50 sm:flex-none">
+            className="min-h-11 flex-1 rounded-lg border border-slate-300 px-4 text-xs font-medium transition hover:bg-slate-50 disabled:opacity-50 sm:flex-none">
             Cancel
           </button>
 
@@ -134,7 +139,7 @@ const PersonalInformationCard = () => {
             type="button"
             onClick={handleSave}
             disabled={loading}
-            className="h-9 flex-1 rounded-lg bg-blue-600 px-4 text-xs font-medium text-white transition hover:bg-blue-700 disabled:opacity-50 sm:flex-none">
+            className="min-h-11 flex-1 rounded-lg bg-blue-600 px-4 text-xs font-medium text-white transition hover:bg-blue-700 disabled:opacity-50 sm:flex-none">
             Save Changes
           </button>
         </div>
@@ -166,7 +171,7 @@ const PersonalInformationCard = () => {
       ) : (
         <>
           {/* Form */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             {/* Full Name */}
             <div className="min-w-0">
               <label className="mb-1 block text-xs font-medium text-slate-700">
@@ -177,7 +182,7 @@ const PersonalInformationCard = () => {
                 value={form.fullName}
                 onChange={handleChange("fullName")}
                 placeholder="Enter full name"
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500"
+                className="min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500"
               />
             </div>
 
@@ -191,7 +196,7 @@ const PersonalInformationCard = () => {
                 value={form.registerNumber}
                 onChange={handleChange("registerNumber")}
                 placeholder="Enter register number"
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500"
+                className="min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500"
               />
             </div>
 
@@ -205,7 +210,7 @@ const PersonalInformationCard = () => {
                 value={form.email}
                 onChange={handleChange("email")}
                 placeholder="Enter email address"
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500"
+                className="min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500"
               />
             </div>
 
@@ -218,7 +223,7 @@ const PersonalInformationCard = () => {
                 <select
                   value={form.countryCode}
                   onChange={handleChange("countryCode")}
-                  className="h-10 w-20 shrink-0 rounded-lg border border-slate-300 px-2 text-sm outline-none">
+                  className="min-h-11 w-24 shrink-0 rounded-lg border border-slate-300 px-2 text-sm outline-none">
                   <option value="+91">+91</option>
                 </select>
                 <input
@@ -226,7 +231,7 @@ const PersonalInformationCard = () => {
                   value={form.phone}
                   onChange={handleChange("phone")}
                   placeholder="Enter phone number"
-                  className="h-10 min-w-0 flex-1 rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500"
+                  className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500"
                 />
               </div>
             </div>
@@ -241,7 +246,7 @@ const PersonalInformationCard = () => {
                 value={form.department}
                 onChange={handleChange("department")}
                 placeholder="Department"
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500"
+                className="min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500"
               />
             </div>
 
@@ -255,7 +260,7 @@ const PersonalInformationCard = () => {
                 value={form.classSection}
                 onChange={handleChange("classSection")}
                 placeholder="Class & section"
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500"
+                className="min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500"
               />
             </div>
 
@@ -274,7 +279,7 @@ const PersonalInformationCard = () => {
                   value={form.dob}
                   onChange={handleChange("dob")}
                   placeholder="DD MMM YYYY"
-                  className="h-10 w-full rounded-lg border border-slate-300 pl-10 pr-3 text-sm outline-none focus:border-blue-500"
+                  className="min-h-11 w-full rounded-lg border border-slate-300 pl-10 pr-3 text-sm outline-none focus:border-blue-500"
                 />
               </div>
             </div>
@@ -287,7 +292,7 @@ const PersonalInformationCard = () => {
               <select
                 value={form.gender}
                 onChange={handleChange("gender")}
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500">
+                className="min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500">
                 <option value="">Select gender</option>
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
