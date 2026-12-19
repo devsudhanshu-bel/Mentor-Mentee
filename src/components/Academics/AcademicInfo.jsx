@@ -97,7 +97,7 @@ const AcademicInfo = ({
           SEMESTER TABS
           ===================================================== */}
 
-      <div className="flex overflow-x-auto rounded-xl border border-slate-200 bg-white scrollbar-thin">
+      <div className="flex flex-wrap rounded-xl border border-slate-200 bg-white">
         {semesters.map((semester) => {
           const semesterNumber = getSemesterNumber(semester);
 
@@ -121,7 +121,7 @@ const AcademicInfo = ({
               onClick={() => handleSemesterClick(semesterNumber)}
               className={`
                   relative
-                  shrink-0
+                  min-h-11 min-w-[76px] flex-1
                   whitespace-nowrap
                   px-4
                   lg:flex-1

@@ -273,9 +273,9 @@ const UploadCoCurricularModal = ({
   // ==========================================================
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto bg-black/40 px-2 py-3 backdrop-blur-sm sm:px-4 sm:py-5">
+    <div data-student-dialog className="fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto bg-black/40 px-2 py-3 backdrop-blur-sm sm:px-4 sm:py-5">
 
-      <div className="my-auto flex max-h-[96dvh] w-full max-w-2xl min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:max-h-[90vh]">
+      <div role="dialog" aria-modal="true" aria-label="Upload co-curricular activity" className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:max-h-[90dvh]">
 
         {/* ==================================================
             HEADER
@@ -296,7 +296,7 @@ const UploadCoCurricularModal = ({
 
           </div>
 
-          <button
+          <button aria-label="Close dialog"
             type="button"
             onClick={handleClose}
             disabled={loading}
@@ -581,7 +581,7 @@ const UploadCoCurricularModal = ({
 
         <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-slate-200 px-4 py-3 sm:flex-row sm:justify-end sm:gap-3 sm:px-6 sm:py-4">
 
-          <button
+          <button aria-label="Close dialog"
             type="button"
             onClick={handleClose}
             disabled={loading}

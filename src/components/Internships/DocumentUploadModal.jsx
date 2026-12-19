@@ -88,7 +88,7 @@ const DocumentUploadModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-2 sm:p-4">
+    <div data-student-dialog className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-2 sm:p-4">
       <section
         role="dialog"
         aria-modal="true"
@@ -207,7 +207,7 @@ const DocumentUploadModal = ({
           </div>
 
           <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end sm:gap-3">
-            <button
+            <button aria-label="Close dialog"
               type="button"
               onClick={onClose}
               disabled={uploading}

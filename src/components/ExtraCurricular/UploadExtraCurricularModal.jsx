@@ -273,9 +273,9 @@ const UploadExtraCurricularModal = ({
   // ==========================================================
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto bg-black/40 px-2 py-2 backdrop-blur-sm sm:px-4 sm:py-4">
+    <div data-student-dialog className="fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto bg-black/40 px-2 py-2 backdrop-blur-sm sm:px-4 sm:py-4">
 
-      <div className="my-auto flex max-h-[96dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:max-h-[90vh]">
+      <div role="dialog" aria-modal="true" aria-label="Upload extra-curricular activity" className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:max-h-[90dvh]">
 
         {/* ==================================================
             HEADER
@@ -296,7 +296,7 @@ const UploadExtraCurricularModal = ({
 
           </div>
 
-          <button
+          <button aria-label="Close dialog"
             type="button"
             onClick={handleClose}
             disabled={loading}
@@ -566,7 +566,7 @@ const UploadExtraCurricularModal = ({
 
         <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-slate-200 bg-white px-4 py-4 sm:flex-row sm:justify-end sm:gap-3 sm:px-6">
 
-          <button
+          <button aria-label="Close dialog"
             type="button"
             onClick={handleClose}
             disabled={loading}

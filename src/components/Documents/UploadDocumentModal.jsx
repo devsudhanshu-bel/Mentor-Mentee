@@ -148,14 +148,14 @@ const UploadDocumentModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      data-student-dialog className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           handleClose();
         }
       }}
     >
-      <div className="w-full max-w-lg bg-white rounded-xl shadow-2xl overflow-hidden">
+      <div role="dialog" aria-modal="true" aria-label="Upload document" className="w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain bg-white rounded-xl shadow-2xl">
 
         {/* ====================================================
             HEADER
@@ -173,11 +173,11 @@ const UploadDocumentModal = ({
             </p>
           </div>
 
-          <button
+          <button aria-label="Close dialog"
             type="button"
             onClick={handleClose}
             disabled={loading}
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 transition disabled:opacity-50"
+            className="w-11 h-11 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 transition disabled:opacity-50"
           >
             <X size={21} />
           </button>
@@ -229,7 +229,7 @@ const UploadDocumentModal = ({
               placeholder="Enter document name"
               maxLength={100}
               disabled={loading}
-              className="w-full h-10 px-3 rounded-md border border-slate-300 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+              className="w-full min-h-11 px-3 rounded-md border border-slate-300 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
             />
 
           </div>
@@ -254,7 +254,7 @@ const UploadDocumentModal = ({
                 setCategory(event.target.value)
               }
               disabled={loading}
-              className="w-full h-10 px-3 rounded-md border border-slate-300 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+              className="w-full min-h-11 px-3 rounded-md border border-slate-300 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
             >
               <option value="">
                 Select category
@@ -429,11 +429,11 @@ const UploadDocumentModal = ({
 
           <div className="flex justify-end gap-3">
 
-            <button
+            <button aria-label="Close dialog"
               type="button"
               onClick={handleClose}
               disabled={loading}
-              className="h-10 px-5 rounded-md border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
+              className="min-h-11 px-5 rounded-md border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
             >
               Cancel
             </button>
@@ -442,7 +442,7 @@ const UploadDocumentModal = ({
             <button
               type="submit"
               disabled={loading}
-              className="h-10 px-5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium flex items-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
+              className="min-h-11 px-5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium flex items-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
             >
 
               {loading ? (

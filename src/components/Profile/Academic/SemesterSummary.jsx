@@ -34,7 +34,7 @@ const SemesterSummary = () => {
         </p>
 
         <h1 className="text-4xl font-bold text-blue-600 mt-2">
-          8.78
+          3.51
         </h1>
 
         <p className="text-[12px] text-slate-500 mt-1">

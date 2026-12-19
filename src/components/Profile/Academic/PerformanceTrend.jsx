@@ -12,23 +12,23 @@ import {
 const trendData = [
   {
     semester: "Sem I",
-    sgpa: 7.52,
+    sgpa: 3.01,
   },
   {
     semester: "Sem II",
-    sgpa: 7.94,
+    sgpa: 3.18,
   },
   {
     semester: "Sem III",
-    sgpa: 8.23,
+    sgpa: 3.29,
   },
   {
     semester: "Sem IV",
-    sgpa: 8.61,
+    sgpa: 3.44,
   },
   {
     semester: "Sem V",
-    sgpa: 8.78,
+    sgpa: 3.51,
   },
 ];
 
@@ -85,7 +85,7 @@ const PerformanceTrend = () => {
             />
 
             <YAxis
-              domain={[7, 9]}
+              domain={[0, 4]} allowDataOverflow
               tick={{
                 fontSize: 11,
               }}
@@ -124,7 +124,7 @@ const PerformanceTrend = () => {
         </span>
 
         <span className="font-semibold text-blue-600">
-          8.78
+          3.51
         </span>
 
       </div>

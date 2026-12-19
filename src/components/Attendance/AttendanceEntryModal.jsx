@@ -369,7 +369,7 @@ const AttendanceEntryModal = ({ semester, onClose, onSave }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4"
+      data-student-dialog className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4"
     >
       {/* ======================================================
           BACKDROP
@@ -385,14 +385,14 @@ const AttendanceEntryModal = ({ semester, onClose, onSave }) => {
       ====================================================== */}
 
       <div
-        className="relative z-10 flex max-h-[96dvh] w-full max-w-[760px] flex-col overflow-hidden rounded-xl bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-2xl"
+        role="dialog" aria-modal="true" aria-label="Enter Attendance" className="relative z-10 flex max-h-[calc(100dvh-1rem)] w-full max-w-[760px] flex-col overflow-hidden rounded-xl bg-white shadow-2xl sm:max-h-[90dvh] sm:rounded-2xl"
       >
         {/* ====================================================
             HEADER
         ==================================================== */}
 
         <div
-          className="flex flex-col gap-3 border-b border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5"
+          className="shrink-0 flex flex-row gap-2 border-b border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5"
         >
           <div
             className="flex min-w-0 items-center gap-3"
@@ -436,7 +436,7 @@ const AttendanceEntryModal = ({ semester, onClose, onSave }) => {
               type="button"
               disabled={saving}
               onClick={onClose}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
               aria-label="Close attendance dialog"
             >
               <X size={18} />
@@ -708,7 +708,7 @@ const AttendanceEntryModal = ({ semester, onClose, onSave }) => {
                     </label>
 
                     <div className="relative">
-                      <select
+                      <select aria-label="Subject category"
                         value={subject.category}
                         onChange={(event) =>
                           updateSubject(
@@ -1275,11 +1275,11 @@ const AttendanceEntryModal = ({ semester, onClose, onSave }) => {
           <div
             className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"
           >
-            <button
+            <button aria-label="Close dialog"
               type="button"
               disabled={saving}
               onClick={onClose}
-              className="h-10 w-full rounded-lg border border-slate-300 px-4 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 sm:w-auto"
+              className="min-h-11 w-full rounded-lg border border-slate-300 px-4 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 sm:w-auto"
             >
               Cancel
             </button>
@@ -1288,7 +1288,7 @@ const AttendanceEntryModal = ({ semester, onClose, onSave }) => {
               type="button"
               disabled={saving}
               onClick={handleSave}
-              className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 text-xs font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 text-xs font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
               <Save size={15} />
 

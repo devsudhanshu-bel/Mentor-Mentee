@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 
 import {
@@ -300,6 +300,7 @@ const Internships = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const preserveErrorRef = useRef(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const [selectedInternship, setSelectedInternship] = useState(null);
@@ -329,7 +330,11 @@ const Internships = () => {
 
       try {
         setLoading(true);
-        setError("");
+        if (preserveErrorRef.current) {
+          preserveErrorRef.current = false;
+        } else {
+          setError("");
+        }
 
         const [
           studentResponse,
@@ -572,6 +577,8 @@ const Internships = () => {
     const payload = {
       decision,
       remarks: remarks.trim(),
+      expectedUpdatedAt:
+        reviewDetails?.updatedAt || selectedInternship?.updatedAt || undefined,
       ...(stage === "completion" && decision === "APPROVED"
         ? { rating: Number(rating) }
         : {}),
@@ -597,6 +604,15 @@ const Internships = () => {
       setRefreshing(true);
       setRefreshKey((value) => value + 1);
     } catch (err) {
+      if (err?.response?.status === 409) {
+        setSelectedInternship(null);
+        setReviewDetails(null);
+        preserveErrorRef.current = true;
+        setError(getError(err));
+        setNotice("");
+        setRefreshing(true);
+        setRefreshKey((value) => value + 1);
+      }
       setReviewError(getError(err));
     } finally {
       setSubmitting(false);

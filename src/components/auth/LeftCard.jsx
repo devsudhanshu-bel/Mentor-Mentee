@@ -5,9 +5,9 @@ import illustration from "../../assets/login-illustration.webp";
 
 const LeftCard = () => {
   return (
-    <div className="relative flex w-full items-center bg-[#F5F9FF] sm:block sm:h-full sm:min-h-0 sm:overflow-hidden">
+    <div className="relative flex w-full items-center bg-[#F5F9FF] lg:flex-col lg:items-start">
       {/* Logo */}
-      <div className="relative z-20 sm:absolute sm:left-6 sm:top-1/2 sm:-translate-y-1/2 xl:left-[42px] xl:top-[18px] xl:translate-y-0">
+      <div className="relative z-20 px-5 py-3 lg:px-8">
         <img
           src={logo}
           alt="CHRIST University"
@@ -21,7 +21,7 @@ const LeftCard = () => {
         src={illustration}
         alt="Mentor Mentee Illustration"
         draggable={false}
-        className="pointer-events-none absolute left-0 top-0 hidden h-auto w-full select-none object-contain object-top min-[641px]:block"
+        className="pointer-events-none hidden h-auto w-full select-none object-contain object-top lg:block"
       />
     </div>
   );

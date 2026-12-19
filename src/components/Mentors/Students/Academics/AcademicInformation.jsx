@@ -486,7 +486,7 @@ const AcademicInformation = ({ studentId: suppliedStudentId }) => {
 
         <SGPATrend
           academicData={academicData}
-          maxSGPA={10}
+          maxSGPA={4}
           loading={loadingOverview}
         />
       </div>

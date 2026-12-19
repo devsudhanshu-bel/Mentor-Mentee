@@ -124,13 +124,15 @@ async function apiRequest(url, options = {}) {
 
     return response.data;
   } catch (error) {
-    throw new Error(
+    const requestError = new Error(
       error.response?.data?.message ||
         error.response?.data?.error ||
         error.message ||
         "The request failed.",
       { cause: error }
     );
+    requestError.status = error.response?.status;
+    throw requestError;
   }
 }
 
@@ -650,6 +652,7 @@ const ExtraCurricular = ({ studentId: studentIdProp }) => {
           body: {
             status,
             mentorRemark: remark,
+            expectedUpdatedAt: reviewActivity?.updatedAt || undefined,
           },
         }
       );
@@ -665,6 +668,11 @@ const ExtraCurricular = ({ studentId: studentIdProp }) => {
 
       await loadActivities();
     } catch (requestError) {
+      if (requestError.status === 409) {
+        setReviewActivity(null);
+        await loadActivities();
+      }
+
       setError(
         requestError.message ||
           "Unable to submit the activity review."

@@ -97,7 +97,7 @@ const AddressField = ({
     >
       {label}
     </label>
-    <textarea
+    <textarea rows={3}
       id={name}
       rows={2}
       name={name}
@@ -160,7 +160,7 @@ const PhoneNumberField = ({
     </label>
     <div className="flex min-w-0 gap-1">
       <div
-        className={`relative flex h-9 w-[30%] min-w-0 items-center rounded-lg border border-slate-200 px-2 text-[11px] outline-none focus-within:border-blue-500 sm:w-[28%] ${
+        className={`relative flex min-h-11 w-24 shrink-0 items-center rounded-lg border border-slate-200 px-2 text-[11px] outline-none focus-within:border-blue-500  ${
           disabled ? "bg-slate-50" : "bg-white"
         }`}
       >
@@ -200,7 +200,7 @@ const PhoneNumberField = ({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${name}-error` : undefined}
         className="
-          h-9
+          min-h-11
           min-w-0
           flex-1
           rounded-lg
@@ -531,7 +531,7 @@ const ParentGuardianCard = () => {
 
       {/* ================= Parent Cards ================= */}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
 
         {/* ================= Father Details ================= */}
 
@@ -567,7 +567,7 @@ const ParentGuardianCard = () => {
                 value={parentData.fatherName || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
+                className="w-full min-h-11 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
               />
 
             </div>
@@ -586,7 +586,7 @@ const ParentGuardianCard = () => {
                 value={parentData.fatherOccupation || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
+                className="w-full min-h-11 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
               />
 
             </div>
@@ -605,7 +605,7 @@ const ParentGuardianCard = () => {
                 value={parentData.fatherCompany || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
+                className="w-full min-h-11 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
               />
 
             </div>
@@ -624,7 +624,7 @@ const ParentGuardianCard = () => {
                 value={parentData.fatherAnnualIncome || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
+                className="w-full min-h-11 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
               />
 
             </div>
@@ -643,7 +643,7 @@ const ParentGuardianCard = () => {
                 value={parentData.fatherEmail || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
+                className="w-full min-h-11 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
               />
 
             </div>
@@ -673,7 +673,7 @@ const ParentGuardianCard = () => {
                 value={parentData.fatherQualification || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
+                className="w-full min-h-11 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
               />
 
             </div>
@@ -732,7 +732,7 @@ const ParentGuardianCard = () => {
                 value={parentData.motherName || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
+                className="w-full min-h-11 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
               />
 
             </div>
@@ -751,7 +751,7 @@ const ParentGuardianCard = () => {
                 value={parentData.motherOccupation || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
+                className="w-full min-h-11 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
               />
 
             </div>
@@ -770,7 +770,7 @@ const ParentGuardianCard = () => {
                 value={parentData.motherCompany || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
+                className="w-full min-h-11 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
               />
 
             </div>
@@ -789,7 +789,7 @@ const ParentGuardianCard = () => {
                 value={parentData.motherAnnualIncome || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
+                className="w-full min-h-11 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
               />
 
             </div>
@@ -808,7 +808,7 @@ const ParentGuardianCard = () => {
                 value={parentData.motherEmail || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
+                className="w-full min-h-11 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
               />
 
             </div>
@@ -836,7 +836,7 @@ const ParentGuardianCard = () => {
                 value={parentData.motherQualification || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
+                className="w-full min-h-11 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
               />
 
             </div>
@@ -912,7 +912,7 @@ const ParentGuardianCard = () => {
 
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
 
           {/* Guardian Name */}
 
@@ -928,7 +928,7 @@ const ParentGuardianCard = () => {
               value={parentData.guardianName || ""}
               onChange={handleChange}
               disabled={profileExists && !isEditing}
-              className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
+              className="w-full min-h-11 rounded-lg border border-slate-200 px-3 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
             />
 
           </div>
@@ -947,7 +947,7 @@ const ParentGuardianCard = () => {
               value={parentData.guardianRelationship || ""}
               onChange={handleChange}
               disabled={profileExists && !isEditing}
-              className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
+              className="w-full min-h-11 rounded-lg border border-slate-200 px-3 text-[13px] outline-none focus:border-blue-500 disabled:bg-slate-50"
             />
 
           </div>
@@ -1015,20 +1015,20 @@ const ParentGuardianCard = () => {
           </p>
         )}
 
-        <div className="flex justify-end mt-5">
+        <div className="flex flex-wrap justify-end gap-3 mt-5">
 
           {profileExists ? (
 
             isEditing ? (
 
-              <button
+              <><button type="button" onClick={() => { setIsEditing(false); setSaveError(""); fetchParentDetails(); }} className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm text-slate-700 hover:bg-slate-50">Cancel</button><button
                 type="button"
                 onClick={handleSave}
                 className="
                   flex
                   items-center
                   gap-2
-                  h-9
+                  min-h-11
                   px-5
                   rounded-lg
                   bg-gradient-to-r
@@ -1048,7 +1048,7 @@ const ParentGuardianCard = () => {
                   Save Changes
                 </span>
 
-              </button>
+              </button></>
 
             ) : (
 
@@ -1059,7 +1059,7 @@ const ParentGuardianCard = () => {
                   flex
                   items-center
                   gap-2
-                  h-9
+                  min-h-11
                   px-5
                   rounded-lg
                   bg-gradient-to-r
@@ -1092,7 +1092,7 @@ const ParentGuardianCard = () => {
                 flex
                 items-center
                 gap-2
-                h-9
+                min-h-11
                 px-5
                 rounded-lg
                 bg-gradient-to-r

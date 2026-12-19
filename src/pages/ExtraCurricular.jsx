@@ -97,7 +97,8 @@ const ExtraCurricular = () => {
           ================================================== */}
 
           <div className="mb-3 min-w-0">
-            <ExtraCurricularBanner />
+            <h1 className="mb-3 text-xl font-bold text-slate-900 sm:hidden">Extra Curricular</h1>
+          <ExtraCurricularBanner />
           </div>
 
           {/* ==================================================

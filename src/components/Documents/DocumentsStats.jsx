@@ -33,7 +33,7 @@ const DocumentsStats = ({ stats = {}, loading = false }) => {
   ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-4 gap-3">
       {statCards.map((stat) => {
         const Icon = stat.icon;
 

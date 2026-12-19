@@ -133,7 +133,7 @@ const RegisterCard = ({ onRegister }) => {
 
       {/* Card */}
 
-      <div className="
+      <div data-register-card className="
         relative z-10 w-full max-w-md
         rounded-2xl border border-slate-200
         bg-white p-5 shadow-2xl
@@ -142,7 +142,7 @@ const RegisterCard = ({ onRegister }) => {
 
         {/* Header */}
 
-        <div className="mb-7 flex flex-col items-center sm:mb-8">
+        <div className="mb-4 flex flex-wrap gap-x-3 flex-col items-center sm:mb-8">
 
           <div className="
             mb-4 flex h-14 w-14 items-center

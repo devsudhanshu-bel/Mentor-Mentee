@@ -116,11 +116,11 @@ const LoginCard = ({ onLogin, mobile = false }) => {
 
       {/* Card */}
 
-      <div className={`relative z-10 w-full min-w-0 max-w-[448px] border bg-white shadow-xl ${mobile ? "rounded-[30px] border-white/90 p-6 shadow-[0_18px_45px_rgba(33,69,130,0.12)]" : "rounded-2xl border-slate-200 p-5 sm:rounded-3xl sm:p-7 lg:p-8 xl:py-8"}`}>
+      <div data-login-card className={`relative z-10 w-full min-w-0 max-w-[448px] border bg-white shadow-xl ${mobile ? "rounded-[30px] border-white/90 p-6 shadow-[0_18px_45px_rgba(33,69,130,0.12)]" : "rounded-2xl border-slate-200 p-5 sm:rounded-3xl sm:p-7 lg:p-8 xl:py-8"}`}>
         {/* Header */}
 
-        <div className="mb-5 flex flex-col items-center sm:mb-6">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full border-2 border-blue-600 sm:mb-4 sm:h-14 sm:w-14">
+        <div data-login-heading className="mb-4 flex flex-col items-center sm:mb-6">
+          <div data-login-icon className="mb-3 flex h-12 w-12 items-center justify-center rounded-full border-2 border-blue-600 sm:mb-4 sm:h-14 sm:w-14">
             <UserCircle2
               size={36}
               strokeWidth={1.8}
@@ -140,7 +140,7 @@ const LoginCard = ({ onLogin, mobile = false }) => {
         <form onSubmit={handleSubmit}>
                       {/* Email */}
 
-          <div className="mb-4 sm:mb-5">
+          <div data-login-field className="mb-4 sm:mb-5">
 
             <label className="mb-2 block text-xs font-semibold text-slate-700 sm:text-sm">
               Email / Registration No.
@@ -174,7 +174,7 @@ const LoginCard = ({ onLogin, mobile = false }) => {
 
           {/* Password */}
 
-          <div className="mb-4 sm:mb-5">
+          <div data-login-field className="mb-4 sm:mb-5">
 
             <label className="mb-2 block text-xs font-semibold text-slate-700 sm:text-sm">
               Password
@@ -199,7 +199,8 @@ const LoginCard = ({ onLogin, mobile = false }) => {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="ml-2 shrink-0 text-slate-400 transition hover:text-blue-600"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="ml-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-600"
               >
                 {showPassword ? (
                   <EyeOff size={18} />
@@ -220,7 +221,7 @@ const LoginCard = ({ onLogin, mobile = false }) => {
 
           {/* Remember Me & Forgot Password */}
 
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 text-xs sm:mb-6 sm:text-sm">
+          <div data-login-options className="mb-4 flex flex-wrap items-center justify-between gap-3 text-xs sm:mb-6 sm:text-sm">
 
             <label className="flex cursor-pointer items-center gap-2">
 

@@ -22,7 +22,7 @@ const DocumentFilter = ({
       <select
         value={value}
         onChange={handleChange}
-        className="h-10 w-full appearance-none rounded-md border border-slate-300 bg-white pl-9 pr-9 text-xs text-slate-600 outline-none transition hover:border-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 cursor-pointer sm:h-9 sm:text-sm"
+        className="min-h-11 w-full appearance-none rounded-md border border-slate-300 bg-white pl-9 pr-9 text-xs text-slate-600 outline-none transition hover:border-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 cursor-pointer  sm:text-sm"
       >
         <option value="ALL">
           All Categories

@@ -97,7 +97,7 @@ const PhoneNumberField = ({
     </label>
     <div className="flex min-w-0 gap-1">
       <div
-        className={`relative flex h-9 w-[30%] min-w-0 items-center rounded-lg border border-slate-200 px-2 text-[11px] outline-none focus-within:border-blue-500 sm:w-[28%] ${
+        className={`relative flex min-h-11 w-24 shrink-0 items-center rounded-lg border border-slate-200 px-2 text-[11px] outline-none focus-within:border-blue-500  ${
           disabled ? "bg-slate-50" : "bg-white"
         }`}
       >
@@ -137,7 +137,7 @@ const PhoneNumberField = ({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${name}-error` : undefined}
         className="
-          h-9
+          min-h-11
           min-w-0
           flex-1
           rounded-lg
@@ -473,7 +473,7 @@ const ContactDetailsCard = () => {
 
       {/* ================= Top Cards ================= */}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
 
         {/* ================= Address ================= */}
 
@@ -501,7 +501,7 @@ const ContactDetailsCard = () => {
               Current Address
             </label>
 
-            <textarea
+            <textarea rows={3}
               rows={2}
               name="currentAddress"
               value={contactData.currentAddress || ""}
@@ -561,7 +561,7 @@ const ContactDetailsCard = () => {
               Permanent Address
             </label>
 
-            <textarea
+            <textarea rows={3}
               rows={2}
               name="permanentAddress"
               value={contactData.permanentAddress || ""}
@@ -605,7 +605,7 @@ const ContactDetailsCard = () => {
                 disabled={profileExists && !isEditing}
                 className="
                   w-full
-                  h-9
+                  min-h-11
                   rounded-lg
                   border
                   border-slate-200
@@ -659,7 +659,7 @@ const ContactDetailsCard = () => {
                 placeholder="Eg. Since July 2023"
                 className="
                   w-full
-                  h-9
+                  min-h-11
                   rounded-lg
                   border
                   border-slate-200
@@ -743,7 +743,7 @@ const ContactDetailsCard = () => {
                 }
                 className="
                   w-full
-                  h-9
+                  min-h-11
                   rounded-lg
                   border
                   border-slate-200
@@ -782,7 +782,7 @@ const ContactDetailsCard = () => {
                 disabled={profileExists && !isEditing}
                 className="
                   w-full
-                  h-9
+                  min-h-11
                   rounded-lg
                   border
                   border-slate-200
@@ -826,7 +826,7 @@ const ContactDetailsCard = () => {
                 placeholder="@username"
                 className="
                   w-full
-                  h-9
+                  min-h-11
                   rounded-lg
                   border
                   border-slate-200
@@ -857,7 +857,7 @@ const ContactDetailsCard = () => {
                 placeholder="https://linkedin.com/in/..."
                 className="
                   w-full
-                  h-9
+                  min-h-11
                   rounded-lg
                   border
                   border-slate-200
@@ -888,7 +888,7 @@ const ContactDetailsCard = () => {
                 placeholder="https://github.com/username"
                 className="
                   w-full
-                  h-9
+                  min-h-11
                   rounded-lg
                   border
                   border-slate-200
@@ -926,7 +926,7 @@ const ContactDetailsCard = () => {
 
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
 
           {/* Preferred Contact Method */}
 
@@ -943,7 +943,7 @@ const ContactDetailsCard = () => {
               disabled={profileExists && !isEditing}
               className="
                 w-full
-                h-9
+                min-h-11
                 rounded-lg
                 border
                 border-slate-200
@@ -991,7 +991,7 @@ const ContactDetailsCard = () => {
               placeholder="Eg. 6 PM - 9 PM"
               className="
                 w-full
-                h-9
+                min-h-11
                 rounded-lg
                 border
                 border-slate-200
@@ -1022,7 +1022,7 @@ const ContactDetailsCard = () => {
               disabled={profileExists && !isEditing}
               className="
                 w-full
-                h-9
+                min-h-11
                 rounded-lg
                 border
                 border-slate-200
@@ -1057,7 +1057,7 @@ const ContactDetailsCard = () => {
               Allow Communication on WhatsApp
             </label>
 
-            <div className="flex items-center h-9">
+            <div className="flex items-center min-h-11">
 
               <label className="flex items-center cursor-pointer">
 
@@ -1129,20 +1129,20 @@ const ContactDetailsCard = () => {
             </p>
           )}
 
-          <div className="flex justify-end">
+          <div className="flex flex-wrap justify-end gap-3">
 
           {profileExists ? (
 
             isEditing ? (
 
-              <button
+              <><button type="button" onClick={() => { setIsEditing(false); setSaveError(""); fetchContactDetails(); }} className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm text-slate-700 hover:bg-slate-50">Cancel</button><button
                 type="button"
                 onClick={handleSave}
                 className="
                   flex
                   items-center
                   gap-2
-                  h-9
+                  min-h-11
                   px-5
                   rounded-lg
                   bg-gradient-to-r
@@ -1165,7 +1165,7 @@ const ContactDetailsCard = () => {
 
                 </span>
 
-              </button>
+              </button></>
 
             ) : (
 
@@ -1176,7 +1176,7 @@ const ContactDetailsCard = () => {
                   flex
                   items-center
                   gap-2
-                  h-9
+                  min-h-11
                   px-5
                   rounded-lg
                   bg-gradient-to-r
@@ -1212,7 +1212,7 @@ const ContactDetailsCard = () => {
                 flex
                 items-center
                 gap-2
-                h-9
+                min-h-11
                 px-5
                 rounded-lg
                 bg-gradient-to-r
