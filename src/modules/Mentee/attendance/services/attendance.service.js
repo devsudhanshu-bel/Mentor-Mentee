@@ -1,25 +1,13 @@
 import pdfParse from "pdf-parse";
 import hodPrisma from "../../../../config/prisma.hod.js";
 import crypto from "crypto";
-
-/* ==========================================================
-   CONSTANTS
-========================================================== */
-
-const MIN_SEMESTER = 1;
-const MAX_SEMESTER = 8;
-
-/* ==========================================================
-   VALIDATE SEMESTER
-========================================================== */
-
-const validateSemester = (semester) => {
-  const value = Number(semester);
-
-  return (
-    Number.isInteger(value) && value >= MIN_SEMESTER && value <= MAX_SEMESTER
-  );
-};
+import {
+  MIN_SEMESTER,
+  MAX_SEMESTER,
+  getCurrentSemesterNumber,
+  assertAttendanceSemesterAllowed,
+  validateSubjectCredits,
+} from "../../../../utils/academicValidation.js";
 
 /* ==========================================================
    CALCULATE ATTENDANCE PERCENTAGE
@@ -38,49 +26,15 @@ const calculatePercentage = (attended, held) => {
 };
 
 /* ==========================================================
-   GET CURRENT SEMESTER NUMBER
-
-   Handles values such as:
-
-   "Semester V"
-   "V"
-   "5"
-   "Semester 5"
+   VALIDATE SEMESTER
 ========================================================== */
 
-const getCurrentSemesterNumber = (semester) => {
-  const value = String(semester || "")
-    .trim()
-    .toUpperCase();
+const validateSemester = (semester) => {
+  const value = Number(semester);
 
-  const numericMatch = value.match(/\d+/);
-
-  if (numericMatch) {
-    const number = Number(numericMatch[0]);
-
-    if (number >= MIN_SEMESTER && number <= MAX_SEMESTER) {
-      return number;
-    }
-  }
-
-  const romanSemesters = {
-    VIII: 8,
-    VII: 7,
-    VI: 6,
-    V: 5,
-    IV: 4,
-    III: 3,
-    II: 2,
-    I: 1,
-  };
-
-  for (const [roman, number] of Object.entries(romanSemesters)) {
-    if (value.includes(roman)) {
-      return number;
-    }
-  }
-
-  return null;
+  return (
+    Number.isInteger(value) && value >= MIN_SEMESTER && value <= MAX_SEMESTER
+  );
 };
 
 /* ==========================================================
@@ -592,6 +546,8 @@ export const importAttendancePdfForStudent = async (
 
   const student = await getStudent(userId);
 
+  assertAttendanceSemesterAllowed(student.semester, semesterNumber);
+
   /* ==========================================================
      2. EXTRACT PDF TEXT
   ========================================================== */
@@ -958,6 +914,8 @@ export const saveSemesterAttendance = async (userId, semester, subjects) => {
 
   const student = await getStudent(userId);
 
+  assertAttendanceSemesterAllowed(student.semester, semesterNumber);
+
   /* ======================================================
        CLEAN SUBJECTS
     ====================================================== */
@@ -977,6 +935,11 @@ export const saveSemesterAttendance = async (userId, semester, subjects) => {
     const courseCode =
       typeof subject?.courseCode === "string"
         ? subject.courseCode.trim().toUpperCase()
+        : "";
+
+    const fallbackCode =
+      typeof subject?.code === "string"
+        ? subject.code.trim().toUpperCase()
         : "";
 
     const classesHeld = Number(subject?.classesHeld);
@@ -1065,6 +1028,10 @@ export const saveSemesterAttendance = async (userId, semester, subjects) => {
       throw error;
     }
 
+    const credits = validateSubjectCredits(subject?.credits, subjectName, {
+      required: false,
+    });
+
     /* ====================================================
          CALCULATE PERCENTAGE
       ==================================================== */
@@ -1075,6 +1042,10 @@ export const saveSemesterAttendance = async (userId, semester, subjects) => {
       subjectName,
 
       courseCode,
+
+      fallbackCode,
+
+      credits,
 
       classesHeld,
 
@@ -1148,7 +1119,8 @@ export const saveSemesterAttendance = async (userId, semester, subjects) => {
              UPDATE / CREATE
           ================================================== */
 
-      for (const subject of cleanedSubjects) {
+      for (let index = 0; index < cleanedSubjects.length; index++) {
+        const subject = cleanedSubjects[index];
         let existingSubject = null;
 
         /* ----------------------------------------------
@@ -1222,16 +1194,12 @@ export const saveSemesterAttendance = async (userId, semester, subjects) => {
               /* Line 1224: Support incoming courseCode/code or generate a unique scoped fallback */
               courseCode:
                 subject.courseCode ||
-                subjects[cleanedSubjects.indexOf(subject)]?.courseCode ||
-                subjects[cleanedSubjects.indexOf(subject)]?.code ||
-                `ATT-${academicSemester.id.slice(0, 8)}-${cleanedSubjects.indexOf(subject) + 1}`,
+                subject.fallbackCode ||
+                `ATT-${academicSemester.id.slice(0, 8)}-${index + 1}`,
 
               courseName: subject.subjectName,
 
-              /* Line 1232: Preserve incoming credits if provided, otherwise default to 0 */
-              credits: Number(
-                subjects[cleanedSubjects.indexOf(subject)]?.credits ?? 0,
-              ),
+              credits: subject.credits,
 
               classesHeld: subject.classesHeld,
 
@@ -1400,6 +1368,8 @@ export const clearSemesterSubjects = async (userId, semester) => {
   }
 
   const student = await getStudent(userId);
+
+  assertAttendanceSemesterAllowed(student.semester, semesterNumber);
 
   await hodPrisma.$transaction(
     async (tx) => {

@@ -3,6 +3,16 @@ import ApiError from "../../../../utils/ApiError.js";
 
 import crypto from "crypto";
 
+const mapTransferTransactionError = (error) => {
+  if (error?.code === "P2034") {
+    return new ApiError(
+      409,
+      "This mentor assignment or transfer request was modified concurrently. Please refresh and try again.",
+    );
+  }
+  return error;
+};
+
 class TransferService {
   // ============================================================
   // GET TRANSFER REQUESTS
@@ -242,137 +252,172 @@ class TransferService {
       throw new ApiError(401, "Reviewer information is missing");
     }
 
-    const request = await hodPrisma.mentor_transfer_requests.findUnique({
-      where: {
-        id: requestId,
-      },
-    });
+    try {
+      const result = await hodPrisma.$transaction(
+        async (tx) => {
+          const request = await tx.mentor_transfer_requests.findUnique({
+            where: {
+              id: requestId,
+            },
+          });
 
-    if (!request) {
-      throw new ApiError(404, "Transfer request not found");
-    }
+          if (!request) {
+            throw new ApiError(404, "Transfer request not found");
+          }
 
-    if (request.status !== "PENDING") {
-      throw new ApiError(
-        400,
-        `Transfer request is already ${request.status.toLowerCase()}`,
+          if (request.status !== "PENDING") {
+            throw new ApiError(
+              400,
+              `Transfer request is already ${request.status.toLowerCase()}`,
+            );
+          }
+
+          if (!request.requestedMentorId) {
+            throw new ApiError(400, "Requested mentor is missing");
+          }
+
+          const requestedMentor = await tx.teachers.findUnique({
+            where: {
+              id: request.requestedMentorId,
+            },
+            select: {
+              id: true,
+              employeeCode: true,
+              fullName: true,
+              maxMentees: true,
+              isActive: true,
+            },
+          });
+
+          if (!requestedMentor) {
+            throw new ApiError(404, "Requested mentor not found");
+          }
+
+          if (!requestedMentor.isActive) {
+            throw new ApiError(400, "Requested mentor is inactive");
+          }
+
+          const activeCount = await tx.mentor_assignments.count({
+            where: {
+              teacherId: requestedMentor.id,
+              termId: request.termId,
+              status: "ACTIVE",
+            },
+          });
+
+          if (activeCount >= requestedMentor.maxMentees) {
+            throw new ApiError(
+              409,
+              "Requested mentor has reached maximum mentee capacity",
+            );
+          }
+
+          const now = new Date();
+          const currentAssignment = await tx.mentor_assignments.findFirst({
+            where: {
+              studentId: request.studentId,
+              termId: request.termId,
+              status: "ACTIVE",
+            },
+          });
+
+          if (
+            request.currentMentorId &&
+            (!currentAssignment ||
+              currentAssignment.teacherId !== request.currentMentorId)
+          ) {
+            throw new ApiError(
+              409,
+              "The student's active mentor assignment has changed. Please refresh and review this transfer request.",
+            );
+          }
+
+          if (
+            currentAssignment &&
+            currentAssignment.teacherId === request.requestedMentorId
+          ) {
+            throw new ApiError(
+              400,
+              "Student is already assigned to the requested mentor",
+            );
+          }
+
+          if (currentAssignment) {
+            const ended = await tx.mentor_assignments.updateMany({
+              where: {
+                id: currentAssignment.id,
+                studentId: request.studentId,
+                termId: request.termId,
+                teacherId: currentAssignment.teacherId,
+                status: "ACTIVE",
+              },
+              data: {
+                status: "TRANSFERRED",
+                endedAt: now,
+                updatedAt: now,
+              },
+            });
+
+            if (ended.count !== 1) {
+              throw new ApiError(
+                409,
+                "The student's active mentor assignment was modified concurrently. Please refresh and try again.",
+              );
+            }
+          }
+
+          const claimedRequest = await tx.mentor_transfer_requests.updateMany({
+            where: {
+              id: request.id,
+              status: "PENDING",
+            },
+            data: {
+              status: "APPROVED",
+              reviewedBy,
+              reviewedAt: now,
+              updatedAt: now,
+            },
+          });
+
+          if (claimedRequest.count !== 1) {
+            throw new ApiError(
+              409,
+              "Transfer request was already processed concurrently. Please refresh and try again.",
+            );
+          }
+
+          const newAssignment = await tx.mentor_assignments.create({
+            data: {
+              id: crypto.randomUUID(),
+              studentId: request.studentId,
+              teacherId: request.requestedMentorId,
+              termId: request.termId,
+              status: "ACTIVE",
+              assignedBy: reviewedBy,
+              assignedAt: now,
+              createdAt: now,
+              updatedAt: now,
+            },
+          });
+
+          const updatedRequest = await tx.mentor_transfer_requests.findUnique({
+            where: {
+              id: request.id,
+            },
+          });
+
+          return {
+            assignment: newAssignment,
+            request: updatedRequest,
+          };
+        },
+        { isolationLevel: "Serializable" },
       );
+
+      return result;
+    } catch (error) {
+      throw mapTransferTransactionError(error);
     }
-
-    if (!request.requestedMentorId) {
-      throw new ApiError(400, "Requested mentor is missing");
-    }
-
-    const requestedMentor = await hodPrisma.teachers.findUnique({
-      where: {
-        id: request.requestedMentorId,
-      },
-
-      select: {
-        id: true,
-        employeeCode: true,
-        fullName: true,
-        maxMentees: true,
-        isActive: true,
-      },
-    });
-
-    if (!requestedMentor) {
-      throw new ApiError(404, "Requested mentor not found");
-    }
-
-    if (!requestedMentor.isActive) {
-      throw new ApiError(400, "Requested mentor is inactive");
-    }
-
-    const activeCount = await hodPrisma.mentor_assignments.count({
-      where: {
-        teacherId: requestedMentor.id,
-
-        termId: request.termId,
-
-        status: "ACTIVE",
-      },
-    });
-
-    if (activeCount >= requestedMentor.maxMentees) {
-      throw new ApiError(
-        409,
-        "Requested mentor has reached maximum mentee capacity",
-      );
-    }
-
-    const result = await hodPrisma.$transaction(async (tx) => {
-      const currentAssignment = await tx.mentor_assignments.findFirst({
-        where: {
-          studentId: request.studentId,
-
-          termId: request.termId,
-
-          status: "ACTIVE",
-        },
-      });
-
-      if (currentAssignment) {
-        await tx.mentor_assignments.update({
-          where: {
-            id: currentAssignment.id,
-          },
-
-          data: {
-            status: "TRANSFERRED",
-            endedAt: new Date(),
-            updatedAt: new Date(),
-          },
-        });
-      }
-
-      const newAssignment = await tx.mentor_assignments.create({
-        data: {
-          id: crypto.randomUUID(),
-
-          studentId: request.studentId,
-
-          teacherId: request.requestedMentorId,
-
-          termId: request.termId,
-
-          status: "ACTIVE",
-
-          assignedBy: reviewedBy,
-
-          assignedAt: new Date(),
-
-          createdAt: new Date(),
-
-          updatedAt: new Date(),
-        },
-      });
-
-      const updatedRequest = await tx.mentor_transfer_requests.update({
-        where: {
-          id: request.id,
-        },
-
-        data: {
-          status: "APPROVED",
-
-          reviewedBy,
-
-          reviewedAt: new Date(),
-
-          updatedAt: new Date(),
-        },
-      });
-
-      return {
-        assignment: newAssignment,
-
-        request: updatedRequest,
-      };
-    });
-
-    return result;
   }
 
   // ============================================================
@@ -384,44 +429,63 @@ class TransferService {
       throw new ApiError(401, "Reviewer information is missing");
     }
 
-    const request = await hodPrisma.mentor_transfer_requests.findUnique({
-      where: {
-        id: requestId,
-      },
-    });
+    try {
+      const updatedRequest = await hodPrisma.$transaction(
+        async (tx) => {
+          const request = await tx.mentor_transfer_requests.findUnique({
+            where: {
+              id: requestId,
+            },
+          });
 
-    if (!request) {
-      throw new ApiError(404, "Transfer request not found");
-    }
+          if (!request) {
+            throw new ApiError(404, "Transfer request not found");
+          }
 
-    if (request.status !== "PENDING") {
-      throw new ApiError(
-        400,
-        `Transfer request is already ${request.status.toLowerCase()}`,
+          if (request.status !== "PENDING") {
+            throw new ApiError(
+              400,
+              `Transfer request is already ${request.status.toLowerCase()}`,
+            );
+          }
+
+          const now = new Date();
+          const claimed = await tx.mentor_transfer_requests.updateMany({
+            where: {
+              id: requestId,
+              status: "PENDING",
+            },
+            data: {
+              status: "REJECTED",
+              reviewedBy,
+              reviewedAt: now,
+              rejectionReason:
+                rejectionReason?.trim() ||
+                "Transfer request rejected by administrator.",
+              updatedAt: now,
+            },
+          });
+
+          if (claimed.count !== 1) {
+            throw new ApiError(
+              409,
+              "Transfer request was already processed concurrently. Please refresh and try again.",
+            );
+          }
+
+          return tx.mentor_transfer_requests.findUnique({
+            where: {
+              id: requestId,
+            },
+          });
+        },
+        { isolationLevel: "Serializable" },
       );
+
+      return updatedRequest;
+    } catch (error) {
+      throw mapTransferTransactionError(error);
     }
-
-    const updatedRequest = await hodPrisma.mentor_transfer_requests.update({
-      where: {
-        id: requestId,
-      },
-
-      data: {
-        status: "REJECTED",
-
-        reviewedBy,
-
-        reviewedAt: new Date(),
-
-        rejectionReason:
-          rejectionReason?.trim() ||
-          "Transfer request rejected by administrator.",
-
-        updatedAt: new Date(),
-      },
-    });
-
-    return updatedRequest;
   }
 
   // ============================================================
@@ -456,237 +520,187 @@ class TransferService {
       throw new ApiError(401, "Administrator information is missing");
     }
 
-    // ----------------------------------------------------------
-    // FIND STUDENT USING REGISTER NUMBER
-    // ----------------------------------------------------------
-
-    const student = await hodPrisma.students.findUnique({
-      where: {
-        registerNumber: value,
-      },
-
-      select: {
-        id: true,
-        registerNumber: true,
-        fullName: true,
-        departmentId: true,
-      },
-    });
-
-    if (!student) {
-      throw new ApiError(404, "Student not found.");
-    }
+    const trimmedReason = reason.trim();
 
     // ----------------------------------------------------------
-    // FIND CURRENT ACTIVE ASSIGNMENT
+    // ATOMIC TRANSFER TRANSACTION
     // ----------------------------------------------------------
 
-    const currentAssignment = await hodPrisma.mentor_assignments.findFirst({
-      where: {
-        studentId: student.id,
+    try {
+      return await hodPrisma.$transaction(
+        async (tx) => {
+          const student = await tx.students.findUnique({
+            where: {
+              registerNumber: value,
+            },
+            select: {
+              id: true,
+              registerNumber: true,
+              fullName: true,
+              departmentId: true,
+            },
+          });
 
-        status: "ACTIVE",
-      },
+          if (!student) {
+            throw new ApiError(404, "Student not found.");
+          }
 
-      orderBy: {
-        assignedAt: "desc",
-      },
+          const currentAssignment = await tx.mentor_assignments.findFirst({
+            where: {
+              studentId: student.id,
+              status: "ACTIVE",
+            },
+            orderBy: {
+              assignedAt: "desc",
+            },
+            select: {
+              id: true,
+              teacherId: true,
+              termId: true,
+              teachers: {
+                select: {
+                  id: true,
+                  fullName: true,
+                },
+              },
+            },
+          });
 
-      select: {
-        id: true,
-        teacherId: true,
-        termId: true,
+          if (!currentAssignment) {
+            throw new ApiError(
+              400,
+              "Student does not have an active mentor assignment",
+            );
+          }
 
-        teachers: {
-          select: {
-            id: true,
-            fullName: true,
-          },
+          if (currentAssignment.teacherId === requestedMentorId) {
+            throw new ApiError(
+              400,
+              "Student is already assigned to the selected mentor",
+            );
+          }
+
+          const newMentor = await tx.teachers.findUnique({
+            where: {
+              id: requestedMentorId,
+            },
+            select: {
+              id: true,
+              employeeCode: true,
+              fullName: true,
+              maxMentees: true,
+              isActive: true,
+              departmentId: true,
+            },
+          });
+
+          if (!newMentor) {
+            throw new ApiError(404, "New mentor not found");
+          }
+
+          if (!newMentor.isActive) {
+            throw new ApiError(400, "Selected mentor is inactive");
+          }
+
+          const activeCount = await tx.mentor_assignments.count({
+            where: {
+              teacherId: requestedMentorId,
+              termId: currentAssignment.termId,
+              status: "ACTIVE",
+            },
+          });
+
+          if (activeCount >= newMentor.maxMentees) {
+            throw new ApiError(
+              409,
+              "Selected mentor has reached maximum mentee capacity",
+            );
+          }
+
+          const now = new Date();
+
+          // Conditionally end the exact old active assignment before creating a successor.
+          const ended = await tx.mentor_assignments.updateMany({
+            where: {
+              id: currentAssignment.id,
+              studentId: student.id,
+              termId: currentAssignment.termId,
+              teacherId: currentAssignment.teacherId,
+              status: "ACTIVE",
+            },
+            data: {
+              status: "TRANSFERRED",
+              endedAt: now,
+              updatedAt: now,
+            },
+          });
+
+          if (ended.count !== 1) {
+            throw new ApiError(
+              409,
+              "The student's active mentor assignment was modified concurrently. Please refresh and try again.",
+            );
+          }
+
+          const newAssignment = await tx.mentor_assignments.create({
+            data: {
+              id: crypto.randomUUID(),
+              studentId: student.id,
+              teacherId: requestedMentorId,
+              termId: currentAssignment.termId,
+              status: "ACTIVE",
+              assignedBy,
+              assignedAt: now,
+              createdAt: now,
+              updatedAt: now,
+            },
+          });
+
+          // Record Admin's manual-transfer remark as immediately APPROVED (IN_PERSON).
+          const auditRecord = await tx.mentor_transfer_requests.create({
+            data: {
+              id: crypto.randomUUID(),
+              studentId: student.id,
+              currentMentorId: currentAssignment.teacherId,
+              requestedMentorId,
+              termId: currentAssignment.termId,
+              requestSource: "IN_PERSON",
+              initiatedByUserId: assignedBy,
+              reason: trimmedReason,
+              status: "APPROVED",
+              reviewedBy: assignedBy,
+              reviewedAt: now,
+              createdAt: now,
+              updatedAt: now,
+            },
+          });
+
+          return {
+            student: {
+              id: student.id,
+              registerNumber: student.registerNumber,
+              fullName: student.fullName,
+            },
+            previousMentor: {
+              id: currentAssignment.teacherId,
+              name: currentAssignment.teachers?.fullName || "",
+            },
+            newMentor: {
+              id: newMentor.id,
+              employeeCode: newMentor.employeeCode,
+              name: newMentor.fullName,
+            },
+            termId: currentAssignment.termId,
+            reason: trimmedReason,
+            assignmentId: newAssignment.id,
+            transferRecordId: auditRecord.id,
+          };
         },
-      },
-    });
-
-    if (!currentAssignment) {
-      throw new ApiError(
-        400,
-        "Student does not have an active mentor assignment",
+        { isolationLevel: "Serializable" },
       );
+    } catch (error) {
+      throw mapTransferTransactionError(error);
     }
-
-    // ----------------------------------------------------------
-    // SAME MENTOR CHECK
-    // ----------------------------------------------------------
-
-    if (currentAssignment.teacherId === requestedMentorId) {
-      throw new ApiError(
-        400,
-        "Student is already assigned to the selected mentor",
-      );
-    }
-
-    // ----------------------------------------------------------
-    // VERIFY NEW MENTOR
-    // ----------------------------------------------------------
-
-    const newMentor = await hodPrisma.teachers.findUnique({
-      where: {
-        id: requestedMentorId,
-      },
-
-      select: {
-        id: true,
-        employeeCode: true,
-        fullName: true,
-        maxMentees: true,
-        isActive: true,
-        departmentId: true,
-      },
-    });
-
-    if (!newMentor) {
-      throw new ApiError(404, "New mentor not found");
-    }
-
-    if (!newMentor.isActive) {
-      throw new ApiError(400, "Selected mentor is inactive");
-    }
-
-    // ----------------------------------------------------------
-    // CHECK CAPACITY
-    // ----------------------------------------------------------
-
-    const activeCount = await hodPrisma.mentor_assignments.count({
-      where: {
-        teacherId: requestedMentorId,
-
-        termId: currentAssignment.termId,
-
-        status: "ACTIVE",
-      },
-    });
-
-    if (activeCount >= newMentor.maxMentees) {
-      throw new ApiError(
-        409,
-        "Selected mentor has reached maximum mentee capacity",
-      );
-    }
-
-    // ----------------------------------------------------------
-    // TRANSACTION
-    // ----------------------------------------------------------
-
-    const result = await hodPrisma.$transaction(async (tx) => {
-      // End old assignment
-
-      await tx.mentor_assignments.update({
-        where: {
-          id: currentAssignment.id,
-        },
-
-        data: {
-          status: "TRANSFERRED",
-
-          endedAt: new Date(),
-
-          updatedAt: new Date(),
-        },
-      });
-
-      // Create new assignment
-
-      const newAssignment = await tx.mentor_assignments.create({
-        data: {
-          id: crypto.randomUUID(),
-
-          studentId: student.id,
-
-          teacherId: requestedMentorId,
-
-          termId: currentAssignment.termId,
-
-          status: "ACTIVE",
-
-          assignedBy,
-
-          assignedAt: new Date(),
-
-          createdAt: new Date(),
-
-          updatedAt: new Date(),
-        },
-      });
-
-      // ----------------------------------------------------
-      // IMPORTANT:
-      // Store Admin's manual-transfer remark.
-      //
-      // This is NOT a pending request.
-      // It is immediately APPROVED and recorded as IN_PERSON.
-      // ----------------------------------------------------
-
-      const auditRecord = await tx.mentor_transfer_requests.create({
-        data: {
-          id: crypto.randomUUID(),
-
-          studentId: student.id,
-
-          currentMentorId: currentAssignment.teacherId,
-
-          requestedMentorId,
-
-          termId: currentAssignment.termId,
-
-          requestSource: "IN_PERSON",
-
-          initiatedByUserId: assignedBy,
-
-          reason: reason.trim(),
-
-          status: "APPROVED",
-
-          reviewedBy: assignedBy,
-
-          reviewedAt: new Date(),
-
-          createdAt: new Date(),
-
-          updatedAt: new Date(),
-        },
-      });
-
-      return {
-        newAssignment,
-        auditRecord,
-      };
-    });
-
-    return {
-      student: {
-        id: student.id,
-        registerNumber: student.registerNumber,
-        fullName: student.fullName,
-      },
-
-      previousMentor: {
-        id: currentAssignment.teacherId,
-        name: currentAssignment.teachers?.fullName || "",
-      },
-
-      newMentor: {
-        id: newMentor.id,
-        employeeCode: newMentor.employeeCode,
-        name: newMentor.fullName,
-      },
-
-      termId: currentAssignment.termId,
-
-      reason: reason.trim(),
-
-      assignmentId: result.newAssignment.id,
-
-      transferRecordId: result.auditRecord.id,
-    };
   }
 }
 

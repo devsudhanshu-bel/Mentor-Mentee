@@ -3,6 +3,10 @@ import { randomUUID } from "node:crypto";
 import prisma from "../../../config/prisma.hod.js";
 import ApiError from "../../../utils/ApiError.js";
 import { createFileAccessToken } from "../../../utils/fileAccessToken.js";
+import {
+  parseExpectedUpdatedAt,
+  nextDocumentUpdatedAt,
+} from "../../../utils/documentRevision.js";
 
 const COMPLETION_DOCUMENT_TYPES = [
   "COMPLETION_CERTIFICATE",
@@ -439,6 +443,7 @@ const getCompletionQueue = async (userAccountId) => {
         in: studentIds,
       },
       status: "PENDING_COMPLETION_VERIFICATION",
+      verificationStatus: "APPROVED",
       completionVerificationStatus: "PENDING",
     },
     include: {
@@ -545,67 +550,132 @@ const getInternshipDetails = async (
 const reviewInitial = async (
   userAccountId,
   internshipId,
-  { decision, remarks }
+  { decision, remarks, expectedUpdatedAt: rawExpectedUpdatedAt } = {}
 ) => {
   validateDecision(decision, remarks);
+  const expectedUpdatedAt = parseExpectedUpdatedAt(rawExpectedUpdatedAt);
 
   const teacher = await getTeacher(userAccountId);
 
-  const internship = await getInternshipForReview(
-    internshipId,
-    teacher.id
-  );
-
-  if (
-    internship.status !== "PENDING_INITIAL_VERIFICATION" ||
-    internship.verificationStatus !== "PENDING"
-  ) {
-    throw new ApiError(
-      400,
-      "This internship is not awaiting initial review"
-    );
-  }
-
-  ensureDocumentsPresent(
-    internship,
-    getRequiredInitialDocuments(internship),
-    "INITIAL"
-  );
-
-  const now = new Date();
   const approved = decision === "APPROVED";
 
-  const isAlreadyCompleted =
-    internship.internshipType === "ALREADY_COMPLETED";
-
-  const updateData = approved
-    ? {
-        verificationStatus: "APPROVED",
-        verifiedAt: now,
-        mentorRemark: remarks?.trim() || null,
-
-        ...(isAlreadyCompleted
-          ? {
-              status: "PENDING_COMPLETION_VERIFICATION",
-              completionVerificationStatus: "PENDING",
-              completionRequestedAt: now,
-            }
-          : {
-              status: "ONGOING",
-            }),
-      }
-    : {
-        verificationStatus: "REJECTED",
-        verifiedAt: now,
-        mentorRemark: remarks.trim(),
-      };
-
   const updated = await prisma.$transaction(async (tx) => {
-    const result = await tx.student_internships.update({
+    const internship = await tx.student_internships.findUnique({
+      where: {
+        id: internshipId,
+      },
+      include: {
+        student: {
+          select: {
+            id: true,
+            fullName: true,
+            registerNumber: true,
+            profileImage: true,
+          },
+        },
+        internship_documents: {
+          orderBy: {
+            uploadedAt: "desc",
+          },
+        },
+      },
+    });
+
+    if (!internship) {
+      throw new ApiError(404, "Internship not found");
+    }
+
+    const assignment = await tx.mentor_assignments.findFirst({
+      where: {
+        teacherId: teacher.id,
+        studentId: internship.studentId,
+        status: "ACTIVE",
+      },
+      select: { id: true },
+    });
+
+    if (!assignment) {
+      throw new ApiError(
+        403,
+        "You are not the currently assigned mentor for this student"
+      );
+    }
+
+    if (
+      internship.status !== "PENDING_INITIAL_VERIFICATION" ||
+      internship.verificationStatus !== "PENDING"
+    ) {
+      throw new ApiError(
+        409,
+        "This internship is not awaiting initial review"
+      );
+    }
+
+    ensureDocumentsPresent(
+      internship,
+      getRequiredInitialDocuments(internship),
+      "INITIAL"
+    );
+
+    const nextUpdatedAt = nextDocumentUpdatedAt(expectedUpdatedAt);
+    const isAlreadyCompleted =
+      internship.internshipType === "ALREADY_COMPLETED";
+
+    const updateData = approved
+      ? {
+          verificationStatus: "APPROVED",
+          verifiedAt: nextUpdatedAt,
+          updatedAt: nextUpdatedAt,
+          mentorRemark: remarks?.trim() || null,
+          ...(isAlreadyCompleted
+            ? {
+                status: "PENDING_COMPLETION_VERIFICATION",
+                completionVerificationStatus: "PENDING",
+                completionRequestedAt: nextUpdatedAt,
+              }
+            : {
+                status: "ONGOING",
+              }),
+        }
+      : {
+          status: "PENDING_INITIAL_VERIFICATION",
+          verificationStatus: "REJECTED",
+          verifiedAt: nextUpdatedAt,
+          updatedAt: nextUpdatedAt,
+          mentorRemark: remarks.trim(),
+        };
+
+    const claimed = await tx.student_internships.updateMany({
       where: {
         id: internship.id,
+        status: "PENDING_INITIAL_VERIFICATION",
+        verificationStatus: "PENDING",
+        updatedAt: expectedUpdatedAt,
       },
       data: updateData,
+    });
+
+    if (claimed.count !== 1) {
+      throw new ApiError(
+        409,
+        "This internship was modified since you opened it. Please refresh and review the latest version."
+      );
+    }
+
+    await tx.internship_reviews.create({
+      data: {
+        id: randomUUID(),
+        internshipId: internship.id,
+        reviewerTeacherId: teacher.id,
+        reviewStage: "INITIAL",
+        decision,
+        remarks: remarks?.trim() || null,
+        reviewedAt: nextUpdatedAt,
+      },
+    });
+
+    return tx.student_internships.findUnique({
+      where: { id: internship.id },
       include: {
         student: {
           select: {
@@ -618,20 +688,6 @@ const reviewInitial = async (
         internship_documents: true,
       },
     });
-
-    await tx.internship_reviews.create({
-      data: {
-        id: randomUUID(),
-        internshipId: internship.id,
-        reviewerTeacherId: teacher.id,
-        reviewStage: "INITIAL",
-        decision,
-        remarks: remarks?.trim() || null,
-        reviewedAt: now,
-      },
-    });
-
-    return result;
   });
 
   return decorateInternship(updated, userAccountId);
@@ -644,68 +700,131 @@ const reviewInitial = async (
 const reviewCompletion = async (
   userAccountId,
   internshipId,
-  { decision, remarks, rating }
+  { decision, remarks, rating, expectedUpdatedAt: rawExpectedUpdatedAt } = {}
 ) => {
   validateDecision(decision, remarks);
   validateRating(rating);
+  const expectedUpdatedAt = parseExpectedUpdatedAt(rawExpectedUpdatedAt);
 
   const teacher = await getTeacher(userAccountId);
 
-  const internship = await getInternshipForReview(
-    internshipId,
-    teacher.id
-  );
-
-  if (
-    internship.status !== "PENDING_COMPLETION_VERIFICATION" ||
-    internship.completionVerificationStatus !== "PENDING"
-  ) {
-    throw new ApiError(
-      400,
-      "This internship is not awaiting completion verification"
-    );
-  }
-
-  if (internship.verificationStatus !== "APPROVED") {
-    throw new ApiError(
-      400,
-      "Initial internship verification must be approved first"
-    );
-  }
-
-  const documentStage =
-    internship.internshipType === "ALREADY_COMPLETED"
-      ? "INITIAL"
-      : "COMPLETION";
-
-  ensureDocumentsPresent(
-    internship,
-    COMPLETION_DOCUMENT_TYPES,
-    documentStage
-  );
-
-  const now = new Date();
   const approved = decision === "APPROVED";
 
   const updated = await prisma.$transaction(async (tx) => {
-    const result = await tx.student_internships.update({
+    const internship = await tx.student_internships.findUnique({
+      where: {
+        id: internshipId,
+      },
+      include: {
+        student: {
+          select: {
+            id: true,
+            fullName: true,
+            registerNumber: true,
+            profileImage: true,
+          },
+        },
+        internship_documents: {
+          orderBy: {
+            uploadedAt: "desc",
+          },
+        },
+      },
+    });
+
+    if (!internship) {
+      throw new ApiError(404, "Internship not found");
+    }
+
+    const assignment = await tx.mentor_assignments.findFirst({
+      where: {
+        teacherId: teacher.id,
+        studentId: internship.studentId,
+        status: "ACTIVE",
+      },
+      select: { id: true },
+    });
+
+    if (!assignment) {
+      throw new ApiError(
+        403,
+        "You are not the currently assigned mentor for this student"
+      );
+    }
+
+    if (
+      internship.status !== "PENDING_COMPLETION_VERIFICATION" ||
+      internship.completionVerificationStatus !== "PENDING"
+    ) {
+      throw new ApiError(
+        409,
+        "This internship is not awaiting completion verification"
+      );
+    }
+
+    if (internship.verificationStatus !== "APPROVED") {
+      throw new ApiError(
+        400,
+        "Initial internship verification must be approved first"
+      );
+    }
+
+    const documentStage =
+      internship.internshipType === "ALREADY_COMPLETED"
+        ? "INITIAL"
+        : "COMPLETION";
+
+    ensureDocumentsPresent(
+      internship,
+      COMPLETION_DOCUMENT_TYPES,
+      documentStage
+    );
+
+    const nextUpdatedAt = nextDocumentUpdatedAt(expectedUpdatedAt);
+
+    const claimed = await tx.student_internships.updateMany({
       where: {
         id: internship.id,
+        status: "PENDING_COMPLETION_VERIFICATION",
+        verificationStatus: "APPROVED",
+        completionVerificationStatus: "PENDING",
+        updatedAt: expectedUpdatedAt,
       },
       data: {
         status: approved ? "COMPLETED" : "ONGOING",
-
         completionVerificationStatus: approved
           ? "APPROVED"
           : "REJECTED",
-
         completionMentorRemark: remarks?.trim() || null,
-        completionVerifiedAt: now,
-
+        completionVerifiedAt: nextUpdatedAt,
+        updatedAt: nextUpdatedAt,
         ...(approved && rating !== undefined
           ? { rating }
           : {}),
       },
+    });
+
+    if (claimed.count !== 1) {
+      throw new ApiError(
+        409,
+        "This internship was modified since you opened it. Please refresh and review the latest version."
+      );
+    }
+
+    await tx.internship_reviews.create({
+      data: {
+        id: randomUUID(),
+        internshipId: internship.id,
+        reviewerTeacherId: teacher.id,
+        reviewStage: "COMPLETION",
+        decision,
+        remarks: remarks?.trim() || null,
+        reviewedAt: nextUpdatedAt,
+      },
+    });
+
+    return tx.student_internships.findUnique({
+      where: { id: internship.id },
       include: {
         student: {
           select: {
@@ -718,20 +837,6 @@ const reviewCompletion = async (
         internship_documents: true,
       },
     });
-
-    await tx.internship_reviews.create({
-      data: {
-        id: randomUUID(),
-        internshipId: internship.id,
-        reviewerTeacherId: teacher.id,
-        reviewStage: "COMPLETION",
-        decision,
-        remarks: remarks?.trim() || null,
-        reviewedAt: now,
-      },
-    });
-
-    return result;
   });
 
   return decorateInternship(updated, userAccountId);

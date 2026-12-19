@@ -1053,6 +1053,17 @@ class StudentService {
         const accountId = existingOrphanAccount?.id || userAccountId;
 
         if (existingOrphanAccount) {
+          // Invalidate any unused password-reset records before
+          // reactivating or reassigning the orphaned account's email.
+          await tx.otp_verifications.updateMany({
+            where: {
+              userAccountId: existingOrphanAccount.id,
+              purpose: "PASSWORD_RESET",
+              verifiedAt: null,
+            },
+            data: { verifiedAt: now },
+          });
+
           await tx.user_accounts.update({
             where: { id: existingOrphanAccount.id },
             data: {
@@ -1232,89 +1243,112 @@ class StudentService {
       throw new ApiError(400, "A valid student ID is required.");
     }
 
-    const student = await hodPrisma.students.findUnique({
-      where: { id: studentId },
-      select: {
-        id: true,
-        registerNumber: true,
-        fullName: true,
-        userAccountId: true,
-      },
-    });
-
-    if (!student) {
-      throw new ApiError(404, "Student not found.");
-    }
-
-    // This endpoint is intended for correcting unassigned student
-    // entries. Do not silently delete a student with assignments.
-    const activeAssignment = await hodPrisma.mentor_assignments.findFirst({
-      where: { studentId: student.id, status: "ACTIVE" },
-      select: { id: true },
-    });
-    if (activeAssignment) {
-      throw new ApiError(
-        409,
-        "This student has mentor assignment records. Remove or review those records before deleting the student.",
-      );
-    }
-
-    // Preserve student data when related academic/history records exist.
-    const dependencyChecks = [
-      ["mentor_meetings", () => hodPrisma.mentor_meetings.findFirst({ where: { studentId: student.id }, select: { id: true } })],
-      ["mentor_meeting_series", () => hodPrisma.mentor_meeting_series.findFirst({ where: { studentId: student.id }, select: { id: true } })],
-      ["mentor_transfer_requests", () => hodPrisma.mentor_transfer_requests.findFirst({ where: { studentId: student.id }, select: { id: true } })],
-      ["mentor_projects", () => hodPrisma.mentor_projects.findFirst({ where: { studentId: student.id }, select: { id: true } })],
-      ["academic_semesters", () => hodPrisma.academic_semesters.findFirst({ where: { studentId: student.id }, select: { id: true } })],
-      ["academic_backlogs", () => hodPrisma.academic_backlogs.findFirst({ where: { studentId: student.id }, select: { id: true } })],
-      ["detentions", () => hodPrisma.detentions.findFirst({ where: { studentId: student.id }, select: { id: true } })],
-      ["student_documents", () => hodPrisma.student_documents.findFirst({ where: { studentId: student.id }, select: { id: true } })],
-      ["student_internships", () => hodPrisma.student_internships.findFirst({ where: { studentId: student.id }, select: { id: true } })],
+    const dependencyRelations = [
+      "mentor_meetings",
+      "mentor_meeting_series",
+      "mentor_transfer_requests",
+      "mentor_projects",
+      "mentoring_attendance",
+      "academic_semesters",
+      "academic_backlogs",
+      "detentions",
+      "student_documents",
+      "student_internships",
+      "student_contact_details",
+      "student_parent_details",
     ];
 
-    for (const [relationName, check] of dependencyChecks) {
-      // Some installations may not expose an optional legacy model.
-      if (typeof check !== "function") continue;
-      const relatedRecord = await check();
-      if (relatedRecord) {
+    try {
+      return await hodPrisma.$transaction(
+        async (tx) => {
+          const student = await tx.students.findUnique({
+            where: { id: studentId },
+            select: {
+              id: true,
+              registerNumber: true,
+              fullName: true,
+              userAccountId: true,
+            },
+          });
+
+          if (!student) {
+            throw new ApiError(404, "Student not found.");
+          }
+
+          // Block deletion when ANY mentor assignment record exists (active or historical).
+          const anyAssignment = await tx.mentor_assignments.findFirst({
+            where: { studentId: student.id },
+            select: { id: true },
+          });
+          if (anyAssignment) {
+            throw new ApiError(
+              409,
+              "This student has mentor assignment records. Remove or review those records before deleting the student.",
+            );
+          }
+
+          // Preserve student data when related academic/mentoring history records exist.
+          for (const relationName of dependencyRelations) {
+            const delegate = tx[relationName];
+            if (!delegate || typeof delegate.findFirst !== "function") continue;
+            const relatedRecord = await delegate.findFirst({
+              where: { studentId: student.id },
+              select: { id: true },
+            });
+            if (relatedRecord) {
+              throw new ApiError(
+                409,
+                `This student has related ${relationName.replaceAll("_", " ")} records. Deletion was blocked to protect historical data.`,
+              );
+            }
+          }
+
+          // Enrollment rows belong to the student record and are safe to
+          // remove only after all historical-dependency checks above pass.
+          await tx.student_enrollments.deleteMany({
+            where: { studentId: student.id },
+          });
+
+          await tx.students.delete({
+            where: { id: student.id },
+          });
+
+          if (student.userAccountId) {
+            const now = new Date();
+            // Invalidate unused password-reset authorizations atomically with deactivation.
+            await tx.otp_verifications.updateMany({
+              where: {
+                userAccountId: student.userAccountId,
+                purpose: "PASSWORD_RESET",
+                verifiedAt: null,
+              },
+              data: { verifiedAt: now },
+            });
+
+            await tx.user_accounts.updateMany({
+              where: { id: student.userAccountId },
+              data: { isActive: false },
+            });
+          }
+
+          return {
+            id: student.id,
+            registerNumber: student.registerNumber,
+            fullName: student.fullName,
+            message: "Student entry deleted successfully.",
+          };
+        },
+        { isolationLevel: "Serializable" },
+      );
+    } catch (error) {
+      if (error?.code === "P2034" || error?.code === "P2003") {
         throw new ApiError(
           409,
-          `This student has related ${relationName.replaceAll("_", " ")} records. Deletion was blocked to protect historical data.`,
+          "Student deletion conflicted with a concurrent update or protected historical record. Please refresh and try again.",
         );
       }
+      throw error;
     }
-
-    await hodPrisma.$transaction(async (tx) => {
-      // Enrollment rows belong to the student record and are safe to
-      // remove only after the historical-dependency checks above pass.
-      await tx.student_enrollments.deleteMany({
-        where: { studentId: student.id },
-      });
-
-      // TESTING: permanently remove historical mentor assignments
-      // before deleting the student to satisfy the foreign key.
-      await tx.mentor_assignments.deleteMany({
-        where: { studentId: student.id },
-      });
-
-      await tx.students.delete({
-        where: { id: student.id },
-      });
-
-      if (student.userAccountId) {
-        await tx.user_accounts.updateMany({
-          where: { id: student.userAccountId },
-          data: { isActive: false },
-        });
-      }
-    });
-
-    return {
-      id: student.id,
-      registerNumber: student.registerNumber,
-      fullName: student.fullName,
-      message: "Student entry deleted successfully.",
-    };
   }
 
 }

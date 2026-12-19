@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidIsoTimestamp } from "../../../utils/documentRevision.js";
 
 // ==========================================================
 // GET ALL CERTIFICATES
@@ -77,6 +78,14 @@ export const reviewCertificateSchema = z.object({
         )
         .optional()
         .or(z.literal("")),
+
+      expectedUpdatedAt: z
+        .string()
+        .trim()
+        .min(1, "Document revision (expectedUpdatedAt) is required.")
+        .refine(isValidIsoTimestamp, {
+          message: "Invalid document revision (expectedUpdatedAt).",
+        }),
     })
     .superRefine((body, ctx) => {
       if (
