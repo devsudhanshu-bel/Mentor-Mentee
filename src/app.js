@@ -137,6 +137,10 @@ app.use(
 // BODY PARSERS
 // ==========================================================
 
+// Portal-sync pages (tables + text from ESPro/Knowledge Pro) can exceed the
+// 100 kb default; the service caps what it keeps.
+app.use("/api/mentee/portal-sync/ingest", express.json({ limit: "1mb" }));
+
 app.use(express.json());
 
 app.use(
