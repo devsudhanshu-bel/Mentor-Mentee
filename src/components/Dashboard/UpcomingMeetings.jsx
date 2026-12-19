@@ -11,10 +11,7 @@ const getStartDate = (meeting) =>
   null;
 
 const getEndDate = (meeting) =>
-  meeting?.endAt ??
-  meeting?.endTime ??
-  meeting?.endsAt ??
-  null;
+  meeting?.endAt ?? meeting?.endTime ?? meeting?.endsAt ?? null;
 
 const getStatus = (meeting) =>
   String(meeting?.status ?? "SCHEDULED").toUpperCase();
@@ -85,10 +82,10 @@ const UpcomingMeetings = () => {
 
       const records = Array.isArray(response)
         ? response
-        : response?.meetings ??
+        : (response?.meetings ??
           response?.data?.meetings ??
           response?.data ??
-          [];
+          []);
 
       if (!Array.isArray(records)) {
         throw new Error("Unexpected meetings response from the server.");
@@ -130,7 +127,7 @@ const UpcomingMeetings = () => {
     .sort(
       (a, b) =>
         new Date(getStartDate(a)).getTime() -
-        new Date(getStartDate(b)).getTime()
+        new Date(getStartDate(b)).getTime(),
     )
     .slice(0, 3);
 
@@ -148,12 +145,8 @@ const UpcomingMeetings = () => {
           disabled={loading || refreshing}
           aria-label="Refresh meetings"
           className="text-[#1677FF] p-1 hover:bg-blue-50 rounded disabled:opacity-50"
-          title="Refresh meetings"
-        >
-          <RefreshCw
-            size={14}
-            className={refreshing ? "animate-spin" : ""}
-          />
+          title="Refresh meetings">
+          <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
         </button>
       </div>
 
@@ -168,8 +161,7 @@ const UpcomingMeetings = () => {
           <button
             type="button"
             onClick={handleRefresh}
-            className="mt-2 text-xs font-semibold text-blue-600 hover:underline"
-          >
+            className="mt-2 text-xs font-semibold text-blue-600 hover:underline">
             Try again
           </button>
         </div>
@@ -196,8 +188,7 @@ const UpcomingMeetings = () => {
                   index !== nextMeetings.length - 1
                     ? "border-b border-gray-100"
                     : ""
-                }`}
-              >
+                }`}>
                 {/* Date and details */}
                 <div className="flex gap-2.5 min-w-0">
                   <div className="w-10 h-12 rounded-lg border border-blue-200 bg-blue-50 flex flex-col items-center justify-center flex-shrink-0">
