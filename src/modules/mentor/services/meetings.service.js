@@ -1,4 +1,3 @@
-
 import { randomUUID } from "node:crypto";
 import prisma from "../../../config/prisma.hod.js";
 import ApiError from "../../../utils/ApiError.js";
@@ -304,11 +303,18 @@ function buildMeetingData(input, { creating = false } = {}) {
     if (input[field] !== undefined) {
       const value = input[field];
 
-      if (
+      if (field === "meetingLink") {
+        ensure(
+          value === null || typeof value === "string",
+          400,
+          "meetingLink must be a string or null"
+        );
+        data.meetingLink =
+          typeof value === "string" ? value.trim() || null : null;
+      } else if (
         [
           "title",
           "venue",
-          "meetingLink",
           "agenda",
           "description",
         ].includes(field)
@@ -394,15 +400,21 @@ function validateModeDetails(data, existing = null) {
       400,
       "meetingLink is required for online meetings"
     );
-  }
-
-  // Validate only links being set now, so older saved links do not
-  // block unrelated edits.
-  if (
-    typeof data.meetingLink === "string" &&
-    data.meetingLink.trim().length > 0
+    // Always validate the effective meetingLink when mode is ONLINE
+    // (including when switching an existing meeting to ONLINE).
+    validateMeetingLink(meetingLink);
+  } else if (
+    data.meetingLink !== undefined &&
+    data.meetingLink !== null
   ) {
-    validateMeetingLink(data.meetingLink);
+    ensure(
+      typeof data.meetingLink === "string",
+      400,
+      "meetingLink must be a string or null"
+    );
+    if (data.meetingLink.trim().length > 0) {
+      validateMeetingLink(data.meetingLink);
+    }
   }
 
   if (mode === "IN_PERSON") {
@@ -504,7 +516,6 @@ function combineDateAndTime(dateValue, timeValue) {
 // ==========================================================
 // MEETINGS SERVICE
 // ==========================================================
-
 
 // Serialize timer changes within the same mentor group.
 const GROUP_TIMER_TIMEOUT_MS = 15000;
@@ -695,7 +706,6 @@ async function withGroupTimer(
     timeout: 20000,
   });
 }
-
 const MeetingsService = {
   async heartbeatGroupMeeting(user, meetingId, expectedStart) {
     return withGroupTimer(

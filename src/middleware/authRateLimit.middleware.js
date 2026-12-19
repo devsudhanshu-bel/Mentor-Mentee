@@ -6,6 +6,7 @@ import {
 
 const localWindows = new Map();
 const CLEANUP_THRESHOLD = 10_000;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function getSubject(req, field) {
   const value = req.body?.[field];
@@ -34,9 +35,32 @@ function incrementLocal(key, windowSeconds) {
   };
 }
 
-function createAttemptLimiter({ namespace, field, limit, windowSeconds, clearOnSuccess = false }) {
+function createAttemptLimiter({
+  namespace,
+  field,
+  limit,
+  windowSeconds,
+  clearOnSuccess = false,
+  validateEmail = false,
+}) {
   return async (req, res, next) => {
-    const digest = createHash("sha256").update(getSubject(req, field)).digest("hex");
+    const rawValue = req.body?.[field];
+    const normalized =
+      typeof rawValue === "string" ? rawValue.trim().toLowerCase() : "";
+
+    if (validateEmail) {
+      if (!normalized || !EMAIL_PATTERN.test(normalized)) {
+        return res.status(400).json({
+          success: false,
+          message: "Please provide a valid email address.",
+        });
+      }
+      req.body[field] = normalized;
+    }
+
+    const digest = createHash("sha256")
+      .update(normalized || getSubject(req, field))
+      .digest("hex");
     const key = `security:auth-limit:${namespace}:${digest}`;
 
     let result = await incrementFixedWindowCounter(key, windowSeconds);
@@ -80,6 +104,7 @@ export const passwordResetRequestRateLimit = createAttemptLimiter({
   field: "email",
   limit: 3,
   windowSeconds: 60 * 60,
+  validateEmail: true,
 });
 
 export const passwordResetCompletionRateLimit = createAttemptLimiter({
