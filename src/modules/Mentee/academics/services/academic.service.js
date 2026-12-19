@@ -155,21 +155,9 @@ const normaliseAcademicMarks = (subject) => {
 
   const ese = nullableNumber(subject.ese);
 
-  const suppliedTotal = nullableNumber(subject.totalMarksObtained);
-
-  const calculatedTotal = [cia1, mse, cia3, ese]
-    .filter((value) => value !== null)
-    .reduce((total, value) => total + Number(value), 0);
-
-  const hasComponentMarks = [cia1, mse, cia3, ese].some(
-    (value) => value !== null,
-  );
-
-  // Total is always the sum of the components when any are
-  // entered, so it cannot drift from them.
-  const totalMarksObtained = hasComponentMarks
-    ? calculatedTotal
-    : suppliedTotal;
+  // Total is entered manually by the student; it is never
+  // derived from the component marks.
+  const totalMarksObtained = nullableNumber(subject.totalMarksObtained);
 
   const grade = subject.grade
     ? String(subject.grade).trim().toUpperCase()
