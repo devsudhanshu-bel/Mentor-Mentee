@@ -4,7 +4,6 @@ import {
   MARK_LIMITS,
   MAX_SUBJECT_CREDITS,
   MAX_SUBJECT_MAXIMUM_MARKS,
-  calculateTotalMarks,
   validateSubjectMarks,
 } from "../../constants/academicLimits";
 
@@ -56,20 +55,11 @@ const SubjectEntryForm = ({
       previous.map((item, index) => {
         if (index !== currentSubject) return item;
 
-        const next = { ...item, [field]: value };
-
-        // Keep Total in sync with the component marks.
-        if (field in MARK_LIMITS) {
-          const total = calculateTotalMarks(next);
-          next.totalMarks = total === null ? "" : String(total);
-        }
-
-        return next;
+        // Every value is typed by the student; nothing is auto-calculated.
+        return { ...item, [field]: value };
       }),
     );
   };
-
-  const totalIsCalculated = calculateTotalMarks(subject) !== null;
 
   const isLastSubject = currentSubject === subjectCount - 1;
 
@@ -403,16 +393,9 @@ const SubjectEntryForm = ({
             min="0"
             value={subject.totalMarks}
             onChange={(e) => updateField("totalMarks", e.target.value)}
-            readOnly={totalIsCalculated}
-            aria-describedby="total-marks-hint"
             placeholder="Marks Obtained"
-            className={`${inputClass} ${totalIsCalculated ? "bg-slate-50" : ""}`}
+            className={inputClass}
           />
-          <p id="total-marks-hint" className="mt-1 text-[11px] text-slate-400">
-            {totalIsCalculated
-              ? "Calculated from CIA 1, MSE, CIA 3 and ESE."
-              : "Enter the component marks, or the total if you only have that."}
-          </p>
         </div>
 
         {/* ===================================================

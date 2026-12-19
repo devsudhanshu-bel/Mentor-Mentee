@@ -79,22 +79,23 @@ const Research = () => {
 
         <main className="w-full min-w-0 flex-1 p-3 sm:p-5 lg:p-6">
           <div className="mb-4 min-w-0 sm:mb-6">
-            <ResearchBanner />
+            <h1 className="mb-3 text-xl font-bold text-slate-900 sm:hidden">Research</h1>
+          <ResearchBanner />
           </div>
 
           <div className="mb-4 min-w-0 sm:mb-6">
             <ResearchStats key={refreshKey} />
           </div>
 
-          <div className="grid min-w-0 grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-12 lg:gap-6">
-            <div className="min-w-0 lg:col-span-8">
+          <div className="grid min-w-0 grid-cols-1 items-start gap-4 sm:gap-5 xl:grid-cols-12 lg:gap-6">
+            <div className="min-w-0 xl:col-span-8">
               <ResearchWorkList
                 key={refreshKey}
                 onEditResearch={handleEditResearch}
               />
             </div>
 
-            <div className="flex min-w-0 flex-col gap-4 sm:gap-5 lg:col-span-4 lg:gap-6">
+            <div className="flex min-w-0 flex-col gap-4 sm:gap-5 xl:col-span-4 lg:gap-6">
               <UploadResearchCard
                 onUploadClick={() => setIsUploadModalOpen(true)}
               />

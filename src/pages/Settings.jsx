@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import Sidebar from "../components/layouts/Sidebar";
 import Header from "../components/layouts/Header";
 
+import FontSizeSettings from "../components/common/FontSizeSettings";
 import SettingsBanner from "../components/Settings/SettingsBanner";
 import SettingsSidebar from "../components/Settings/SettingsSidebar";
 
@@ -27,12 +28,13 @@ const Settings = () => {
           {/* Banner */}
           <div className="mb-3">
             <SettingsBanner />
+            <div className="mt-3"><FontSizeSettings /></div>
           </div>
 
           {/* Settings Content */}
-          <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-12">
+          <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-12">
             {/* Left Sidebar */}
-            <div className="min-w-0 lg:col-span-3">
+            <div className="min-w-0 xl:col-span-3">
               <SettingsSidebar
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
@@ -40,7 +42,7 @@ const Settings = () => {
             </div>
 
             {/* Right Content */}
-            <div className="min-w-0 lg:col-span-9">
+            <div className="min-w-0 xl:col-span-9">
               {activeTab === "profile" && <ProfileSettings />}
               {activeTab === "account" && <AccountSettings />}
             </div>

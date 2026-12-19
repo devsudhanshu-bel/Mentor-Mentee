@@ -23,7 +23,7 @@ const AccountSettingsCard = () => {
       </div>
 
       {/* Language */}
-      <div className="flex items-center justify-between py-3 border-b border-slate-100">
+      <div className="flex flex-wrap items-center justify-between gap-3 py-3 border-b border-slate-100">
 
         <div className="flex items-center gap-3">
 
@@ -48,7 +48,7 @@ const AccountSettingsCard = () => {
 
         </div>
 
-        <select className="w-44 h-9 rounded-md border border-slate-300 px-2.5 text-xs outline-none focus:border-blue-500">
+        <select className="w-full sm:w-44 h-11 min-w-0 rounded-md border border-slate-300 px-2.5 text-xs outline-none focus:border-blue-500">
           <option>English</option>
           <option>Hindi</option>
           <option>Kannada</option>
@@ -57,7 +57,7 @@ const AccountSettingsCard = () => {
       </div>
 
       {/* Timezone */}
-      <div className="flex items-center justify-between py-3 border-b border-slate-100">
+      <div className="flex flex-wrap items-center justify-between gap-3 py-3 border-b border-slate-100">
 
         <div className="flex items-center gap-3">
 
@@ -82,7 +82,7 @@ const AccountSettingsCard = () => {
 
         </div>
 
-        <select className="w-44 h-9 rounded-md border border-slate-300 px-2.5 text-xs outline-none focus:border-blue-500">
+        <select className="w-full sm:w-44 h-11 min-w-0 rounded-md border border-slate-300 px-2.5 text-xs outline-none focus:border-blue-500">
           <option>(GMT+05:30) Asia/Kolkata</option>
           <option>(GMT+00:00) UTC</option>
           <option>(GMT-05:00) New York</option>
@@ -91,7 +91,7 @@ const AccountSettingsCard = () => {
       </div>
 
       {/* Date Format */}
-      <div className="flex items-center justify-between py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 py-3">
 
         <div className="flex items-center gap-3">
 
@@ -116,7 +116,7 @@ const AccountSettingsCard = () => {
 
         </div>
 
-        <select className="w-44 h-9 rounded-md border border-slate-300 px-2.5 text-xs outline-none focus:border-blue-500">
+        <select className="w-full sm:w-44 h-11 min-w-0 rounded-md border border-slate-300 px-2.5 text-xs outline-none focus:border-blue-500">
           <option>DD MMM YYYY</option>
           <option>DD/MM/YYYY</option>
           <option>MM/DD/YYYY</option>

@@ -120,7 +120,7 @@ export default function FontSizeSettings({ compact = false, initializerOnly = fa
           title="Change application font size"
           value={fontSize}
           onChange={handleChange}
-          className={`appearance-none rounded-lg border border-slate-200 bg-white text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 ${compact ? "h-9 max-w-[105px] py-0 pl-2 pr-7 text-xs sm:max-w-[120px] sm:text-sm" : "h-10 pl-3 pr-8 text-sm"}`}
+          className={`appearance-none rounded-lg border border-slate-200 bg-white text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 ${compact ? "h-11 max-w-[105px] py-0 pl-2 pr-7 text-xs sm:max-w-[120px] sm:text-sm" : "h-11 pl-3 pr-8 text-sm"}`}
         >
           <option value="small">Small</option>
           <option value="medium">Medium</option>

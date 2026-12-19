@@ -398,7 +398,8 @@ const Documents = () => {
           ================================================= */}
 
           <div className="mb-3 w-full min-w-0">
-            <DocumentsBanner />
+            <h1 className="mb-3 text-xl font-bold text-slate-900 sm:hidden">Documents</h1>
+          <DocumentsBanner />
           </div>
 
           {/* =================================================

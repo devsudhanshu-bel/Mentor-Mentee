@@ -536,9 +536,9 @@ const Sidebar = () => {
         className={`
           fixed bottom-0 left-0 top-0
           z-[80]
-          flex w-[290px] max-w-[85vw]
+          flex w-[290px] max-w-[85vw] max-h-[100dvh]
           flex-col
-          overflow-hidden
+          overflow-y-auto overscroll-contain
           border-r border-gray-200
           bg-white shadow-2xl
           transition-transform duration-300 ease-in-out
@@ -546,7 +546,7 @@ const Sidebar = () => {
 
           ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
         `}>
-        {renderLogo(true)}
+        <div className="shrink-0">{renderLogo(true)}</div>
 
         {/* NAVIGATION AND PROFILE */}
 

@@ -36,6 +36,7 @@ const Certificates = lazy(() => import("./pages/Certificates"));
 const Documents = lazy(() => import("./pages/Documents"));
 const Settings = lazy(() => import("./pages/Settings"));
 const StudentProjects = lazy(() => import("./pages/StudentProjects"));
+const PortalSyncReceiver = lazy(() => import("./pages/PortalSyncReceiver"));
 
 /* ========================= MENTOR ========================= */
 
@@ -118,6 +119,9 @@ function App() {
         />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/register" element={<Register />} />
+
+        {/* Opened by the portal-sync bookmark; needs no login (relays to the open app tab). */}
+        <Route path="/portal-sync/receive" element={<PortalSyncReceiver />} />
 
         {/* ========================= CHANGE PASSWORD ========================= */}
 

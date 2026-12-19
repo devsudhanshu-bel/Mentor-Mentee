@@ -411,7 +411,7 @@ const UploadCertificateModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm px-4 py-6"
+      data-student-dialog className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm px-4 py-6"
       onMouseDown={(event) => {
         if (
           event.target === event.currentTarget &&
@@ -422,7 +422,7 @@ const UploadCertificateModal = ({
       }}
     >
 
-      <div className="w-full max-w-2xl max-h-[95vh] bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden flex flex-col">
+      <div role="dialog" aria-modal="true" aria-label="Upload certificate" className="w-full max-w-2xl max-h-[calc(100dvh-2rem)] bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden flex flex-col">
 
         {/* HEADER */}
 
@@ -440,7 +440,7 @@ const UploadCertificateModal = ({
 
           </div>
 
-          <button
+          <button aria-label="Close dialog"
             type="button"
             onClick={handleClose}
             disabled={loading}
@@ -692,11 +692,11 @@ const UploadCertificateModal = ({
 
           {/* CANCEL */}
 
-          <button
+          <button aria-label="Close dialog"
             type="button"
             onClick={handleClose}
             disabled={loading}
-            className="h-10 px-4 rounded-md border border-slate-300 text-sm font-medium hover:bg-slate-50 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="min-h-11 px-4 rounded-md border border-slate-300 text-sm font-medium hover:bg-slate-50 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Cancel
           </button>
@@ -707,7 +707,7 @@ const UploadCertificateModal = ({
             type="button"
             onClick={handleUpload}
             disabled={loading}
-            className="h-10 px-5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium flex items-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
+            className="min-h-11 px-5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium flex items-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
           >
 
             {loading ? (

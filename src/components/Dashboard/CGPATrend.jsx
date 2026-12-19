@@ -44,7 +44,7 @@ const CGPATrend = ({ dashboardData, loading = false }) => {
           semesterNumber < 1 ||
           !Number.isFinite(sgpa) ||
           sgpa < 0 ||
-          sgpa > 10
+          sgpa > 4
         ) {
           return null;
         }
@@ -143,8 +143,8 @@ const CGPATrend = ({ dashboardData, loading = false }) => {
               />
 
               <YAxis
-                domain={[0, 10]}
-                ticks={[0, 3, 6, 9, 10]}
+                domain={[0, 4]} allowDataOverflow
+                ticks={[0, 1, 2, 3, 4]}
                 axisLine={false}
                 tickLine={false}
                 tick={{

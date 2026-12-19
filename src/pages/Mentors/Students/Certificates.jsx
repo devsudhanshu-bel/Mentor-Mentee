@@ -420,6 +420,7 @@ const Certificates = ({ studentId: studentIdProp }) => {
           body: JSON.stringify({
             status,
             mentorRemark: remark,
+            expectedUpdatedAt: reviewActivity?.updatedAt || undefined,
           }),
         }
       );
@@ -435,6 +436,11 @@ const Certificates = ({ studentId: studentIdProp }) => {
 
       await loadCertificates();
     } catch (requestError) {
+      if (requestError.status === 409) {
+        setReviewActivity(null);
+        await loadCertificates();
+      }
+
       setError(
         requestError.message ||
           "Unable to submit the certificate review."

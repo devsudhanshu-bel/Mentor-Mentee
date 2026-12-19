@@ -328,7 +328,7 @@ const PersonalInformationCard = () => {
   name="fullName"
   value={profileData.fullName || ""}
   readOnly
-  className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none bg-slate-100 text-slate-500 cursor-not-allowed"
+  className="w-full min-h-11 rounded-lg border border-slate-200 px-3 text-[13px] outline-none bg-slate-100 text-slate-500 cursor-not-allowed"
 />
             </div>
 
@@ -344,7 +344,7 @@ const PersonalInformationCard = () => {
   name="registerNumber"
   value={profileData.registerNumber || ""}
   readOnly
-  className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none bg-slate-100 text-slate-500 cursor-not-allowed"
+  className="w-full min-h-11 rounded-lg border border-slate-200 px-3 text-[13px] outline-none bg-slate-100 text-slate-500 cursor-not-allowed"
 />
             </div>
 
@@ -375,7 +375,7 @@ const PersonalInformationCard = () => {
                     const today = new Date();
                     return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
                   })()}
-                  className={`w-full h-9 rounded-lg border pl-9 pr-3 text-[13px] outline-none disabled:bg-slate-50 ${errors.dateOfBirth ? "border-red-500" : "border-slate-200"}`}
+                  className={`w-full min-h-11 rounded-lg border pl-9 pr-3 text-[13px] outline-none disabled:bg-slate-50 ${errors.dateOfBirth ? "border-red-500" : "border-slate-200"}`}
                 />
               </div>
               {errors.dateOfBirth && (
@@ -396,7 +396,7 @@ const PersonalInformationCard = () => {
                 value={profileData.admissionNumber || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none disabled:bg-slate-50"
+                className="w-full min-h-11 rounded-lg border border-slate-200 px-3 text-[13px] outline-none disabled:bg-slate-50"
               />
             </div>
 
@@ -412,7 +412,7 @@ const PersonalInformationCard = () => {
                 value={profileData.gender || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className={`w-full h-9 rounded-lg border px-3 text-[13px] disabled:bg-slate-50 ${errors.gender ? "border-red-500" : "border-slate-200"}`}
+                className={`w-full min-h-11 rounded-lg border px-3 text-[13px] disabled:bg-slate-50 ${errors.gender ? "border-red-500" : "border-slate-200"}`}
               >
                 <option value="">Select Gender</option>
                 <option value="MALE">Male</option>
@@ -436,7 +436,7 @@ const PersonalInformationCard = () => {
                 value={profileData.programme || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none disabled:bg-slate-50"
+                className="w-full min-h-11 rounded-lg border border-slate-200 px-3 text-[13px] outline-none disabled:bg-slate-50"
               >
                <option value="CSE AIML">CSE AIML</option>
                 <option value="AIML">AIML</option>
@@ -456,7 +456,7 @@ const PersonalInformationCard = () => {
                 value={profileData.bloodGroup || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] disabled:bg-slate-50"
+                className="w-full min-h-11 rounded-lg border border-slate-200 px-3 text-[13px] disabled:bg-slate-50"
               >
                 <option value="">Select Blood Group</option>
                 <option value="O_POSITIVE">O+</option>
@@ -481,7 +481,7 @@ const PersonalInformationCard = () => {
                 name="semester"
                 value={profileData.semester || ""}
                 disabled
-                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] bg-slate-100 text-slate-500"
+                className="w-full min-h-11 rounded-lg border border-slate-200 px-3 text-[13px] bg-slate-100 text-slate-500"
               >
                 <option value="">Select Semester</option>
 
@@ -505,7 +505,7 @@ const PersonalInformationCard = () => {
                 value={profileData.nationality || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none disabled:bg-slate-50"
+                className="w-full min-h-11 rounded-lg border border-slate-200 px-3 text-[13px] outline-none disabled:bg-slate-50"
               >
                 <option value="">Select Nationality</option>
                 {profileData.nationality &&
@@ -534,7 +534,7 @@ const PersonalInformationCard = () => {
                 value={profileData.section || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] disabled:bg-slate-50"
+                className="w-full min-h-11 rounded-lg border border-slate-200 px-3 text-[13px] disabled:bg-slate-50"
               >
                 <option value="">Select Section</option>
                 <option value="A">A</option>
@@ -557,7 +557,7 @@ const PersonalInformationCard = () => {
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
                 maxLength={30}
-                className={`w-full h-9 rounded-lg border px-3 text-[13px] outline-none disabled:bg-slate-50 ${errors.religion ? "border-red-500" : "border-slate-200"}`}
+                className={`w-full min-h-11 rounded-lg border px-3 text-[13px] outline-none disabled:bg-slate-50 ${errors.religion ? "border-red-500" : "border-slate-200"}`}
               />
               {errors.religion && (
                 <p className="mt-1 text-[11px] text-red-600">{errors.religion}</p>
@@ -576,7 +576,7 @@ const PersonalInformationCard = () => {
                 value={profileData.studentType || ""}
                 onChange={handleChange}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] disabled:bg-slate-50"
+                className="w-full min-h-11 rounded-lg border border-slate-200 px-3 text-[13px] disabled:bg-slate-50"
               >
                 <option value="">Select Student Type</option>
                 <option value="DAY_SCHOLAR">Day Scholar</option>
@@ -604,7 +604,7 @@ const PersonalInformationCard = () => {
                   }));
                 }}
                 disabled={profileExists && !isEditing}
-                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-[13px] outline-none disabled:bg-slate-50"
+                className="w-full min-h-11 rounded-lg border border-slate-200 px-3 text-[13px] outline-none disabled:bg-slate-50"
               >
                 <option value="">Select Department</option>
                 {departments.map((department) => (
@@ -624,14 +624,14 @@ const PersonalInformationCard = () => {
               <div className="flex items-center gap-3">
                 {profileExists ? (
                   isEditing ? (
-                    <button
+                    <><button type="button" onClick={() => { setIsEditing(false); setSaveError(""); fetchProfile(); }} className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm text-slate-700 hover:bg-slate-50">Cancel</button><button
                       type="button"
                       onClick={handleSave}
                       className="
                         flex
                         items-center
                         gap-2
-                        h-9
+                        min-h-11
                         px-5
                         rounded-lg
                         bg-gradient-to-r
@@ -648,7 +648,7 @@ const PersonalInformationCard = () => {
                       <Save size={15} />
 
                       <span>Save Changes</span>
-                    </button>
+                    </button></>
                   ) : (
                     <button
                       type="button"
@@ -657,7 +657,7 @@ const PersonalInformationCard = () => {
                         flex
                         items-center
                         gap-2
-                        h-9
+                        min-h-11
                         px-5
                         rounded-lg
                         bg-gradient-to-r
@@ -684,7 +684,7 @@ const PersonalInformationCard = () => {
                       flex
                       items-center
                       gap-2
-                      h-9
+                      min-h-11
                       px-5
                       rounded-lg
                       bg-gradient-to-r

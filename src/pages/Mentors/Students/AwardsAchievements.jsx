@@ -133,13 +133,15 @@ async function apiRequest(url, options = {}) {
 
     return response.data;
   } catch (error) {
-    throw new Error(
+    const requestError = new Error(
       error.response?.data?.message ||
         error.response?.data?.error ||
         error.message ||
         "The request failed.",
       { cause: error }
     );
+    requestError.status = error.response?.status;
+    throw requestError;
   }
 }
 
@@ -650,6 +652,7 @@ const AwardsAchievements = ({
           body: {
             status,
             mentorRemark: remark,
+            expectedUpdatedAt: reviewAchievement?.updatedAt || undefined,
           },
         }
       );
@@ -665,6 +668,11 @@ const AwardsAchievements = ({
 
       await loadAchievements();
     } catch (requestError) {
+      if (requestError.status === 409) {
+        setReviewAchievement(null);
+        await loadAchievements();
+      }
+
       setError(
         requestError.message ||
           "Unable to submit the achievement review."

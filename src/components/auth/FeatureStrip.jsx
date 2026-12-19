@@ -33,7 +33,7 @@ const FeatureStrip = ({ tablet = false }) => {
   return (
     <div className={`w-full ${tablet ? "px-3 pb-3" : "px-5 pb-6 xl:px-8"}`}>
       <div className="overflow-hidden rounded-[22px] border border-white/80 bg-white/95 shadow-xl">
-        <div className={tablet ? "grid grid-cols-2" : "grid grid-cols-2 sm:grid-cols-4"}>
+        <div className={tablet ? "grid grid-cols-2" : "grid grid-cols-2 xl:grid-cols-4"}>
           {features.map((feature, index) => {
             const Icon = feature.icon;
 
@@ -64,9 +64,9 @@ const FeatureStrip = ({ tablet = false }) => {
               <div
                 key={feature.title}
                 className={`flex flex-col items-center px-3 py-4 text-center sm:px-5 sm:py-6 ${
-                  index % 2 === 0 ? "border-r border-slate-200 sm:border-r-0" : ""
-                } ${index < 2 ? "border-b border-slate-200 sm:border-b-0" : ""} ${
-                  index !== features.length - 1 ? "sm:border-r sm:border-slate-200" : ""
+                  index % 2 === 0 ? "border-r border-slate-200 xl:border-r-0" : ""
+                } ${index < 2 ? "border-b border-slate-200 xl:border-b-0" : ""} ${
+                  index !== features.length - 1 ? "xl:border-r xl:border-slate-200" : ""
                 }`}
               >
                 <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 sm:mb-4 sm:h-12 sm:w-12">

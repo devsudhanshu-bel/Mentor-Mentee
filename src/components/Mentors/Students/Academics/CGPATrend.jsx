@@ -11,10 +11,10 @@ import {
 import { ChevronDown } from "lucide-react";
 
 const data = [
-  { semester: "Semester I", cgpa: 7.61 },
-  { semester: "Semester II", cgpa: 8.14 },
-  { semester: "Semester III", cgpa: 8.45 },
-  { semester: "Semester IV", cgpa: 8.72 },
+  { semester: "Semester I", cgpa: 3.04 },
+  { semester: "Semester II", cgpa: 3.26 },
+  { semester: "Semester III", cgpa: 3.38 },
+  { semester: "Semester IV", cgpa: 3.49 },
 ];
 
 const CGPATrend = () => {
@@ -60,7 +60,7 @@ const CGPATrend = () => {
             />
 
             <YAxis
-              domain={[0, 10]}
+              domain={[0, 4]} allowDataOverflow
               tick={{
                 fontSize: 10,
                 fill: "#64748B",

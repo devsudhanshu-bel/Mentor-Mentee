@@ -112,7 +112,7 @@ const AcademicBanner = ({
   };
 
   // =========================================================
-  // CGPA / 10
+  // CGPA on a 4-point scale
   // =========================================================
 
   const cgpa = useMemo(() => {
@@ -265,13 +265,13 @@ const AcademicBanner = ({
   const academicStanding =
     cgpa === null
       ? "Not Available"
-      : cgpa >= 8.75
+      : cgpa >= 3.5
         ? "Excellent"
-        : cgpa >= 7.5
+        : cgpa >= 3
           ? "Very Good"
-          : cgpa >= 6.25
+          : cgpa >= 2.5
             ? "Good"
-            : cgpa >= 5
+            : cgpa >= 2
               ? "Satisfactory"
               : "Needs Improvement";
 
@@ -891,7 +891,7 @@ const AcademicBanner = ({
       pdf.text(`Total Credits: ${totalSemesterCredits}`, 85, y + 18);
 
       pdf.text(
-        `SGPA: ${semesterSGPA !== null ? semesterSGPA.toFixed(2) : "--"} / 10`,
+        `SGPA: ${semesterSGPA !== null ? semesterSGPA.toFixed(2) : "--"} / 4`,
         150,
         y + 18,
       );
@@ -899,7 +899,7 @@ const AcademicBanner = ({
       // Row 2 — CGPA
       pdf.setFont("times", "bold");
 
-      pdf.text(`CGPA: ${displayedCGPA} / 10`, 22, y + 25);
+      pdf.text(`CGPA: ${displayedCGPA} / 4`, 22, y + 25);
 
       for (let page = 1; page <= pdf.getNumberOfPages(); page += 1) {
         pdf.setPage(page);
@@ -962,7 +962,7 @@ const AcademicBanner = ({
                 <span>Semester {currentSemesterLabel}</span>
               </div>
 
-              <div className="mt-5 grid grid-cols-2 gap-4 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-3">
+              <div className="mt-5 grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-3">
                 {/* CGPA */}
                 <div className="flex items-start gap-2 min-w-0">
                   <GraduationCap size={16} className="text-blue-600 mt-0.5 shrink-0" />
@@ -975,7 +975,7 @@ const AcademicBanner = ({
                         {displayedCGPA}
                       </span>
 
-                      <span className="text-[12px] text-slate-500">/10</span>
+                      <span className="text-[12px] text-slate-500">/4</span>
                     </div>
                   </div>
                 </div>
@@ -1041,7 +1041,7 @@ const AcademicBanner = ({
               <button
                 type="button"
                 onClick={handleDownloadTranscript}
-                className="w-full flex items-center justify-between text-slate-700 hover:text-blue-600 transition"
+                className="min-h-11 w-full flex items-center justify-between text-slate-700 hover:text-blue-600 transition"
               >
                 <div className="flex items-center gap-2.5">
                   <Download size={15} />
@@ -1056,7 +1056,7 @@ const AcademicBanner = ({
               <button
                 type="button"
                 onClick={() => setShowBacklogModal(true)}
-                className="w-full flex items-center justify-between text-slate-700 hover:text-blue-600 transition"
+                className="min-h-11 w-full flex items-center justify-between text-slate-700 hover:text-blue-600 transition"
               >
                 <div className="flex items-center gap-2.5">
                   <AlertCircle size={15} />
@@ -1071,7 +1071,7 @@ const AcademicBanner = ({
               <button
                 type="button"
                 onClick={() => setShowClearedBacklogModal(true)}
-                className="w-full flex items-center justify-between text-slate-700 hover:text-green-600 transition"
+                className="min-h-11 w-full flex items-center justify-between text-slate-700 hover:text-green-600 transition"
               >
                 <div className="flex items-center gap-2.5">
                   <CheckCircle2 size={15} className="text-green-600" />

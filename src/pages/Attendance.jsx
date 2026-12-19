@@ -10,6 +10,7 @@ import AttendanceStatistics from "../components/Attendance/AttendanceStatistics"
 import AttendanceCategory from "../components/Attendance/AttendanceCategory";
 import SubjectAttendance from "../components/Attendance/SubjectAttendance";
 import AttendanceEntryModal from "../components/Attendance/AttendanceEntryModal";
+import { PortalSyncButton } from "../components/common/PortalSync";
 
 import {
   getSemesterAttendance,
@@ -447,6 +448,7 @@ const Attendance = () => {
               PAGE TITLE
           ================================================== */}
 
+          <div className="flex min-w-0 items-start justify-between gap-3">
           <div className="min-w-0">
             <h1
               className="
@@ -474,11 +476,24 @@ const Attendance = () => {
             </p>
           </div>
 
+            <PortalSyncButton
+              type="attendance"
+              onSynced={(result) => {
+                const semester =
+                  result?.saved?.find((item) => item.semester === selectedSemester)?.semester ??
+                  result?.saved?.[0]?.semester ??
+                  selectedSemester;
+                setSelectedSemester(semester);
+                loadAttendance(semester, false).catch(() => {});
+              }}
+            />
+          </div>
+
           {/* ==================================================
               OVERVIEW CARDS
           ================================================== */}
 
-          <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-3">
 
             {/* Overall */}
 
@@ -500,7 +515,7 @@ const Attendance = () => {
 
             {/* Category */}
 
-            <div className="min-w-0 md:col-span-2 xl:col-span-1">
+            <div className="min-w-0 xl:col-span-1">
               <AttendanceCategory
                 selectedSemester={selectedSemester}
                 attendanceData={attendanceData}

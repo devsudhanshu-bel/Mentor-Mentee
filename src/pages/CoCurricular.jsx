@@ -106,7 +106,8 @@ const CoCurricular = () => {
           {/* BANNER */}
 
           <div className="mb-3 min-w-0">
-            <CoCurricularBanner />
+            <h1 className="mb-3 text-xl font-bold text-slate-900 sm:hidden">Co-Curricular</h1>
+          <CoCurricularBanner />
           </div>
 
           {/* STATS */}

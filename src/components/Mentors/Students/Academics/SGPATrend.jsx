@@ -113,7 +113,7 @@ const CustomTooltip = ({ active, payload }) => {
       </p>
 
       <p className="mt-1 text-sm font-bold text-[#0B63F6]">
-        SGPA: {item.sgpa.toFixed(2)} / 10
+        SGPA: {item.sgpa.toFixed(2)} / 4
       </p>
     </div>
   );
@@ -121,7 +121,7 @@ const CustomTooltip = ({ active, payload }) => {
 
 const SGPATrend = ({
   academicData = null,
-  maxSGPA = 10,
+  maxSGPA = 4,
   loading = false,
   error = "",
 }) => {
@@ -130,7 +130,7 @@ const SGPATrend = ({
     academicData?.data?.semesters ??
     [];
 
-  const scale = maxSGPA === 4 ? 4 : 10;
+  const scale = maxSGPA;
 
   const data = useMemo(() => {
     if (!Array.isArray(semesters)) {
@@ -239,7 +239,7 @@ const SGPATrend = ({
               />
 
               <YAxis
-                domain={[0, scale]}
+                domain={[0, scale]} allowDataOverflow
                 ticks={ticks}
                 allowDecimals={false}
                 tick={{

@@ -273,7 +273,7 @@ const EditCoCurricularModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto bg-black/40 p-2 backdrop-blur-sm sm:p-4"
+      data-student-dialog className="fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto bg-black/40 p-2 backdrop-blur-sm sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           handleClose();
@@ -284,7 +284,7 @@ const EditCoCurricularModal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-cocurricular-title"
-        className="my-auto flex max-h-[96dvh] w-full max-w-lg min-w-0 flex-col overflow-hidden rounded-xl bg-white shadow-2xl sm:max-h-[90vh]"
+        className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg min-w-0 flex-col overflow-hidden rounded-xl bg-white shadow-2xl sm:max-h-[90dvh]"
       >
         {/* HEADER */}
 
@@ -481,7 +481,7 @@ const EditCoCurricularModal = ({
           {/* FOOTER */}
 
           <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:flex-row sm:justify-end sm:px-5 sm:py-4">
-            <button
+            <button aria-label="Close dialog"
               type="button"
               onClick={handleClose}
               disabled={isSaving}

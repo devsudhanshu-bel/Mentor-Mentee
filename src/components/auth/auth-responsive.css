@@ -1,0 +1,106 @@
+
+[data-auth-login] [data-login-card] button:not([type="submit"]),
+[data-auth-register] button {
+  min-height: 44px;
+}
+[data-auth-login] [data-login-options] label {
+  min-height: 44px;
+}
+[data-auth-login] [data-login-card] [data-login-field] > div:first-of-type {
+  padding-right: 2px;
+}
+@media (max-width: 1023px) and (max-height: 650px) {
+  [data-auth-login] [data-auth-mobile] {
+    padding-top: 8px;
+    padding-bottom: 12px;
+  }
+  [data-auth-login] [data-auth-mobile] > img {
+    width: min(55vw, 180px);
+    margin-bottom: 8px;
+  }
+  [data-auth-login] [data-login-card] {
+    padding: 12px 16px;
+  }
+  [data-auth-login] [data-login-heading] {
+    margin-bottom: 8px;
+  }
+  [data-auth-login] [data-login-icon] {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 4px;
+  }
+  [data-auth-login] [data-login-icon] svg {
+    width: 22px;
+    height: 22px;
+  }
+  [data-auth-login] [data-login-field] {
+    margin-bottom: 6px;
+  }
+  [data-auth-login] [data-login-field] > label {
+    margin-bottom: 3px;
+  }
+  [data-auth-login] [data-login-options] {
+    margin-bottom: 4px;
+    gap: 4px;
+  }
+}
+@media (min-width: 1024px) and (max-height: 800px) {
+  [data-auth-register] .relative.flex.min-h-full {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  [data-auth-register] .relative.z-10.w-full.max-w-md {
+    padding: 16px 24px;
+  }
+  [data-auth-register] .relative.z-10.w-full.max-w-md > div:first-child {
+    margin-bottom: 12px;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 800px) {
+  [data-auth-register] {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  [data-auth-register] > div {
+    min-height: 0;
+  }
+  [data-auth-register] > div:first-child {
+    overflow: hidden;
+  }
+  [data-auth-register] > div:last-child {
+    overflow-y: auto;
+    justify-content: flex-start;
+    padding-block: 8px;
+  }
+  [data-auth-register] [data-register-card] {
+    margin-block: auto;
+    padding: 16px 24px;
+  }
+  [data-register-card] > div:first-child {
+    margin-bottom: 12px;
+  }
+  [data-register-card] > div:first-child > div:first-child {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 6px;
+  }
+  [data-register-card] > div:first-child > div:first-child svg {
+    width: 24px;
+    height: 24px;
+  }
+  [data-register-card] form > div {
+    margin-bottom: 12px;
+  }
+  [data-register-card] form p {
+    line-height: 1.4;
+  }
+  [data-register-card] > div:nth-of-type(2) {
+    margin-block: 10px;
+  }
+  [data-register-card] > div:last-child {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+}

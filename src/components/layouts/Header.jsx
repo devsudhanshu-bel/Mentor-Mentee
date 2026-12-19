@@ -1,3 +1,4 @@
+import "./student-responsive.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useNavigate } from "react-router-dom";
@@ -30,7 +31,7 @@ import {
 import defaultProfile from "../../assets/profile.jpg";
 import logo from "../../assets/logo.png";
 import api from "../../api/axios";
-import FontSizeSettings from "../common/FontSizeSettings";
+
 import HeaderProgressPill from "../common/HeaderProgressPill";
 import { logout } from "../../api/auth.api";
 import { getDocumentsDashboard } from "../../api/document.api";
@@ -601,9 +602,9 @@ const Header = () => {
   // ========================================================
 
   return (
-    <header
-      className="
-        sticky top-0 z-40
+    <header data-student-header
+      className={`
+        sticky top-0 ${mobileSearchOpen ? "z-[60]" : "z-40"}
         flex
         h-20 sm:h-24 lg:h-28
         w-full
@@ -619,7 +620,7 @@ const Header = () => {
         lg:gap-4
         lg:px-6
         2xl:px-8
-      ">
+      `}>
       {/* DOCKED MOBILE HAMBURGER */}
 
       <button
@@ -628,7 +629,7 @@ const Header = () => {
           window.dispatchEvent(new CustomEvent("open-student-mobile-sidebar"))
         }
         aria-label="Open navigation menu"
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-blue-50 hover:text-blue-600 active:scale-95 lg:hidden">
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-blue-50 hover:text-blue-600 active:scale-95 lg:hidden">
         <Menu size={21} />
       </button>
 
@@ -636,7 +637,7 @@ const Header = () => {
 
       <div
         ref={searchContainerRef}
-        className="relative flex min-w-0 flex-1 items-center justify-end sm:justify-start">
+        className="relative flex min-w-0 flex-1 items-center justify-end min-[1280px]:justify-start">
         {!mobileSearchOpen && (
           <button
             type="button"
@@ -648,7 +649,7 @@ const Header = () => {
               setProfileOpen(false);
               window.setTimeout(() => searchRef.current?.focus(), 0);
             }}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 hover:text-blue-600 sm:hidden">
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 hover:text-blue-600 min-[1280px]:hidden">
             <Search size={20} />
           </button>
         )}
@@ -656,9 +657,9 @@ const Header = () => {
         <div
           className={`${
             mobileSearchOpen
-              ? "fixed inset-x-0 top-0 z-50 flex h-16 items-center gap-2 border-b border-slate-200 bg-white px-3"
-              : "hidden sm:block"
-          } relative w-full sm:max-w-md lg:max-w-lg`}>
+              ? "fixed inset-x-0 lg:left-[290px] top-0 z-50 flex h-20 sm:h-24 lg:h-28 items-center gap-2 border-b border-slate-200 bg-white px-3"
+              : "relative hidden min-[1280px]:block"
+          } ${mobileSearchOpen ? "w-auto" : "w-full max-w-lg"}`}>
           <div className="relative flex-1">
             <Search
               size={18}
@@ -673,7 +674,9 @@ const Header = () => {
 
             <input
               ref={searchRef}
-              type="search"
+              type="text"
+              inputMode="search"
+              role="searchbox"
               value={searchTerm}
               placeholder="Search pages, certificates, documents..."
               aria-label="Search student pages and documents"
@@ -717,7 +720,7 @@ const Header = () => {
               "
             />
 
-            {searchTerm && (
+            {searchTerm && !mobileSearchOpen && (
               <button
                 type="button"
                 onClick={clearSearch}
@@ -736,7 +739,7 @@ const Header = () => {
                 setSearchOpen(false);
               }}
               aria-label="Close search"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 sm:hidden">
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 min-[1280px]:hidden">
               <X size={20} />
             </button>
           )}
@@ -747,7 +750,7 @@ const Header = () => {
         {searchOpen && normalizedQuery && (
           <div
             id="student-header-search-results"
-            className="fixed left-3 right-3 top-[68px] z-50 max-h-[min(72vh,560px)] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70 sm:absolute sm:left-0 sm:right-auto sm:top-full sm:mt-3 sm:w-full sm:min-w-[300px] sm:max-w-lg">
+            className="fixed left-3 lg:left-[302px] right-3 top-[84px] sm:top-[100px] lg:top-[116px] z-50 max-h-[min(72vh,560px)] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70 min-[1280px]:absolute min-[1280px]:left-0 min-[1280px]:right-auto min-[1280px]:top-full min-[1280px]:mt-3 min-[1280px]:w-full min-[1280px]:min-w-[300px] min-[1280px]:max-w-lg">
             <div className="border-b border-slate-100 bg-slate-50/80 px-4 py-3">
               <p className="text-xs font-semibold text-slate-700">
                 Search results
@@ -911,9 +914,7 @@ const Header = () => {
       ">
         <HeaderProgressPill />
 
-        <div className="hidden sm:block">
-          <FontSizeSettings compact />
-        </div>
+        
 
         <div ref={notificationsRef} className="relative shrink-0">
           <button
@@ -925,8 +926,7 @@ const Header = () => {
             className="
               relative
               flex
-              h-9 w-9
-              sm:h-10 sm:w-10
+              h-11 w-11
               shrink-0
               items-center
               justify-center
@@ -1108,11 +1108,12 @@ const Header = () => {
           )}
         </div>
       </div>
+      <span className="h-11 w-11 shrink-0 overflow-hidden min-[430px]:hidden" aria-label="CHRIST University"><img src={logo} alt="" className="h-full w-full object-cover object-left" /></span>
       <img
         src={logo}
         alt="CHRIST University"
         draggable={false}
-        className="h-10 w-auto max-w-[30vw] shrink-0 object-contain sm:h-14 sm:max-w-[30vw] lg:h-20 lg:max-w-none"
+        className="hidden min-[430px]:block h-10 w-auto max-w-[22vw] shrink-0 object-contain lg:h-14 lg:max-w-[150px] xl:h-20 xl:max-w-[190px]"
       />
     </header>
   );

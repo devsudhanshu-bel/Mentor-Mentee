@@ -23,7 +23,7 @@ const StatCard = ({
         sm:px-3
         py-3
         min-h-[120px]
-        sm:h-[130px]
+        
         flex
         items-center
         justify-between
@@ -39,7 +39,7 @@ const StatCard = ({
             font-medium
             text-slate-500
             leading-tight
-            break-words
+            whitespace-nowrap
           "
         >
           {title}
@@ -51,7 +51,7 @@ const StatCard = ({
             sm:text-[15px]
             font-bold
             mt-2
-            break-words
+            whitespace-nowrap
             ${valueColor}
           `}
         >
@@ -65,7 +65,7 @@ const StatCard = ({
               text-slate-500
               leading-[13px]
               mt-1
-              break-words
+              whitespace-nowrap
               line-clamp-2
             "
             title={subtitle}
@@ -159,7 +159,7 @@ const AttendanceStatistics = ({ attendanceData }) => {
         className="
           grid
           grid-cols-1
-          sm:grid-cols-3
+          xl:grid-cols-3
           gap-2
           sm:gap-3
           flex-1
