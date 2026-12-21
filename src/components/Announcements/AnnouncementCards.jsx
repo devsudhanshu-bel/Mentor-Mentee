@@ -88,22 +88,19 @@ export default function AnnouncementCards({ compact = false }) {
 
   return (
     <section
-      className={`rounded-[22px] border border-slate-200 bg-white p-4 shadow-sm ${
-        compact ? "flex h-[284px] flex-col overflow-hidden" : "sm:p-5"
+      className={`rounded-[22px] border border-slate-200 bg-white p-5 shadow-sm ${
+        compact ? "flex h-[300px] flex-col overflow-hidden" : "sm:p-5"
       }`}
       aria-labelledby="dashboard-announcements-title">
       <div
-        className={`flex items-center justify-between gap-3 border-b border-slate-300 ${
+        className={`flex items-center justify-between gap-3 border-b border-slate-200 ${
           compact ? "mb-3 pb-2.5" : "mb-4 pb-3"
         }`}>
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-            <Megaphone size={20} />
-          </div>
           <div>
             <h2
               id="dashboard-announcements-title"
-              className="text-[17px] font-bold text-slate-900">
+              className="text-base font-bold text-slate-900">
               Announcements
             </h2>
             {!compact && (

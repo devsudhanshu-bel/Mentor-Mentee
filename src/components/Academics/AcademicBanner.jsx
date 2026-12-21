@@ -1104,13 +1104,13 @@ const AcademicBanner = ({
         </div>
 
         {/* NOTE */}
-        <div className="mt-5 rounded-xl bg-blue-600 px-4 py-3">
+        <div className="mt-5 rounded-xl bg-slate-50 px-4 py-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/15">
-              <Info size={15} className="text-white" />
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-50">
+              <Info size={15} className="text-blue-600" />
             </div>
 
-            <p className="text-[12px] leading-5 text-white">
+            <p className="text-[13px] leading-5 text-slate-600">
               <span className="font-semibold">Note:</span> If you have any
               backlogs, please enter the corresponding backlog details in the{" "}
               <span className="font-semibold">Backlogs</span> section provided

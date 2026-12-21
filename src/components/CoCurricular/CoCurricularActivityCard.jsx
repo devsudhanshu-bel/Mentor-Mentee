@@ -365,7 +365,7 @@ const CoCurricularActivityCard = ({
 
   return (
     <article className="w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition hover:border-blue-200 hover:shadow-sm sm:p-4">
-      <div className="flex min-w-0 flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+      <div className="flex min-w-0 flex-col gap-3">
         {/* DOCUMENT DETAILS */}
 
         <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -402,7 +402,7 @@ const CoCurricularActivityCard = ({
 
         {/* STATUS AND ACTIONS */}
 
-        <div className="flex min-w-0 flex-wrap items-center gap-2 xl:max-w-[480px] xl:justify-end">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span
             className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${status.className}`}
           >

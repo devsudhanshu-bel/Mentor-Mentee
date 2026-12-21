@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-// Theme preference for the mentor site: "light" | "dark" | "system".
-// Dark mode is applied only on /mentor routes; admin and student pages
-// have not been converted yet. public/theme-init.js mirrors this logic.
+// Theme preference for the mentor and student sites: "light" | "dark" | "system".
+// Dark mode is applied on /mentor and /student routes; admin pages have
+// not been converted yet. public/theme-init.js mirrors this logic.
 const KEY = "mentorTheme";
 const EVENT = "mentor-theme-change";
 
@@ -23,7 +23,7 @@ export const resolveTheme = (preference = getThemePreference()) =>
     : "light";
 
 export const applyTheme = (pathname = window.location.pathname) => {
-  const dark = pathname.startsWith("/mentor") && resolveTheme() === "dark";
+  const dark = /^\/(mentor|student)\//.test(pathname) && resolveTheme() === "dark";
   document.documentElement.classList.toggle("dark", dark);
 };
 

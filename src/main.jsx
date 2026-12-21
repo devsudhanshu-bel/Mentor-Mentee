@@ -5,6 +5,7 @@ import ErrorBoundary from "./components/common/ErrorBoundary";
 import ConfirmDialogHost from "./components/common/ConfirmDialogHost";
 import { Toaster } from "react-hot-toast";
 import "./index.css";
+import "./student.css";
 
 // A profile photo whose file is missing renders as a broken image and prints
 // its alt text (usually the person's name) across the avatar circle. Hide such

@@ -3,15 +3,27 @@ import React, { useCallback, useEffect, useState } from "react";
 import Sidebar from "../components/layouts/Sidebar";
 import Header from "../components/layouts/Header";
 
-import DashboardBanner from "../components/Dashboard/DashboardBanner";
-import KPICards from "../components/Dashboard/KPICards";
-import CGPATrend from "../components/Dashboard/CGPATrend";
-import AttendanceOverview from "../components/Dashboard/AttendanceOverview";
+import AttendanceSummary from "../components/Dashboard/AttendanceSummary";
+import SemesterStrip from "../components/Dashboard/SemesterStrip";
+import Shortcuts from "../components/Dashboard/Shortcuts";
 import UpcomingMeetings from "../components/Dashboard/UpcomingMeetings";
-import QuickLinks from "../components/Dashboard/QuickLinks";
 
 import dashboardApi from "../api/dashboard.api";
 import AnnouncementCards from "../components/Announcements/AnnouncementCards";
+
+const getGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  return hour < 17 ? "Good afternoon" : "Good evening";
+};
+
+const formatMeeting = (value) => {
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return "";
+  const day = date.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+  const time = date.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  return `${day} at ${time}`;
+};
 
 const Dashboard = () => {
   const [dashboardData, setDashboardData] = useState(null);
@@ -44,6 +56,9 @@ const Dashboard = () => {
 
   const studentName =
     dashboardData?.student?.fullName ?? dashboardData?.student?.name ?? "";
+
+  const firstName = studentName.trim().split(/\s+/)[0];
+  const nextMeeting = formatMeeting(dashboardData?.kpis?.nextMeeting?.startAt);
 
   return (
     <div
@@ -103,46 +118,31 @@ const Dashboard = () => {
             </div>
           )}
 
-          {/* Welcome Banner */}
-          <div className="w-full min-w-0">
-            <DashboardBanner studentName={studentName} />
+          <div className="pb-2 pt-1 sm:pt-3">
+            <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-fg sm:text-4xl">
+              {getGreeting()}
+              {firstName && `, ${firstName}`}
+            </h1>
+            <p className="mt-2 text-sm text-fg-muted sm:text-base">
+              {loading
+                ? "Loading your semester..."
+                : nextMeeting
+                  ? `You meet your mentor on ${nextMeeting}.`
+                  : "No mentor meeting is scheduled."}
+            </p>
           </div>
 
-          {/* Row 1: 2x3 KPI Cards (Left, 8 cols) + Announcements (Right, 4 cols) */}
-          <div className="grid w-full min-w-0 grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
-            <div className="min-w-0 lg:col-span-8">
-              <KPICards dashboardData={dashboardData} loading={loading} />
-            </div>
+          <SemesterStrip dashboardData={dashboardData} loading={loading} />
 
-            <div className="min-w-0 lg:col-span-4">
+          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
+            <AttendanceSummary attendanceData={dashboardData?.attendance} loading={loading} />
+            <UpcomingMeetings />
+            <div className="md:col-span-2 xl:col-span-1">
               <AnnouncementCards compact />
             </div>
           </div>
 
-          {/* Row 2: Attendance Overview + Upcoming Meetings (Equal 50% / 50% width) */}
-          <div className="grid w-full min-w-0 grid-cols-1 gap-4 lg:grid-cols-2 lg:items-stretch">
-            <div className="min-w-0 [&>*]:h-full">
-              <AttendanceOverview
-                attendanceData={dashboardData?.attendance}
-                loading={loading}
-              />
-            </div>
-
-            <div className="min-w-0 [&>*]:h-full">
-              <UpcomingMeetings />
-            </div>
-          </div>
-
-          {/* Row 3: SGPA Trend + Quick Links (Equal 50% / 50% width) */}
-          <div className="grid w-full min-w-0 grid-cols-1 gap-4 lg:grid-cols-2 lg:items-stretch">
-            <div className="min-w-0 [&>*]:h-full">
-              <CGPATrend dashboardData={dashboardData} loading={loading} />
-            </div>
-
-            <div className="min-w-0 [&>*]:h-full">
-              <QuickLinks />
-            </div>
-          </div>
+          <Shortcuts kpis={dashboardData?.kpis} />
         </main>
       </div>
     </div>

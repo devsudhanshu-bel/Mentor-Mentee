@@ -1,9 +1,10 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/onest";
 
 /* =========================================================
    DESIGN TOKENS ("Calm Navy") + DARK MODE
-   Dark mode is applied only on /mentor pages (see ThemeController).
+   Dark mode is applied on /mentor and /student pages (see ThemeController).
    Rollback: git checkout before-ui-redesign
    ========================================================= */
 

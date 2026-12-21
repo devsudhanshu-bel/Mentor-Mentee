@@ -1,16 +1,9 @@
-import React from "react";
-import banner from "../../assets/certificates.webp";
+import PageIntro from "../common/PageIntro";
 
-const CertificatesBanner = () => {
-  return (
-    <div className="hidden w-full sm:block">
-      <img
-        src={banner}
-        alt="Certificates Banner"
-        className="h-auto w-full rounded-xl"
-      />
-    </div>
-  );
-};
+const CertificatesBanner = () => (
+  <PageIntro title="Certificates">
+    Upload course and skill certificates, and follow each one until it is verified.
+  </PageIntro>
+);
 
 export default CertificatesBanner;

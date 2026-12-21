@@ -106,7 +106,7 @@ export default function StudentMentoringAttendance() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[1, 2, 3, 4].map((n) => <div key={n} className="h-28 animate-pulse rounded-xl bg-slate-100" />)}
         </div>
       ) : error ? (
@@ -116,7 +116,7 @@ export default function StudentMentoringAttendance() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <StatCard icon={ClipboardList} label="Total Recorded Meetings" value={summary?.total ?? 0} tone="blue" />
             <StatCard icon={CheckCircle2} label="Present" value={summary?.present ?? 0} tone="green" />
             <StatCard icon={XCircle} label="Absent" value={summary?.absent ?? 0} tone="red" />

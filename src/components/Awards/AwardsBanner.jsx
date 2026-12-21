@@ -1,16 +1,9 @@
-import React from "react";
-import banner from "../../assets/awards.webp";
+import PageIntro from "../common/PageIntro";
 
-const AwardsBanner = () => {
-  return (
-    <div className="hidden w-full min-w-0 md:block">
-      <img
-        src={banner}
-        alt="Awards & Achievements Banner"
-        className="h-auto max-h-[220px] w-full rounded-xl object-cover lg:max-h-[260px] lg:rounded-2xl"
-      />
-    </div>
-  );
-};
+const AwardsBanner = () => (
+  <PageIntro title="Awards & Achievements">
+    Keep every prize and recognition in one place, with proof your mentor can verify.
+  </PageIntro>
+);
 
 export default AwardsBanner;

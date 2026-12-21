@@ -1,16 +1,9 @@
-import React from "react";
-import banner from "../../assets/Settings.webp";
+import PageIntro from "../common/PageIntro";
 
-const SettingsBanner = () => {
-  return (
-    <div className="w-full bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-      <img
-        src={banner}
-        alt="Settings Banner"
-        className="w-full h-44 object-cover object-center"
-      />
-    </div>
-  );
-};
+const SettingsBanner = () => (
+  <PageIntro title="Settings">
+    Update your profile picture, password and account details.
+  </PageIntro>
+);
 
 export default SettingsBanner;

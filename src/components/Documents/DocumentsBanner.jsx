@@ -1,16 +1,9 @@
-import React from "react";
-import banner from "../../assets/documents.webp";
+import PageIntro from "../common/PageIntro";
 
-const DocumentsBanner = () => {
-  return (
-    <div className="hidden w-full sm:block">
-      <img
-        src={banner}
-        alt="Documents Banner"
-        className="w-full rounded-xl"
-      />
-    </div>
-  );
-};
+const DocumentsBanner = () => (
+  <PageIntro title="Documents">
+    Store the files you need during your degree and find them again quickly.
+  </PageIntro>
+);
 
 export default DocumentsBanner;

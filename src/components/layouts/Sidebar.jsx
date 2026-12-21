@@ -1,197 +1,98 @@
-
-import { useEffect, useState } from "react";
-import {
-  NavLink,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { LogOut, Menu, X } from "lucide-react";
 
 import logo from "../../assets/ai-department-logo.webp";
-import studentProjectsApi from "../../api/studentProjects.api";
-import FontSizeSettings from "../common/FontSizeSettings";
-
-import {
-  LayoutDashboard,
-  User,
-  GraduationCap,
-  ClipboardCheck,
-  Users,
-  Briefcase,
-  FolderKanban,
-  Microscope,
-  Trophy,
-  Star,
-  Award,
-  BadgeCheck,
-  FileText,
-  LogOut,
-  ChevronRight,
-  X,
-} from "lucide-react";
-
-import authStorage from "../../utils/storage";
 import { logout } from "../../api/auth.api";
+import studentProjectsApi from "../../api/studentProjects.api";
+import authStorage from "../../utils/storage";
 import DepartmentWordmark from "../common/DepartmentWordmark";
-// ==========================================================
-// STUDENT NAVIGATION
-// ==========================================================
+import FontSizeSettings from "../common/FontSizeSettings";
+import { STUDENT_NAV, STUDENT_PAGES } from "./studentNav";
 
-const menuItems = [
-  { title: "Dashboard", path: "/student/dashboard", icon: LayoutDashboard },
-  { title: "Profile", path: "/student/profile", icon: User },
-  { title: "Academics", path: "/student/academics", icon: GraduationCap },
-  { title: "Attendance", path: "/student/attendance", icon: ClipboardCheck },
-  { title: "Mentor & Meetings", path: "/student/mentor-meetings", icon: Users },
-  { title: "Projects", path: "/student/projects", icon: FolderKanban },
-  { title: "Internships", path: "/student/internships", icon: Briefcase },
-  { title: "Research", path: "/student/research", icon: Microscope },
-  { title: "Co-Curricular", path: "/student/co-curricular", icon: Trophy },
-  { title: "Extra Curricular", path: "/student/extra-curricular", icon: Star },
-  { title: "Awards & Achievements", path: "/student/awards", icon: Award },
-  { title: "Certificates", path: "/student/certificates", icon: BadgeCheck },
-  { title: "Documents", path: "/student/documents", icon: FileText },
-];
+const PROJECTS_PATH = "/student/projects";
 
-// ==========================================================
-// HELPERS
-// ==========================================================
+// Every student page mounts its own Sidebar, so the menu position is kept
+// outside the component to survive page changes.
+let savedScrollTop = 0;
 
-const formatRole = (role) => {
-  if (!role || typeof role !== "string") return "";
-
-  return role
-    .toLowerCase()
-    .replace(/[_-]+/g, " ")
-    .replace(/\b\w/g, (character) => character.toUpperCase());
-};
-
-// ==========================================================
-// SIDEBAR
-// ==========================================================
+const UnreadBadge = ({ count }) =>
+  count > 0 ? (
+    <span
+      aria-label={`${count} unread project assignments`}
+      title={`${count} new project${count === 1 ? "" : "s"}`}
+      className="student-badge ml-auto"
+    >
+      {count > 99 ? "99+" : count}
+    </span>
+  ) : null;
 
 const Sidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const navRef = useRef(null);
 
-  const [user, setUser] = useState(null);
   const [unreadProjects, setUnreadProjects] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // ========================================================
-  // LOAD USER
-  // ========================================================
-
-  useEffect(() => {
-    const loadUser = () => {
-      try {
-        const storedUser = authStorage.getItem("user");
-        setUser(storedUser ? JSON.parse(storedUser) : null);
-      } catch (error) {
-        console.error("Failed to load sidebar user:", error);
-        setUser(null);
-      }
-    };
-
-    loadUser();
-    window.addEventListener("storage", loadUser);
-
-    return () => {
-      window.removeEventListener("storage", loadUser);
-    };
+  useLayoutEffect(() => {
+    if (navRef.current) navRef.current.scrollTop = savedScrollTop;
   }, []);
 
-  // ========================================================
-  // UNREAD PROJECT COUNT
-  // ========================================================
-
+  // Unread project count: on page change, on focus and every 30 seconds.
   useEffect(() => {
     let active = true;
 
-    const refreshUnreadProjects = async () => {
+    const refresh = async () => {
       try {
         const count = await studentProjectsApi.getUnreadCount();
-
-        if (active) {
-          setUnreadProjects(count);
-        }
+        if (active) setUnreadProjects(count);
       } catch (error) {
-        if (active) {
-          console.warn("Could not refresh unread project count:", error);
-        }
+        if (active) console.warn("Could not refresh unread project count:", error);
       }
     };
 
-    refreshUnreadProjects();
-
-    const intervalId = window.setInterval(
-      refreshUnreadProjects,
-      30000
-    );
-
-    const onFocus = () => refreshUnreadProjects();
-    const onProjectsRead = () => refreshUnreadProjects();
-
-    window.addEventListener("focus", onFocus);
-    window.addEventListener("student-projects-read", onProjectsRead);
+    refresh();
+    const intervalId = window.setInterval(refresh, 30000);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("student-projects-read", refresh);
 
     return () => {
       active = false;
       window.clearInterval(intervalId);
-
-      window.removeEventListener("focus", onFocus);
-      window.removeEventListener(
-        "student-projects-read",
-        onProjectsRead
-      );
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("student-projects-read", refresh);
     };
   }, [location.pathname]);
 
-  // ========================================================
-  // CLOSE DRAWER ON NAVIGATION
-  // ========================================================
-
+  // Other parts of the page can open the drawer through these events.
   useEffect(() => {
-    setMobileOpen(false);
-  }, [location.pathname]);
+    const open = () => setMobileOpen(true);
+    const toggle = () => setMobileOpen((previous) => !previous);
 
-  useEffect(() => {
-    const handleOpen = () => setMobileOpen(true);
-    const handleToggle = () => setMobileOpen((prev) => !prev);
-    window.addEventListener("open-student-mobile-sidebar", handleOpen);
-    window.addEventListener("toggle-student-mobile-sidebar", handleToggle);
+    window.addEventListener("open-student-mobile-sidebar", open);
+    window.addEventListener("toggle-student-mobile-sidebar", toggle);
     return () => {
-      window.removeEventListener("open-student-mobile-sidebar", handleOpen);
-      window.removeEventListener("toggle-student-mobile-sidebar", handleToggle);
+      window.removeEventListener("open-student-mobile-sidebar", open);
+      window.removeEventListener("toggle-student-mobile-sidebar", toggle);
     };
   }, []);
 
-  // ========================================================
-  // ESCAPE KEY AND BODY SCROLL
-  // ========================================================
-
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobileOpen) return undefined;
 
     const previousOverflow = document.body.style.overflow;
-
-    const handleEscape = (event) => {
-      if (event.key === "Escape") {
-        setMobileOpen(false);
-      }
+    const onKey = (event) => {
+      if (event.key === "Escape") setMobileOpen(false);
     };
 
     document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleEscape);
-
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleEscape);
+      window.removeEventListener("keydown", onKey);
     };
   }, [mobileOpen]);
-
-  // ========================================================
-  // LOGOUT
-  // ========================================================
 
   const handleLogout = async () => {
     setMobileOpen(false);
@@ -200,363 +101,133 @@ const Sidebar = () => {
     } catch (error) {
       console.error("Logout request failed:", error.response?.data?.message || error.message);
     } finally {
-      ["accessToken", "refreshToken", "user", "userRole", "isAuthenticated"].forEach((key) => authStorage.removeItem(key));
+      authStorage.clear();
       navigate("/login", { replace: true });
     }
   };
 
-  // ========================================================
-  // USER INFORMATION
-  // ========================================================
-
-  const fullName =
-    user?.fullName ||
-    user?.student?.fullName ||
-    user?.profile?.fullName ||
-    "Student";
-
-  const role = formatRole(user?.role);
-
-  const initial =
-    fullName.trim().charAt(0).toUpperCase() || "S";
-
-  // ========================================================
-  // LOGO HEADER
-  // Rendered exactly ONCE per sidebar instance
-  // ========================================================
-
-  const renderLogo = (mobile = false) => (
-    <div
-      className={`
-        flex shrink-0 ${mobile ? "h-32 pt-8" : "h-28"}
-        items-center justify-start gap-3
-        border-b border-gray-100
-        px-4
-        ${mobile ? "relative" : ""}
-      `}
-    >
-      <img
-        src={logo}
-        alt="Department of Artificial Intelligence, CHRIST University"
-        draggable={false}
-        className="h-24 w-24 shrink-0 object-contain"
-      />
-
-      <DepartmentWordmark />
-
-      {mobile && (
-        <button
-          type="button"
-          onClick={() => setMobileOpen(false)}
-          aria-label="Close navigation menu"
-          className="
-            absolute right-3 top-2
-            flex h-9 w-9
-            items-center justify-center
-            rounded-full bg-slate-50 shadow-sm ring-1 ring-slate-200
-            text-slate-500
-            transition
-            hover:bg-slate-100
-            hover:text-blue-600
-          "
-        >
-          <X size={21} />
-        </button>
-      )}
-    </div>
-  );
-
-  // ========================================================
-  // NAVIGATION
-  // ========================================================
-
-  const renderNavigation = () => (
-    <nav className="
-      scrollbar-thin
-      flex-1
-      space-y-1.5
-      overflow-y-auto
-      px-3 py-4
-    ">
-      {menuItems.map((item) => {
-        const Icon = item.icon;
-
-        const active =
-          location.pathname === item.path ||
-          location.pathname.startsWith(`${item.path}/`);
-
-        return (
-          <NavLink
-            key={item.title}
-            to={item.path}
-            onClick={() => setMobileOpen(false)}
-            className={`
-              group relative
-              flex items-center justify-between
-              rounded-[18px]
-              px-4 py-3
-              transition-all duration-300
-              hover:translate-x-1
-
-              ${
-                active
-                  ? "bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-200"
-                  : "text-gray-600 hover:bg-slate-100"
-              }
-            `}
-          >
-            {active && (
-              <div className="
-                absolute left-0 top-1/2
-                h-8 w-1
-                -translate-y-1/2
-                rounded-r-full bg-white
-              " />
-            )}
-
-            <div className="flex min-w-0 items-center gap-3">
-              <div
-                className={`
-                  flex h-10 w-10 shrink-0
-                  items-center justify-center
-                  rounded-xl
-                  transition-all duration-300
-                  group-hover:scale-110
-
-                  ${
-                    active
-                      ? "bg-white/20"
-                      : "group-hover:bg-white group-hover:shadow-md"
-                  }
-                `}
-              >
-                <Icon size={19} />
-              </div>
-
-              <span className="
-                text-[13px] font-medium
-                sm:text-[14px]
-              ">
-                {item.title}
-              </span>
-
-              {item.path === "/student/projects" &&
-                unreadProjects > 0 && (
-                  <span
-                    aria-label={`${unreadProjects} unread project assignments`}
-                    title={`${unreadProjects} new project${unreadProjects === 1 ? "" : "s"}`}
-                    className={`
-                      ml-auto inline-flex min-w-5
-                      items-center justify-center
-                      rounded-full px-1.5 py-0.5
-                      text-[11px] font-bold
-
-                      ${
-                        active
-                          ? "bg-white text-indigo-700"
-                          : "bg-red-500 text-white"
-                      }
-                    `}
-                  >
-                    {unreadProjects > 99 ? "99+" : unreadProjects}
-                  </span>
-                )}
-            </div>
-
-            <ChevronRight
-              size={16}
-              className={`
-                shrink-0 transition-all duration-300
-                ${
-                  active
-                    ? "opacity-100"
-                    : "translate-x-0 opacity-0 group-hover:translate-x-1 group-hover:opacity-60"
-                }
-              `}
-            />
-          </NavLink>
-        );
-      })}
-    </nav>
-  );
-
-  // ========================================================
-  // USER PROFILE AND LOGOUT
-  // ========================================================
-
-  const renderUserProfile = () => (
-    <div className="
-      shrink-0
-      border-t border-gray-100
-      bg-white p-3
-    ">
-      <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 lg:hidden">
-        <span className="whitespace-nowrap text-xs font-medium text-slate-600">Font size</span>
-        <FontSizeSettings compact />
-      </div>
-
-      <div className="
-        rounded-2xl
-        border border-gray-200
-        bg-gradient-to-br from-white to-slate-50
-        p-3
-        transition-all duration-300
-        hover:shadow-lg
-      ">
-        <NavLink to="/student/profile" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <div className="
-            flex h-11 w-11 shrink-0
-            items-center justify-center
-            rounded-xl
-            bg-gradient-to-br
-            from-blue-600 via-blue-500 to-indigo-600
-            text-lg font-semibold text-white shadow-md
-          ">
-            {initial}
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <h3 className="
-              truncate text-[13px] font-semibold
-              text-gray-900
-              sm:text-sm
-            ">
-              {fullName}
-            </h3>
-
-            <p className="
-              mt-0.5 text-[11px] font-medium
-              text-gray-500
-              sm:text-xs
-            ">
-              {role}
-            </p>
-          </div>
-        </NavLink>
-
-        <div className="my-3 h-px bg-gray-200" />
-
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="
-            flex h-11 w-full
-            items-center justify-center
-            gap-2 rounded-xl
-            bg-red-50
-            text-[13px] font-medium text-red-600
-            transition-all duration-300
-            hover:bg-red-500 hover:text-white
-            sm:text-sm
-          "
-        >
-          <LogOut size={17} />
-          Logout
-        </button>
-      </div>
-
-      <div className="mt-3 text-center">
-        <p className="text-[10px] text-gray-400 sm:text-[11px]">
-          Mentor Mentee Management System
-        </p>
-
-        <p className="mt-1 text-[9px] text-gray-300 sm:text-[10px]">
-          Version 1.0.0
-        </p>
-      </div>
-    </div>
-  );
-
-  // ========================================================
-  // SHARED SIDEBAR BODY
-  // IMPORTANT: Does NOT include the logo header
-  // ========================================================
-
-  const renderSidebarBody = () => (
-    <>
-      {renderNavigation()}
-      {renderUserProfile()}
-    </>
-  );
-
-  // ========================================================
-  // RENDER
-  // ========================================================
+  const isActive = (path) =>
+    location.pathname === path || location.pathname.startsWith(`${path}/`);
 
   return (
     <>
-      {/* ==================================================
-          MOBILE OVERLAY
-      ================================================== */}
-
-      <div
-        onClick={() => setMobileOpen(false)}
-        className={`
-          fixed inset-0 z-[70]
-          bg-slate-950/50
-          backdrop-blur-[2px]
-          transition-opacity duration-300
-          lg:hidden
-
-          ${
-            mobileOpen
-              ? "visible opacity-100"
-              : "invisible pointer-events-none opacity-0"
-          }
-        `}
-        aria-hidden="true"
-      />
-
-      {/* ==================================================
-          MOBILE DRAWER
-      ================================================== */}
+      {mobileOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation menu"
+          onClick={() => setMobileOpen(false)}
+          className="fixed inset-0 z-[70] bg-black/40 lg:hidden"
+        />
+      )}
 
       <aside
         id="student-mobile-sidebar"
         aria-label="Student navigation"
-        aria-hidden={!mobileOpen}
-        className={`
-          fixed bottom-0 left-0 top-0
-          z-[80]
-          flex w-[290px] max-w-[85vw]
-          flex-col
-          overflow-hidden
-          border-r border-gray-200
-          bg-white shadow-2xl
-          transition-transform duration-300 ease-in-out
-          lg:hidden
-
-          ${
-            mobileOpen
-              ? "translate-x-0"
-              : "-translate-x-full"
-          }
-        `}
+        className={`fixed inset-y-0 left-0 z-[80] flex w-[272px] max-w-[85vw] flex-col border-r border-line bg-surface transition-[transform,visibility] duration-200 ease-out lg:z-50 lg:w-[var(--sidebar-w)] lg:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full max-lg:invisible"
+        }`}
       >
-        {renderLogo(true)}
+        <div className="flex min-h-20 shrink-0 items-center gap-3 px-5 py-3">
+          <img
+            src={logo}
+            alt="Department of Artificial Intelligence, CHRIST University"
+            draggable={false}
+            className="h-12 w-12 shrink-0 object-contain"
+          />
+          <DepartmentWordmark />
+          <button
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close navigation menu"
+            className="ml-auto flex h-11 w-9 shrink-0 items-center justify-center rounded-lg text-fg-muted hover:bg-surface-2 lg:hidden"
+          >
+            <X size={18} />
+          </button>
+        </div>
 
-        {/* NAVIGATION AND PROFILE */}
+        <nav
+          ref={navRef}
+          onScroll={(event) => {
+            savedScrollTop = event.currentTarget.scrollTop;
+          }}
+          className="flex-1 overflow-y-auto px-3 pb-4"
+        >
+          {STUDENT_NAV.map((group) => (
+            <div key={group.label || "home"} className="mt-4 first:mt-1">
+              {group.label && <p className="mb-1 px-3 text-xs text-fg-subtle">{group.label}</p>}
+              {group.items.map(({ title, path, icon: Icon }) => {
+                const active = isActive(path);
+                return (
+                  <NavLink
+                    key={path}
+                    to={path}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm transition-colors lg:py-[7px] ${
+                      active
+                        ? "bg-accent-soft font-semibold text-accent"
+                        : "font-medium text-fg-muted hover:bg-surface-2 hover:text-fg"
+                    }`}
+                  >
+                    <Icon size={17} strokeWidth={active ? 2.2 : 1.8} className="shrink-0" />
+                    <span className="truncate">{title}</span>
+                    {path === PROJECTS_PATH && <UnreadBadge count={unreadProjects} />}
+                  </NavLink>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
 
-        {renderSidebarBody()}
+        <div className="shrink-0 border-t border-line p-3">
+          <div className="mb-1 flex items-center justify-between gap-2 px-3 text-sm text-fg-muted">
+            Font size
+            <FontSizeSettings compact />
+          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-medium text-fg-muted transition-colors hover:bg-red-50 hover:text-red-600"
+          >
+            <LogOut size={17} strokeWidth={1.8} /> Log out
+          </button>
+        </div>
       </aside>
 
-      {/* ==================================================
-          DESKTOP SIDEBAR
-      ================================================== */}
-
-      <aside className="
-        fixed bottom-0 left-0 top-0
-        z-50
-        hidden w-[290px]
-        flex-col
-        overflow-hidden
-        border-r border-gray-200
-        bg-white shadow-xl
-        lg:flex
-      ">
-        {renderLogo(false)}
-        {renderSidebarBody()}
-      </aside>
+      {/* Phone tab bar: the four daily pages, plus everything else. */}
+      <div
+        role="navigation"
+        aria-label="Quick navigation"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+      >
+        {STUDENT_PAGES.filter((item) => item.short).map(({ short, path, icon: Icon }) => {
+          const active = isActive(path);
+          return (
+            <NavLink
+              key={path}
+              to={path}
+              className={`flex min-w-0 flex-col items-center gap-1 py-2.5 text-[11px] ${
+                active ? "font-semibold text-accent" : "font-medium text-fg-subtle"
+              }`}
+            >
+              <Icon size={20} strokeWidth={active ? 2.2 : 1.8} />
+              {short}
+            </NavLink>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          aria-expanded={mobileOpen}
+          aria-controls="student-mobile-sidebar"
+          className="relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-fg-subtle"
+        >
+          <Menu size={20} strokeWidth={1.8} />
+          More
+          {unreadProjects > 0 && (
+            <span aria-hidden="true" className="absolute right-[calc(50%-16px)] top-2 h-2 w-2 rounded-full bg-[var(--student-now)]" />
+          )}
+        </button>
+      </div>
     </>
   );
 };

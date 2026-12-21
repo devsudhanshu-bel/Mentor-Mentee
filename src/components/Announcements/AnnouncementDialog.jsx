@@ -97,8 +97,8 @@ export default function AnnouncementDialog({
         maxWidth: "720px",
         maxHeight: "85dvh",
         overflow: "hidden",
-        background: "#ffffff",
-        color: "#0f172a",
+        background: "var(--app-surface)",
+        color: "var(--app-fg)",
         boxShadow: "0 24px 80px rgba(15,23,42,0.25)",
       }}
       className="announcement-detail-dialog"

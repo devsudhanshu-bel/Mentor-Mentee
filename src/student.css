@@ -1,0 +1,249 @@
+/* =========================================================
+   STUDENT PAGES
+   Everything here is scoped to html.student-shell, which
+   ThemeController sets on /student routes. It restyles the
+   existing utility classes, so page logic stays untouched.
+   ========================================================= */
+
+html.student-shell {
+  --sidebar-w: 240px;
+
+  --app-bg: #f6f6fa;
+  --app-surface: #ffffff;
+  --app-surface-2: #f1f1f7;
+  --app-surface-3: #e8e9f2;
+  --app-line: #e4e5ee;
+  --app-fg: #1b2140;
+  --app-fg-muted: #555b78;
+  --app-fg-subtle: #6b7190;
+  --app-accent: #3b4cc0;
+  --app-accent-strong: #2f3ea3;
+  --app-accent-soft: #ecedfb;
+  --app-accent-solid: #4355c9;
+  --app-accent-solid-hover: #3646b3;
+  --app-navy: #1b2140;
+  --student-now: #f3b13c; /* the current semester, and things that are new */
+  --student-now-text: #8a5a00;
+  --student-pop: 0 12px 40px -12px rgb(27 33 64 / 0.25);
+
+  --color-slate-50: #f6f6fa;
+  --color-slate-100: #eeeff6;
+  --color-slate-200: #e4e5ee;
+  --color-slate-300: #cfd1df;
+  --color-slate-400: #737995;
+  --color-slate-500: #5f6583;
+  --color-slate-600: #4a506e;
+  --color-slate-700: #343a5a;
+  --color-slate-800: #262c4b;
+  --color-slate-900: #1b2140;
+
+  --color-blue-50: #f0f1fc;
+  --color-blue-100: #e3e5f9;
+  --color-blue-200: #ccd1f4;
+  --color-blue-300: #a9b1ea;
+  --color-blue-400: #7f8bdd;
+  --color-blue-500: #5868d2;
+  --color-blue-600: #4355c9;
+  --color-blue-700: #3646b3;
+  --color-blue-800: #2f3ea3;
+}
+
+html.student-shell.dark {
+  --app-bg: #12131d;
+  --app-surface: #1a1c29;
+  --app-surface-2: #222536;
+  --app-surface-3: #2b2e42;
+  --app-line: #2b2e40;
+  --app-fg: #ecedf7;
+  --app-fg-muted: #aeb2cb;
+  --app-fg-subtle: #9298b5;
+  --app-accent: #a8b2ff;
+  --app-accent-strong: #c2c9ff;
+  --app-accent-soft: #272b48;
+  --app-accent-solid: #5566dc;
+  --app-accent-solid-hover: #4a5ad0;
+  --app-navy: #ecedf7;
+  --student-now-text: #f3b13c;
+  --student-pop: 0 16px 48px -12px rgb(0 0 0 / 0.7);
+
+  --color-slate-50: #202332;
+  --color-slate-100: #262939;
+  --color-slate-200: #2b2e40;
+  --color-slate-300: #41455c;
+  --color-slate-400: #8d93b0;
+  --color-slate-500: #9fa4c0;
+  --color-slate-600: #b6bad1;
+  --color-slate-700: #cdd0e2;
+  --color-slate-800: #dfe1ee;
+  --color-slate-900: #ecedf7;
+
+  --color-blue-50: #232741;
+  --color-blue-100: #2a2f4e;
+  --color-blue-200: #363c63;
+  --color-blue-300: #4b5488;
+  --color-blue-400: #7f8bdd;
+  --color-blue-500: #7482ea;
+  --color-blue-600: #5566dc;
+  --color-blue-700: #4a5ad0;
+  --color-blue-800: #c2c9ff;
+}
+
+/* Purple, indigo, cyan and sky were decoration only. Fold them into the
+   accent so that green, amber and red are left to mean something. */
+html.student-shell {
+  --color-indigo-50: var(--color-blue-50);   --color-purple-50: var(--color-blue-50);
+  --color-indigo-100: var(--color-blue-100); --color-purple-100: var(--color-blue-100);
+  --color-indigo-200: var(--color-blue-200); --color-purple-200: var(--color-blue-200);
+  --color-indigo-500: var(--color-blue-500); --color-purple-500: var(--app-accent);
+  --color-indigo-600: var(--color-blue-600); --color-purple-600: var(--app-accent);
+  --color-indigo-700: var(--color-blue-700); --color-purple-700: var(--app-accent);
+  --color-violet-50: var(--color-blue-50);   --color-sky-50: var(--color-blue-50);
+  --color-violet-200: var(--color-blue-200); --color-sky-200: var(--color-blue-200);
+  --color-violet-600: var(--app-accent);     --color-sky-600: var(--app-accent);
+  --color-violet-700: var(--app-accent);     --color-sky-700: var(--app-accent);
+  --color-cyan-50: var(--color-blue-50);     --color-cyan-600: var(--app-accent);
+}
+
+html.student-shell body {
+  background: var(--app-bg);
+  font-family: "Onest Variable", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  font-feature-settings: normal;
+}
+
+/* ---------- Shared pieces ---------- */
+
+.student-panel {
+  min-width: 0;
+  border-radius: 20px;
+  background: var(--app-surface);
+}
+.student-link {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--app-accent);
+}
+.student-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.student-badge {
+  min-width: 20px;
+  border-radius: 999px;
+  background: var(--student-now);
+  color: #1b2140;
+  padding: 1px 6px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+html.student-shell :focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+}
+html.student-shell main button:not(:disabled) { cursor: pointer; }
+
+/* ---------- Layout: pages reserve 290px for the old sidebar ---------- */
+
+@media (min-width: 1024px) {
+  html.student-shell .lg\:ml-\[290px\] {
+    margin-left: var(--sidebar-w);
+    width: calc(100% - var(--sidebar-w));
+    max-width: none;
+  }
+  html.student-shell .lg\:pl-\[290px\] { padding-left: var(--sidebar-w); }
+}
+html.student-shell #root > div > div > main,
+html.student-shell main > div.max-w-7xl {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 20px 16px 104px;
+}
+@media (min-width: 640px) {
+  html.student-shell #root > div > div > main,
+  html.student-shell main > div.max-w-7xl { padding: 24px 24px 104px; }
+}
+@media (min-width: 1024px) {
+  html.student-shell #root > div > div > main,
+  html.student-shell main > div.max-w-7xl { padding: 28px 32px 56px; }
+}
+
+/* ---------- Surfaces: flat panels on a quiet page ---------- */
+
+html.student-shell #root .bg-slate-100.min-h-screen,
+html.student-shell #root .bg-slate-50.min-h-screen { background-color: var(--app-bg); }
+
+html.student-shell main :is(.shadow-sm, .shadow, .shadow-md):not(.fixed, .fixed *) { box-shadow: none; }
+html.student-shell main :is(.hover\:shadow-md, .hover\:shadow-sm, .hover\:shadow-lg):hover { box-shadow: none; }
+html.student-shell main :is(.rounded-2xl, .rounded-\[22px\], .rounded-3xl):is(.bg-white, .bg-surface).border:not(.border-dashed) {
+  border-color: transparent;
+  border-radius: 20px;
+}
+html.student-shell main .rounded-xl.bg-white.border-slate-200.shadow-sm { border-color: transparent; border-radius: 16px; }
+
+/* ---------- Layouts that did not fit their column ---------- */
+
+/* Attendance statistics: three stats stacked, not squeezed side by side. */
+html.student-shell main .grid.flex-1.items-stretch { grid-template-columns: minmax(0, 1fr); }
+html.student-shell main .grid.flex-1.items-stretch > * { height: auto; min-height: 0; padding-block: 10px; }
+/* Semester picker sits beside the student details from laptop width. */
+@media (min-width: 1024px) {
+  html.student-shell main .\32xl\:flex-row { flex-direction: row; align-items: center; }
+}
+/* Settings used a fixed 12-column grid on phones too. */
+@media (max-width: 1023px) {
+  html.student-shell main .grid.grid-cols-12:not([class*=":grid-cols"]) { grid-template-columns: minmax(0, 1fr); }
+  html.student-shell main .grid.grid-cols-12:not([class*=":grid-cols"]) > * { grid-column: auto; }
+  html.student-shell main .min-h-\[754px\] { min-height: 0; }
+}
+/* Some icon tiles were left empty from tablet width up. */
+html.student-shell main svg.sm\:hidden { display: block; }
+/* Project cards were a fixed height with empty space below the button. */
+html.student-shell main article.h-56 { height: auto; }
+
+/* ---------- Colours that were hard-coded in the pages ---------- */
+
+html.student-shell :is(.text-\[\#142970\], .text-\[\#082B73\], .text-\[\#0B3B8F\]) { color: var(--app-fg); }
+html.student-shell :is(.text-\[\#0B63F6\], .text-\[\#1677FF\], .text-\[\#1677ff\], .text-blue-600, .text-blue-700, .text-indigo-600, .text-indigo-700) { color: var(--app-accent); }
+html.student-shell .bg-\[\#0B63F6\] { background-color: var(--app-accent-solid); }
+
+html.student-shell.dark :is(.bg-white, .bg-\[\#ffffff\]) { background-color: var(--app-surface); }
+html.student-shell.dark main :is(.bg-slate-700, .bg-slate-800) { background-color: var(--app-surface-3); }
+/* Dialog backdrops use slate-900/950, which turn light in the dark scale. */
+html.student-shell.dark [class*="bg-slate-9"][class*="/"]:is(.fixed, .absolute) { background-color: rgb(0 0 0 / 0.6); }
+html.student-shell.dark :is(.text-red-600, .text-red-500, .text-rose-600) { color: var(--color-red-400); }
+html.student-shell.dark :is(.text-green-600, .text-emerald-600) { color: var(--color-emerald-400); }
+html.student-shell.dark :is(.text-orange-600, .text-orange-500, .text-amber-600) { color: var(--color-amber-400); }
+html.student-shell.dark :is(input, select, textarea) { color: var(--app-fg); }
+html.student-shell.dark .student-uni-logo { filter: brightness(0) invert(1); opacity: 0.85; }
+
+html.student-shell main :is(h2, h3):is(.text-blue-600, .text-indigo-600) { color: var(--app-fg); }
+html.student-shell main .bg-gradient-to-r:is(.from-blue-600, .from-green-600, .from-amber-500) {
+  background: var(--app-accent-solid);
+  box-shadow: none;
+}
+
+/* Chart legends set the same colours inline. */
+html.student-shell main :is([style*="rgb(37, 99, 235)"], [style*="rgb(11, 99, 246)"], [style*="rgb(22, 119, 255)"]) { background-color: var(--app-accent-solid) !important; }
+html.student-shell main [style*="rgb(59, 130, 246)"] { background-color: #7482ea !important; }
+html.student-shell main [style*="rgb(96, 165, 250)"] { background-color: #98a3f0 !important; }
+html.student-shell main [style*="rgb(147, 197, 253)"] { background-color: #bcc3f6 !important; }
+
+/* Chart colours are passed to the charts as fixed hex values. */
+html.student-shell main :is([fill="#1677ff"], [fill="#2563EB"], [fill="#0B63F6"]) { fill: var(--app-accent-solid); }
+html.student-shell main :is([stroke="#1677ff"], [stroke="#2563EB"], [stroke="#0B63F6"]) { stroke: var(--app-accent-solid); }
+html.student-shell main [fill="#3B82F6"] { fill: #7482ea; }
+html.student-shell main [fill="#60A5FA"] { fill: #98a3f0; }
+html.student-shell main [fill="#93C5FD"] { fill: #bcc3f6; }
+html.student-shell main :is(text, tspan):is([fill="#1E293B"], [fill="#0F172A"], [fill="#64748B"], [fill="#94A3B8"]) { fill: var(--app-fg-muted); }
+html.student-shell main :is([stroke="#E2E8F0"], [stroke="#EDF2F7"], [stroke="#EEF2F7"], [stroke="#E5E7EB"], [stroke="#dbeafe"]) { stroke: var(--app-line); }
+
+/* ---------- Type: the pages used 8 to 11px for real content ---------- */
+
+html.student-shell main :is(.text-\[8px\], .text-\[9px\], .text-\[10px\]) { font-size: 11px; }
+html.student-shell main .text-\[11px\] { font-size: 12px; }
+html.student-shell main :is(h1, h2, h3).font-bold { font-weight: 600; letter-spacing: -0.01em; }
+html.student-shell main .uppercase:not(svg) { text-transform: none; letter-spacing: normal; }
+
+/* ---------- Header controls on touch screens ---------- */
+
+[data-student-header] button { min-height: 44px; }
+[data-student-header] button[aria-label^="Required setup"] { border-color: transparent; background: transparent; color: var(--app-fg); }
+[data-student-header] button[aria-label^="Required setup"]:hover { background: var(--app-surface-2); }

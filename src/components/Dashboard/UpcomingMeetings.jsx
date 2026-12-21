@@ -135,7 +135,7 @@ const UpcomingMeetings = () => {
     .slice(0, 3);
 
   return (
-    <div className="bg-white rounded-[22px] border border-gray-200 shadow-sm p-3 h-[300px] flex flex-col">
+    <div className="bg-white rounded-[22px] border border-gray-200 shadow-sm p-5 sm:p-6 min-h-[200px] md:h-[300px] flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
         <h2 className="text-[16px] font-bold text-slate-900">
@@ -184,7 +184,7 @@ const UpcomingMeetings = () => {
           </p>
         </div>
       ) : (
-        <div className="flex flex-col flex-1 justify-between min-h-0">
+        <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
           {nextMeetings.map((meeting, index) => {
             const date = formatDate(getStartDate(meeting));
             const location = getLocation(meeting);

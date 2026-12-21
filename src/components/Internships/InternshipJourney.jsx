@@ -73,25 +73,25 @@ const InternshipJourney = ({ internship }) => {
         Track your progress from submission to completion.
       </p>
 
-      <div className="min-w-0">
+      <div className="mt-4 min-w-0">
         {steps.map((step, index) => {
           const isLast = index === steps.length - 1;
 
           return (
             <div
               key={step.label}
-              className="relative flex flex-col items-center text-center"
+              className="relative flex items-start gap-3 pb-4 last:pb-0"
             >
               {index < steps.length - 1 && (
                 <div
-                  className={`absolute left-[calc(50%+17px)] top-4 hidden h-0.5 w-[calc(100%-20px)] sm:block xl:w-[calc(100%-8px)] ${
+                  className={`absolute left-[15px] top-8 h-[calc(100%-32px)] w-0.5 ${
                     step.complete ? "bg-green-500" : "bg-slate-200"
                   }`}
                 />
               )}
 
               <div
-                className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 ${
+                className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 ${
                   step.rejected
                     ? "border-red-500 bg-red-50 text-red-600"
                     : step.complete
@@ -112,8 +112,9 @@ const InternshipJourney = ({ internship }) => {
                 )}
               </div>
 
+              <div className="min-w-0">
               <p
-                className={`mt-3 text-xs font-semibold ${
+                className={`text-sm font-semibold ${
                   step.rejected
                     ? "text-red-700"
                     : step.complete
@@ -129,6 +130,7 @@ const InternshipJourney = ({ internship }) => {
               <p className="mt-1 text-[11px] leading-4 text-slate-400">
                 {step.description}
               </p>
+              </div>
             </div>
           );
         })}

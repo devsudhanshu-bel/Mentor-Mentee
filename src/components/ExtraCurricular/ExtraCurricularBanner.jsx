@@ -1,16 +1,9 @@
-import React from "react";
-import banner from "../../assets/extra-curricular.webp";
+import PageIntro from "../common/PageIntro";
 
-const ExtraCurricularBanner = () => {
-  return (
-    <div className="hidden w-full min-w-0 md:block">
-      <img
-        src={banner}
-        alt="Extra Curricular Banner"
-        className="h-auto max-h-[220px] w-full rounded-xl object-cover object-left lg:max-h-[260px] lg:rounded-2xl"
-      />
-    </div>
-  );
-};
+const ExtraCurricularBanner = () => (
+  <PageIntro title="Extra Curricular">
+    Record sports, arts, clubs and everything else you do outside class.
+  </PageIntro>
+);
 
 export default ExtraCurricularBanner;
