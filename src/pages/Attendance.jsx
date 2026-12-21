@@ -10,7 +10,6 @@ import AttendanceStatistics from "../components/Attendance/AttendanceStatistics"
 import AttendanceCategory from "../components/Attendance/AttendanceCategory";
 import SubjectAttendance from "../components/Attendance/SubjectAttendance";
 import AttendanceEntryModal from "../components/Attendance/AttendanceEntryModal";
-import { PortalSyncButton } from "../components/common/PortalSync";
 
 import {
   getSemesterAttendance,
@@ -448,7 +447,6 @@ const Attendance = () => {
               PAGE TITLE
           ================================================== */}
 
-          <div className="flex min-w-0 items-start justify-between gap-3">
           <div className="min-w-0">
             <h1
               className="
@@ -474,19 +472,6 @@ const Attendance = () => {
             >
               Track your overall and subject-wise attendance
             </p>
-          </div>
-
-            <PortalSyncButton
-              type="attendance"
-              onSynced={(result) => {
-                const semester =
-                  result?.saved?.find((item) => item.semester === selectedSemester)?.semester ??
-                  result?.saved?.[0]?.semester ??
-                  selectedSemester;
-                setSelectedSemester(semester);
-                loadAttendance(semester, false).catch(() => {});
-              }}
-            />
           </div>
 
           {/* ==================================================
