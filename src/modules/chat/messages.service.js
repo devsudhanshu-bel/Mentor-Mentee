@@ -5,11 +5,12 @@ import prisma from "../../config/prisma.hod.js";
 const DEFAULT_PAGE_SIZE = 30;
 const MAX_PAGE_SIZE = 100;
 
+// teachers has no profileImage column (the photo lives in teacher_profiles),
+// so asking for it fails every chat lookup.
 const TEACHER_CHAT_SELECT = {
   id: true,
   userAccountId: true,
   fullName: true,
-  profileImage: true,
 };
 
 const STUDENT_CHAT_SELECT = {
