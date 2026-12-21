@@ -14,7 +14,6 @@ import meetingsRoutes from "../mentor/routes/meetings.routes.js";
 import mentoringAttendanceRoutes from "../mentor/routes/mentoringAttendance.routes.js";
 import dashboardRoutes from "../dashboard/routes/dashboard.routes.js";
 import projectsRoutes from "../projects/routes/projects.routes.js";
-import portalSyncRoutes from "../portalSync/portalSync.routes.js";
 
 const router = express.Router();
 
@@ -52,12 +51,6 @@ router.use("/academics", academicRoutes);
 ========================================================== */
 
 router.use("/attendance", attendanceRoutes);
-
-/* ==========================================================
-   PORTAL SYNC (ESPro attendance / Knowledge Pro marks)
-========================================================== */
-
-router.use("/portal-sync", portalSyncRoutes);
 
 /* ==========================================================
    MENTOR
