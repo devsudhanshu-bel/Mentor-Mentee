@@ -33,6 +33,11 @@ const Login = () => {
         case "STUDENT":
           navigate(user.mustChangePassword ? "/change-password" : "/student/dashboard", { replace: true });
           break;
+        case "DEAN":
+        case "ASSISTANT_DIRECTOR":
+        case "DIRECTOR":
+          navigate(user.mustChangePassword ? "/change-password" : "/nfa", { replace: true });
+          break;
         default:
           navigate("/", { replace: true });
       }

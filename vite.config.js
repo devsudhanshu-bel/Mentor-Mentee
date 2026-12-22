@@ -30,6 +30,7 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
     ],
+    worker: { format: 'es' },
     server: {
       proxy: {
         '/uploads': { target: backendOrigin, changeOrigin: true },

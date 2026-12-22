@@ -17,6 +17,9 @@ const DASHBOARD_BY_ROLE = {
   SYSTEM_ADMIN: "/admin/dashboard",
   MENTOR: "/mentor/dashboard",
   STUDENT: "/student/dashboard",
+  DEAN: "/nfa",
+  ASSISTANT_DIRECTOR: "/nfa",
+  DIRECTOR: "/nfa",
 };
 
 const getSignedInUser = () => {
