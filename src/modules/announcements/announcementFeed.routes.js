@@ -19,6 +19,11 @@ router.get("/", async (req, res, next) => {
       where: {
         status: "PUBLISHED",
         audience: { in: audience },
+        // Mentor announcements can be sent to selected mentors only (meeting
+        // reminders), so a mentor sees just the ones addressed to them.
+        ...(role === "MENTOR"
+          ? { announcement_recipients: { some: { userAccountId: req.user.id } } }
+          : {}),
         AND: [
           { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
           { OR: [{ publishedAt: null }, { publishedAt: { lte: now } }] },

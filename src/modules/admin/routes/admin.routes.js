@@ -11,6 +11,7 @@ import termChangeRoutes from "../term-change/termChange.routes.js";
 import overviewRoutes from "../overview/overview.routes.js";
 import announcementsRoutes from "../announcements/announcements.routes.js";
 import projectsRoutes from "../projects/projects.routes.js";
+import insightsRoutes from "../insights/insights.routes.js";
 import AdminMentoringAttendanceController from "../mentoring-attendance/mentoringAttendance.controller.js";
 
 import { authenticate } from "../../../middleware/auth.middleware.js";
@@ -86,6 +87,9 @@ router.use("/announcements", announcementsRoutes);
 
 /* Read-only project monitoring */
 router.use("/projects", projectsRoutes);
+
+/* Header search, mentor follow-up, needs attention, monthly report */
+router.use("/insights", insightsRoutes);
 
 /*
 |--------------------------------------------------------------------------
