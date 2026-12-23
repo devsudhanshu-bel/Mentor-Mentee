@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 
 import AdminSidebar from "../../components/layouts/AdminSidebar";
 import AdminHeader from "../../components/layouts/AdminHeader";
@@ -28,7 +28,11 @@ const MentorDetails = () => {
   // STATE
   // --------------------------------------------------------
 
-  const [activeTab, setActiveTab] = useState("students");
+  // The tab lives in the URL (?tab=meetings) so links can open it directly.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get("tab") === "meetings" ? "meetings" : "students";
+  const setActiveTab = (tab) =>
+    setSearchParams(tab === "meetings" ? { tab } : {}, { replace: true });
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);

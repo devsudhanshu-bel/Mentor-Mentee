@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Search,
   ChevronDown,
@@ -15,6 +15,10 @@ import { getAdminProfile } from "../../api/profile.api";
 
 import authStorage from "../../utils/storage";
 import { logout } from "../../api/auth.api";
+import { searchAdmin } from "../../api/adminInsights.api";
+import { buildSearchGroups } from "../../utils/adminSearchGroups";
+import AdminSearchResults from "./AdminSearchResults";
+
 const AdminHeader = () => {
   const navigate = useNavigate();
   const searchRef = useRef(null);
@@ -24,6 +28,8 @@ const AdminHeader = () => {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  // Last finished search: { query, results, error }.
+  const [searchResult, setSearchResult] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
 
   // --------------------------------------------------
@@ -127,19 +133,58 @@ const AdminHeader = () => {
 
   // --------------------------------------------------
   // SEARCH
-  // No unverified backend endpoints are called.
+  // GET /api/admin/insights/search
   // --------------------------------------------------
 
   const normalizedQuery = searchTerm.trim();
+
+  useEffect(() => {
+    if (normalizedQuery.length < 2) return undefined;
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const results = await searchAdmin(normalizedQuery, controller.signal);
+        setSearchResult({ query: normalizedQuery, results, error: "" });
+      } catch {
+        if (controller.signal.aborted) return;
+        setSearchResult({
+          query: normalizedQuery,
+          results: null,
+          error: "Search isn't available right now. Please try again.",
+        });
+      }
+    }, 300);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [normalizedQuery]);
+
+  // Results for an earlier query are never shown against the current text.
+  const searching = searchResult?.query !== normalizedQuery;
+  const searchError = searching ? "" : searchResult.error;
+  const searchGroups = useMemo(
+    () => (searching ? [] : buildSearchGroups(searchResult.results ?? {})),
+    [searching, searchResult],
+  );
+
+  const openResult = (path) => {
+    setSearchTerm("");
+    setSearchOpen(false);
+    navigate(path);
+  };
 
   const handleSearchSubmit = (event) => {
     event.preventDefault();
 
     if (!normalizedQuery) return;
 
-    // Keep the search field usable without making requests
-    // to nonexistent /admin/students or /admin/meetings routes.
-    setSearchOpen(true);
+    // Enter opens the first result.
+    const first = searchGroups[0]?.items[0];
+    if (first) openResult(first.to);
+    else setSearchOpen(true);
   };
 
   const clearSearch = () => {
@@ -197,7 +242,7 @@ const AdminHeader = () => {
               setSearchTerm(event.target.value);
               setSearchOpen(true);
             }}
-            className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-11 pr-11 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+            className="h-11 w-full [&::-webkit-search-cancel-button]:hidden rounded-full border border-slate-200 bg-slate-50 pl-11 pr-11 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
           />
 
           {searchTerm && (
@@ -213,21 +258,13 @@ const AdminHeader = () => {
         </form>
 
         {searchOpen && normalizedQuery && (
-          <div className="absolute left-0 top-full z-50 mt-3 w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
-            <div className="flex items-center gap-3">
-              <Search size={18} className="text-slate-400" />
-
-              <div>
-                <p className="text-sm font-semibold text-slate-700">
-                  Search
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Student and meeting search will be available once the
-                  corresponding Admin API routes are connected.
-                </p>
-              </div>
-            </div>
-          </div>
+          <AdminSearchResults
+            query={normalizedQuery}
+            groups={searchGroups}
+            loading={searching}
+            error={searchError}
+            onSelect={openResult}
+          />
         )}
       </div>
 

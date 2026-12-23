@@ -68,6 +68,9 @@ const MentorStudentAwardsAchievements = lazy(() => import("./pages/Mentors/Stude
 const AdminDashboard = lazy(() => import("./pages/Admin/Dashboard"));
 const AdminMentors = lazy(() => import("./pages/Admin/Mentors"));
 const AdminStudents = lazy(() => import("./pages/Admin/Students"));
+const AdminNeedsAttention = lazy(() => import("./pages/Admin/NeedsAttention"));
+const AdminMentorFollowUp = lazy(() => import("./pages/Admin/MentorFollowUp"));
+const AdminReports = lazy(() => import("./pages/Admin/Reports"));
 const MentorDetails = lazy(() => import("./pages/Admin/MentorDetails"));
 
 const AdminStudentDetails = lazy(() => import("./pages/Admin/AdminStudentDetails"));
@@ -269,6 +272,14 @@ function App() {
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
 
           <Route path="/admin/mentors" element={<AdminMentors />} />
+
+          {/* Follow-up and reports */}
+
+          <Route path="/admin/needs-attention" element={<AdminNeedsAttention />} />
+
+          <Route path="/admin/mentor-follow-up" element={<AdminMentorFollowUp />} />
+
+          <Route path="/admin/reports" element={<AdminReports />} />
 
           {/* Admin Students Directory */}
 

@@ -1,14 +1,12 @@
-
 import { useEffect, useState } from "react";
-import {
-  NavLink,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 
 import logo from "../../assets/ai-department-logo.webp";
 
 import {
+  AlertTriangle,
+  CalendarX2,
+  FileText,
   LayoutDashboard,
   Users,
   GraduationCap,
@@ -29,41 +27,46 @@ import DepartmentWordmark from "../common/DepartmentWordmark";
 // ADMIN NAVIGATION
 // ==========================================================
 
-const menuItems = [
+const menuGroups = [
   {
-    title: "Dashboard",
-    path: "/admin/dashboard",
-    icon: LayoutDashboard,
+    items: [
+      { title: "Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
+    ],
   },
   {
-    title: "Mentors",
-    path: "/admin/mentors",
-    icon: Users,
+    label: "People",
+    items: [
+      { title: "Mentors", path: "/admin/mentors", icon: Users },
+      { title: "Students", path: "/admin/students", icon: GraduationCap },
+      { title: "Assignments", path: "/admin/assignments", icon: ClipboardList },
+    ],
   },
   {
-    title: "Students",
-    path: "/admin/students",
-    icon: GraduationCap,
+    label: "Follow-up",
+    items: [
+      {
+        title: "Needs Attention",
+        path: "/admin/needs-attention",
+        icon: AlertTriangle,
+      },
+      {
+        title: "Mentor Follow-up",
+        path: "/admin/mentor-follow-up",
+        icon: CalendarX2,
+      },
+    ],
   },
   {
-    title: "Announcements",
-    path: "/admin/announcements",
-    icon: Megaphone,
+    label: "Work and updates",
+    items: [
+      { title: "Projects", path: "/admin/projects", icon: FolderKanban },
+      { title: "Announcements", path: "/admin/announcements", icon: Megaphone },
+      { title: "Reports", path: "/admin/reports", icon: FileText },
+    ],
   },
   {
-    title: "Assignments",
-    path: "/admin/assignments",
-    icon: ClipboardList,
-  },
-  {
-    title: "Projects",
-    path: "/admin/projects",
-    icon: FolderKanban,
-  },
-  {
-    title: "Profile",
-    path: "/admin/admin-profile",
-    icon: User,
+    label: "Account",
+    items: [{ title: "Profile", path: "/admin/admin-profile", icon: User }],
   },
 ];
 
@@ -79,7 +82,6 @@ const AdminSidebar = () => {
 
   // Preserve the original authentication/profile source.
   const user = JSON.parse(authStorage.getItem("user") || "{}");
-
 
   // ========================================================
   // CLOSE DRAWER ON ROUTE CHANGE
@@ -111,10 +113,7 @@ const AdminSidebar = () => {
     return () => {
       document.body.style.overflow = previousOverflow;
 
-      window.removeEventListener(
-        "keydown",
-        handleEscape
-      );
+      window.removeEventListener("keydown", handleEscape);
     };
   }, [mobileOpen]);
 
@@ -122,15 +121,11 @@ const AdminSidebar = () => {
   // USER DETAILS
   // ========================================================
 
-  const userName =
-    user?.fullName ||
-    user?.username ||
-    "Administrator";
+  const userName = user?.fullName || user?.username || "Administrator";
 
   const userRole = user?.role || "ADMIN";
 
-  const initial =
-    userName.trim().charAt(0).toUpperCase() || "A";
+  const initial = userName.trim().charAt(0).toUpperCase() || "A";
 
   // ========================================================
   // LOGOUT
@@ -177,14 +172,15 @@ const AdminSidebar = () => {
   // ========================================================
 
   const renderLogo = (mobile = false) => (
-    <div className={`
+    <div
+      className={`
       relative
       flex shrink-0 ${mobile ? "h-32 pt-8" : "h-28"}
       items-center justify-start gap-3
       border-b border-gray-100
       px-4
-    `}>
-
+    `}
+    >
       <img
         src={logo}
         alt="Department of Artificial Intelligence, CHRIST University"
@@ -213,7 +209,6 @@ const AdminSidebar = () => {
           <X size={21} />
         </button>
       )}
-
     </div>
   );
 
@@ -222,32 +217,40 @@ const AdminSidebar = () => {
   // ========================================================
 
   const renderNavigation = () => (
-    <nav className="
+    <nav
+      className="
       scrollbar-thin
       flex-1
-      space-y-1.5
+      space-y-2
       overflow-y-auto
-      px-3 py-4
-    ">
+      px-3 py-3
+    "
+    >
+      {menuGroups.map(({ label, items }) => (
+        <div key={label ?? "main"} role="group" aria-label={label}>
+          {label && (
+            <p className="px-4 pb-0.5 text-[11px] font-semibold text-slate-500">
+              {label}
+            </p>
+          )}
+          {items.map((item) => {
+            const Icon = item.icon;
+            const active = isActiveRoute(item);
 
-      {menuItems.map((item) => {
-        const Icon = item.icon;
-        const active = isActiveRoute(item);
-
-        return (
-          <NavLink
-            key={item.title}
-            to={item.path}
-            onClick={() => setMobileOpen(false)}
-            className={`
+            return (
+              <NavLink
+                key={item.title}
+                to={item.path}
+                onClick={() => setMobileOpen(false)}
+                className={`
               group
               relative
               flex
               items-center
               justify-between
-              rounded-[18px]
-              px-4
-              py-3
+              rounded-xl
+              px-3
+              py-0.5
               transition-all
               duration-300
               hover:translate-x-1
@@ -258,27 +261,27 @@ const AdminSidebar = () => {
                   : "text-gray-600 hover:bg-slate-100"
               }
             `}
-          >
-
-            {active && (
-              <div className="
+              >
+                {active && (
+                  <div
+                    className="
                 absolute
                 left-0
                 top-1/2
                 -translate-y-1/2
-                h-8
+                h-6
                 w-1
                 rounded-r-full
                 bg-white
-              " />
-            )}
+              "
+                  />
+                )}
 
-            <div className="flex min-w-0 items-center gap-3">
-
-              <div
-                className={`
-                  h-10
-                  w-10
+                <div className="flex min-w-0 items-center gap-3">
+                  <div
+                    className={`
+                  h-8
+                  w-8
                   shrink-0
                   rounded-xl
                   flex
@@ -294,27 +297,25 @@ const AdminSidebar = () => {
                       : "group-hover:bg-white group-hover:shadow-md"
                   }
                 `}
-              >
-                <Icon
-                  size={19}
-                  strokeWidth={2}
-                />
-              </div>
+                  >
+                    <Icon size={19} strokeWidth={2} />
+                  </div>
 
-              <span className="
+                  <span
+                    className="
                 text-[13px]
                 font-medium
                 tracking-wide
                 sm:text-[14px]
-              ">
-                {item.title}
-              </span>
+              "
+                  >
+                    {item.title}
+                  </span>
+                </div>
 
-            </div>
-
-            <ChevronRight
-              size={16}
-              className={`
+                <ChevronRight
+                  size={16}
+                  className={`
                 shrink-0
                 transition-all
                 duration-300
@@ -325,12 +326,12 @@ const AdminSidebar = () => {
                     : "opacity-0 group-hover:opacity-60 group-hover:translate-x-1"
                 }
               `}
-            />
-
-          </NavLink>
-        );
-      })}
-
+                />
+              </NavLink>
+            );
+          })}
+        </div>
+      ))}
     </nav>
   );
 
@@ -339,32 +340,36 @@ const AdminSidebar = () => {
   // ========================================================
 
   const renderUserCard = () => (
-    <div className="
+    <div
+      className="
       border-t
       border-gray-100
       bg-white
-      p-3
+      p-2
       shrink-0
-    ">
-
-      <div className="
+    "
+    >
+      <div
+        className="
         rounded-2xl
         border
         border-gray-200
         bg-gradient-to-br
         from-white
         to-slate-50
-        p-3
-        transition-all
-        duration-300
-        hover:shadow-lg
-      ">
-
-        <NavLink to="/admin/admin-profile" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-
-          <div className="
-            h-11
-            w-11
+        p-2
+      "
+      >
+        <div className="flex items-center gap-2">
+          <NavLink
+            to="/admin/admin-profile"
+            onClick={() => setMobileOpen(false)}
+            className="flex min-w-0 flex-1 items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <div
+              className="
+            h-10
+            w-10
             shrink-0
             rounded-xl
             bg-gradient-to-br
@@ -377,77 +382,51 @@ const AdminSidebar = () => {
             text-white
             font-semibold
             shadow-md
-          ">
-            {initial}
-          </div>
+          "
+            >
+              {initial}
+            </div>
 
-          <div className="min-w-0 flex-1">
-
-            <h3 className="
+            <div className="min-w-0 flex-1">
+              <h3
+                className="
               truncate
               text-[13px]
               font-semibold
               text-gray-900
               sm:text-sm
-            ">
-              {userName}
-            </h3>
+            "
+              >
+                {userName}
+              </h3>
 
-            <p className="
+              <p
+                className="
               text-[11px]
               capitalize
               text-gray-500
               sm:text-xs
-            ">
-              {userRole.toLowerCase().replace(/_/g, " ")}
-            </p>
+            "
+              >
+                {userRole.toLowerCase().replace(/_/g, " ")}
+              </p>
+            </div>
+          </NavLink>
 
-          </div>
-
-        </NavLink>
-
-        <div className="my-3 h-px bg-gray-200" />
-
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="
-            flex
-            h-11
-            w-full
-            items-center
-            justify-center
-            gap-2
-            rounded-xl
-            bg-red-50
-            text-[13px]
-            font-medium
-            text-red-600
-            transition-all
-            duration-300
-            hover:bg-red-500
-            hover:text-white
-            sm:text-sm
-          "
-        >
-          <LogOut size={17} />
-          Logout
-        </button>
-
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex shrink-0 items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-700 transition hover:bg-red-600 hover:text-white"
+          >
+            <LogOut size={16} />
+            Logout
+          </button>
+        </div>
       </div>
 
-      <div className="mt-3 text-center">
-
-        <p className="text-[10px] text-gray-400 sm:text-[11px]">
-          Admin Portal
-        </p>
-
-        <p className="mt-1 text-[9px] text-gray-300 sm:text-[10px]">
-          Version 1.0.0
-        </p>
-
-      </div>
-
+      <p className="mt-2 text-center text-[11px] text-slate-500">
+        Admin Portal · Version 1.0.0
+      </p>
     </div>
   );
 
@@ -468,7 +447,6 @@ const AdminSidebar = () => {
 
   return (
     <>
-
       {/* ==================================================
           MOBILE HAMBURGER
       ================================================== */}
@@ -559,27 +537,22 @@ const AdminSidebar = () => {
           ease-in-out
           lg:hidden
 
-          ${
-            mobileOpen
-              ? "translate-x-0"
-              : "-translate-x-full"
-          }
+          ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
         `}
       >
-
         {renderLogo(true)}
 
         {/* NAVIGATION AND USER CARD */}
 
         {renderSidebarBody()}
-
       </aside>
 
       {/* ==================================================
           DESKTOP SIDEBAR
       ================================================== */}
 
-      <aside className="
+      <aside
+        className="
         fixed
         top-0
         left-0
@@ -594,13 +567,11 @@ const AdminSidebar = () => {
         overflow-hidden
         z-50
         lg:flex
-      ">
-
+      "
+      >
         {renderLogo(false)}
         {renderSidebarBody()}
-
       </aside>
-
     </>
   );
 };

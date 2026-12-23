@@ -133,7 +133,7 @@ const MeetingsTab = ({
           {mentorOptions.length > 0 && (
             <SearchableSelect
               value={mentorId ?? ""}
-              onChange={(id) => id && id !== mentorId && navigate(`/admin/mentor/${id}`)}
+              onChange={(id) => id && id !== mentorId && navigate(`/admin/mentor/${id}?tab=meetings`)}
               options={mentorOptions}
               placeholder="Select teacher"
               ariaLabel="Switch to another teacher with completed meetings"

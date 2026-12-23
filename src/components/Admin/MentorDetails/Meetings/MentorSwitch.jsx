@@ -7,7 +7,7 @@ import SearchableSelect from "../../../common/SearchableSelect";
 export const MentorSwitchContext = createContext({ mentorId: "", mentorOptions: [] });
 
 // Open state for a pop-up that survives switching teacher:
-// switching navigates to /admin/mentor/<id>?open=<key>, and the pop-up
+// switching navigates to /admin/mentor/<id>?tab=meetings&open=<key>, and the pop-up
 // with that key opens again on the new mentor's page.
 export const useReopenableModal = (key) => {
   const [params, setParams] = useSearchParams();
@@ -37,7 +37,7 @@ export const MentorSwitchSelect = ({ reopen = "", className = "", inputClassName
       value={mentorId ?? ""}
       onChange={(id) => {
         if (!id || id === mentorId) return;
-        navigate(`/admin/mentor/${id}${reopen ? `?open=${reopen}` : ""}`);
+        navigate(`/admin/mentor/${id}?tab=meetings${reopen ? `&open=${reopen}` : ""}`);
       }}
       options={mentorOptions}
       placeholder="Select teacher"

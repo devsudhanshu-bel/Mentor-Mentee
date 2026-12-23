@@ -15,6 +15,20 @@ document.addEventListener(
     const target = event.target;
     if (target instanceof HTMLImageElement && target.src.includes("/uploads/")) {
       target.style.visibility = "hidden";
+      target.dataset.missingPhoto = "true";
+    }
+  },
+  true
+);
+
+// If a component then swaps in a placeholder photo, show it again.
+document.addEventListener(
+  "load",
+  (event) => {
+    const target = event.target;
+    if (target instanceof HTMLImageElement && target.dataset.missingPhoto) {
+      target.style.visibility = "";
+      delete target.dataset.missingPhoto;
     }
   },
   true
