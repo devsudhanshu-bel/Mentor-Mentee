@@ -53,7 +53,7 @@ const groupStatus = (members) => {
   return "SCHEDULED";
 };
 
-const buildEvents = (meetings, getStart) => {
+const buildEvents = (meetings, getStart, getDetail) => {
   const groups = new Map();
 
   for (const meeting of meetings) {
@@ -78,7 +78,9 @@ const buildEvents = (meetings, getStart) => {
         meeting,
         status: groupStatus(event.members),
         title: meeting.title || "Meeting",
-        detail: event.isGroup ? `${event.members.length} students` : student,
+        detail: getDetail
+          ? getDetail(meeting)
+          : event.isGroup ? `${event.members.length} students` : student,
       };
     })
     .sort((a, b) => a.start - b.start);
@@ -113,23 +115,24 @@ const EventBlock = ({ event, compact = false, onOpen }) => (
 );
 
 /**
- * Week / Month calendar of the mentor's meetings.
+ * Week / Month calendar of a mentor's or student's meetings.
+ * getDetail (optional) replaces the student name shown under each title.
  * Clicking a meeting opens its details; clicking a day in the month view
  * opens that week.
  */
-const MeetingCalendar = ({ meetings = [], view = "week", onViewChange, getStart, onOpen }) => {
+const MeetingCalendar = ({ meetings = [], view = "week", onViewChange, getStart, getDetail, onOpen }) => {
   const [cursor, setCursor] = useState(() => startOfDay(new Date()));
   const isMonth = view === "month";
 
   const eventsByDay = useMemo(() => {
     const map = new Map();
-    for (const event of buildEvents(meetings, getStart)) {
+    for (const event of buildEvents(meetings, getStart, getDetail)) {
       const key = dayKey(event.start);
       if (!map.has(key)) map.set(key, []);
       map.get(key).push(event);
     }
     return map;
-  }, [meetings, getStart]);
+  }, [meetings, getStart, getDetail]);
 
   const firstOfMonth = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
   const gridStart = startOfWeek(isMonth ? firstOfMonth : cursor);

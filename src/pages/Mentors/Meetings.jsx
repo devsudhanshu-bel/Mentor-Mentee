@@ -12,6 +12,7 @@ import MentorHeader from "../../components/layouts/MentorHeader";
 
 import MeetingHeader from "../../components/Mentors/Meetings/MeetingHeader";
 import MeetingCalendar from "../../components/Mentors/Meetings/MeetingCalendar";
+import GoogleCalendarSync from "../../components/common/GoogleCalendarSync";
 import MeetingActions from "../../components/Mentors/Meetings/MeetingActions";
 import UpcomingMeetings from "../../components/Mentors/Meetings/UpcomingMeetings";
 import RecentMeetings from "../../components/Mentors/Meetings/RecentMeetings";
@@ -41,6 +42,7 @@ import {
   ClipboardList,
   Flag,
   Pencil,
+  XCircle,
 } from "lucide-react";
 import { confirmDialog } from "../../utils/notify";
 
@@ -126,6 +128,9 @@ const getMeetingEnd = (meeting) =>
   meeting?.scheduledEnd ??
   meeting?.end_time ??
   null;
+
+const hasMeetingEnded = (meeting) =>
+  new Date(getMeetingEnd(meeting) || 0) <= new Date();
 
 const getStudentId = (meeting) =>
   meeting?.studentId ??
@@ -416,6 +421,7 @@ const MeetingDetailsModal = ({
   error,
   onClose,
   onEdit,
+  onCancel,
 }) => {
   useEffect(() => {
     if (!open) return undefined;
@@ -457,6 +463,7 @@ const MeetingDetailsModal = ({
     "";
 
   const canEdit = status === "SCHEDULED";
+  const canCancel = canEdit && !hasMeetingEnded(meeting);
 
   const fieldClass =
     "rounded-xl border border-slate-200 bg-slate-50 p-3";
@@ -660,6 +667,17 @@ const MeetingDetailsModal = ({
           >
             Close
           </button>
+
+          {!loading && !error && meeting && canCancel && (
+            <button
+              type="button"
+              onClick={() => onCancel?.(meeting)}
+              className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+            >
+              <XCircle size={15} />
+              Cancel Meeting
+            </button>
+          )}
 
           {!loading && !error && meeting && canEdit && (
             <button
@@ -1039,7 +1057,7 @@ const Meetings = () => {
   // -------------------------------------------------------
 
   const handleCancelMeeting = useCallback(
-    async (meeting) => {
+    async (meeting, onConfirmed) => {
       if (!meeting) return;
 
       const meetingId = getMeetingId(meeting);
@@ -1061,6 +1079,8 @@ const Meetings = () => {
 
       if (!confirmed) return;
 
+      if (typeof onConfirmed === "function") onConfirmed();
+
       try {
         setError("");
         setNotice("");
@@ -1074,6 +1094,46 @@ const Meetings = () => {
       }
     },
     [refreshMeetings]
+  );
+
+  // From the calendar: a group is one block there, so it is cancelled as one.
+  const handleCancelFromDetails = useCallback(
+    async (meeting) => {
+      const groupId = meeting?.groupId;
+
+      if (!groupId) {
+        await handleCancelMeeting(meeting, closeDetails);
+        return;
+      }
+
+      const startsAt = new Date(getMeetingStart(meeting)).getTime();
+      const count = meetings.filter(
+        (item) =>
+          (item.groupId ?? item.rawMeeting?.groupId) === groupId &&
+          new Date(getMeetingStart(item)).getTime() === startsAt &&
+          normalizeStatus(item.status) === "SCHEDULED"
+      ).length;
+
+      const confirmed = await confirmDialog(
+        `Cancel "${meeting.title || "this meeting"}" for all ${count} scheduled student${count === 1 ? "" : "s"}?`,
+        { title: "Cancel group meeting", confirmLabel: "Cancel for everyone", cancelLabel: "Keep" }
+      );
+
+      if (!confirmed) return;
+
+      closeDetails();
+      setError("");
+      setNotice("");
+
+      try {
+        await meetingsService.cancelMeeting(getMeetingId(meeting), undefined, { wholeGroup: true });
+        setNotice("Group meeting cancelled for everyone.");
+        await refreshMeetings();
+      } catch (err) {
+        setError(err?.message || "Unable to cancel this meeting.");
+      }
+    },
+    [closeDetails, handleCancelMeeting, meetings, refreshMeetings]
   );
 
   // -------------------------------------------------------
@@ -1489,22 +1549,25 @@ const Meetings = () => {
             ) : (
               <>
                 {/* Calendar: Week / Month */}
-                <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm" role="group" aria-label="Calendar view">
-                  {MEETING_VIEWS.map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      aria-pressed={meetingView === value}
-                      onClick={() => changeMeetingView(value)}
-                      className={`rounded-lg px-4 py-1.5 text-sm font-medium transition ${
-                        meetingView === value
-                          ? "bg-blue-600 text-white"
-                          : "text-slate-600 hover:bg-slate-100"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm" role="group" aria-label="Calendar view">
+                    {MEETING_VIEWS.map(([value, label]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={meetingView === value}
+                        onClick={() => changeMeetingView(value)}
+                        className={`rounded-lg px-4 py-1.5 text-sm font-medium transition ${
+                          meetingView === value
+                            ? "bg-blue-600 text-white"
+                            : "text-slate-600 hover:bg-slate-100"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <GoogleCalendarSync />
                 </div>
 
                 <MeetingCalendar
@@ -1599,6 +1662,7 @@ const Meetings = () => {
         error={detailsError}
         onClose={closeDetails}
         onEdit={openEditMeeting}
+        onCancel={handleCancelFromDetails}
       />
 
       <ScheduleMeetingModal

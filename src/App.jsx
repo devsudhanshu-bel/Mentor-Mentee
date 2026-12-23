@@ -37,6 +37,10 @@ const Documents = lazy(() => import("./pages/Documents"));
 const Settings = lazy(() => import("./pages/Settings"));
 const StudentProjects = lazy(() => import("./pages/StudentProjects"));
 
+/* ========================= STUDENT + MENTOR ========================= */
+
+const GoogleCalendarCallback = lazy(() => import("./pages/GoogleCalendarCallback"));
+
 /* ========================= MENTOR ========================= */
 
 const MentorStudents = lazy(() => import("./pages/Mentors/Students/Students"));
@@ -130,6 +134,12 @@ function App() {
           }
         >
           <Route path="/change-password" element={<ChangePassword />} />
+        </Route>
+
+        {/* ========================= GOOGLE CALENDAR ========================= */}
+
+        <Route element={<ProtectedRoute allowedRoles={["STUDENT", "MENTOR"]} />}>
+          <Route path="/google-calendar" element={<GoogleCalendarCallback />} />
         </Route>
 
         {/* ========================= STUDENT ROUTES ========================= */}

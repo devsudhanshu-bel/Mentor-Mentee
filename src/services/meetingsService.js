@@ -199,12 +199,14 @@ const meetingsService = {
       method: "PATCH",
     }),
 
-  cancelMeeting: (meetingId, reason) =>
+  // wholeGroup cancels a group meeting for every student still scheduled.
+  cancelMeeting: (meetingId, reason, { wholeGroup = false } = {}) =>
     request(`/${encodeId(meetingId)}/cancel`, {
       method: "PATCH",
-      body: JSON.stringify(
-        reason?.trim() ? { reason: reason.trim() } : {}
-      ),
+      body: JSON.stringify({
+        ...(reason?.trim() ? { reason: reason.trim() } : {}),
+        ...(wholeGroup ? { wholeGroup } : {}),
+      }),
     }),
 
   markNoShow: (meetingId) =>

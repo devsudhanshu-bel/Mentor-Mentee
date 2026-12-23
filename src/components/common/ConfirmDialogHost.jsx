@@ -34,7 +34,7 @@ const ConfirmDialogHost = () => {
 
   return (
     <div
-      className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/40 p-4"
+      className="fixed inset-0 z-[10100] flex items-center justify-center bg-slate-900/40 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) close(false);
       }}

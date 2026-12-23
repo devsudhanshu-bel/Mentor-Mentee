@@ -10,6 +10,7 @@ import RelationshipSummary from "../components/Mentor/RelationshipSummary";
 
 import UpcomingMeeting from "../components/Mentor/UpcomingMeeting";
 import RecentMeetings from "../components/Mentor/RecentMeetings";
+import StudentMeetingCalendar from "../components/Mentor/StudentMeetingCalendar";
 import Discussion from "../components/Mentor/Discussion";
 
 import { getMyMentor } from "../api/mentor.api";
@@ -342,6 +343,10 @@ const Mentor = () => {
               />
             </div>
           </div>
+
+          {/* MEETING CALENDAR */}
+
+          <StudentMeetingCalendar meetings={meetings} loading={loadingMeetings} />
 
           {/* MEETINGS AND DISCUSSION */}
 
