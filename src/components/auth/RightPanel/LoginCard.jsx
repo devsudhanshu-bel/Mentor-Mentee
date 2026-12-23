@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import {
   UserCircle2,
@@ -318,6 +318,11 @@ const LoginCard = ({ onLogin, mobile = false }) => {
               Contact Support
             </button>
 
+          </div>
+
+          <div className="mt-3 flex justify-center gap-4 text-[11px] text-slate-500 sm:text-xs">
+            <Link to="/about" className="hover:text-blue-700 hover:underline">About the portal</Link>
+            <Link to="/privacy" className="hover:text-blue-700 hover:underline">Privacy policy</Link>
           </div>
 
         </div>

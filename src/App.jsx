@@ -19,6 +19,11 @@ import PublicOnlyRoute from "./routes/PublicOnlyRoute";
 import ScrollToTop from "./components/common/ScrollToTop";
 import FontSizeSettings from "./components/common/FontSizeSettings";
 
+/* ========================= PUBLIC ========================= */
+
+const About = lazy(() => import("./pages/public/About"));
+const PrivacyPolicy = lazy(() => import("./pages/public/PrivacyPolicy"));
+
 /* ========================= STUDENT ========================= */
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -105,6 +110,11 @@ function App() {
         {/* ========================= DEFAULT ========================= */}
 
         <Route path="/" element={<Navigate to="/login" replace />} />
+
+        {/* ========================= PUBLIC ========================= */}
+
+        <Route path="/about" element={<About />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
 
         {/* ========================= AUTH ========================= */}
 
