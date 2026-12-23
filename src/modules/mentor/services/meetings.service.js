@@ -1054,13 +1054,38 @@ const MeetingsService = {
   // CANCEL MEETING
   // --------------------------------------------------------
 
-  async cancelMeeting(user, meetingId) {
+  async cancelMeeting(user, meetingId, { wholeGroup = false } = {}) {
     const mentorTeacherId = await resolveTeacherId(user);
 
     const meeting = await getMentorMeeting(
       mentorTeacherId,
       meetingId
     );
+
+    // An overdue meeting that is still open (IN_PROGRESS) can be cancelled.
+    ensure(
+      meeting.status !== "SCHEDULED" || meeting.endAt > new Date(),
+      409,
+      "This meeting's time has already passed, so it cannot be cancelled"
+    );
+
+    // The calendar shows a group meeting once, so cancelling it there cancels
+    // it for every student who has not been met yet.
+    if (meeting.groupId && wholeGroup) {
+      const { count } = await prisma.mentor_meetings.updateMany({
+        where: {
+          mentorTeacherId,
+          groupId: meeting.groupId,
+          startAt: meeting.startAt,
+          status: "SCHEDULED",
+        },
+        data: { status: "CANCELLED", updatedAt: new Date() },
+      });
+
+      ensure(count > 0, 409, "This group meeting has already started or been cancelled");
+
+      return { groupId: meeting.groupId, cancelledCount: count };
+    }
 
     if (meeting.groupId) {
       return withGroupTimer(user, meetingId, "cancel");

@@ -182,7 +182,8 @@ const MeetingsController = {
 
     const meeting = await MeetingsService.cancelMeeting(
       req.user,
-      req.params.meetingId
+      req.params.meetingId,
+      { wholeGroup: req.body?.wholeGroup === true }
     );
 
     return sendSuccess(

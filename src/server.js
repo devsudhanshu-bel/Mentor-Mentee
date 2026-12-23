@@ -10,6 +10,7 @@ import app from "./app.js";
 import corsOptions from "./config/cors.js";
 import { resolveSession } from "./middleware/auth.middleware.js";
 import { assertJwtConfig } from "./utils/jwt.js";
+import { startRetryTimer } from "./modules/googleCalendar/googleCalendar.service.js";
 import { getConversationForUser } from "./modules/chat/messages.service.js";
 
 /* ==========================================================
@@ -176,6 +177,8 @@ process.on("SIGTERM", () => shutdown("SIGTERM"));
 /* ==========================================================
    START SERVER
 ========================================================== */
+
+startRetryTimer();
 
 server.listen(PORT, () => {
   console.log("=======================================");

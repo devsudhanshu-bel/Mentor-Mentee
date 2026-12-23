@@ -2,6 +2,7 @@ import { authenticate } from "../../../middleware/auth.middleware.js";
 import { authorize } from "../../../middleware/role.middleware.js";
 import express from "express";
 import MeetingsController from "../controllers/meetings.controller.js";
+import { syncAfterMeetingChange } from "../../googleCalendar/googleCalendar.service.js";
 
 const router = express.Router();
 
@@ -15,6 +16,7 @@ router.use(authenticate, authorize("MENTOR"));
 
 router.post(
   "/recurring",
+  syncAfterMeetingChange,
   MeetingsController.createRecurringSeries
 );
 
@@ -25,6 +27,7 @@ router.get(
 
 router.patch(
   "/recurring/:seriesId/cancel",
+  syncAfterMeetingChange,
   MeetingsController.cancelRecurringSeries
 );
 
@@ -45,6 +48,7 @@ router.get(
 // Schedule a meeting.
 router.post(
   "/",
+  syncAfterMeetingChange,
   MeetingsController.createMeeting
 );
 
@@ -96,6 +100,7 @@ router.patch(
 // Cancel a meeting.
 router.patch(
   "/:meetingId/cancel",
+  syncAfterMeetingChange,
   MeetingsController.cancelMeeting
 );
 
@@ -142,6 +147,7 @@ router.put(
 
 router.post(
   "/:meetingId/follow-ups",
+  syncAfterMeetingChange,
   MeetingsController.scheduleFollowUp
 );
 
@@ -152,6 +158,7 @@ router.post(
 
 router.patch(
   "/:meetingId",
+  syncAfterMeetingChange,
   MeetingsController.updateMeeting
 );
 

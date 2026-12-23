@@ -36,6 +36,7 @@ import messagesRoutes from "./modules/chat/messages.routes.js";
 
 // Private local file delivery
 import fileRoutes from "./modules/files/files.routes.js";
+import googleCalendarRoutes from "./modules/googleCalendar/googleCalendar.routes.js";
 
 // Authentication
 import { authenticate } from "./middleware/auth.middleware.js";
@@ -151,6 +152,8 @@ app.use("/api/auth", authRoutes);
 // ==========================================================
 
 app.use("/api/files", fileRoutes);
+
+app.use("/api/google-calendar", googleCalendarRoutes);
 
 // ==========================================================
 // ANNOUNCEMENTS

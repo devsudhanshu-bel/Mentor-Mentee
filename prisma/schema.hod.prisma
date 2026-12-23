@@ -552,6 +552,7 @@ model user_accounts {
   conversations_conversations_menteeUserAccountIdTouser_accounts                     conversations[]            @relation("conversations_menteeUserAccountIdTouser_accounts")
   conversations_conversations_mentorUserAccountIdTouser_accounts                     conversations[]            @relation("conversations_mentorUserAccountIdTouser_accounts")
   detentions                                                                         detentions[]
+  google_calendar_connections                                                        google_calendar_connections?
   import_batches                                                                     import_batches[]
   mentor_assignments                                                                 mentor_assignments[]
   mentor_transfer_requests_mentor_transfer_requests_initiatedByUserIdTouser_accounts mentor_transfer_requests[] @relation("mentor_transfer_requests_initiatedByUserIdTouser_accounts")
@@ -560,6 +561,23 @@ model user_accounts {
   otp_verifications                                                                  otp_verifications[]
   students                                                                           students?
   teachers                                                                           teachers?
+}
+
+/// One row per person who connected Google Calendar.
+model google_calendar_connections {
+  userAccountId   String        @id
+  googleEmail     String
+  refreshTokenEnc String
+  calendarId      String?
+  /// ACTIVE | RECONNECT (access ended in Google) | CALENDAR_DELETED (removed by the person)
+  status          String        @default("ACTIVE")
+  syncPending     Boolean       @default(true)
+  lastSyncedAt    DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @default(now())
+  user_accounts   user_accounts @relation(fields: [userAccountId], references: [id], onDelete: Cascade)
+
+  @@index([status, syncPending])
 }
 
 model term_change_requests {
