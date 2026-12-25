@@ -3,6 +3,18 @@ import { useEffect, useId, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { X } from "lucide-react";
 
+import departmentLogo from "../assets/ai-department-logo.webp";
+import christLogo from "../assets/logo.png";
+
+/** The university and department logos, side by side. */
+export const Logos = () => (
+  <span className="s-logos">
+    <img className="christ" src={christLogo} alt="CHRIST (Deemed to be University)" width="1794" height="608" />
+    <img className="department" src={departmentLogo} alt="Department of AI and Data Science Engineering" width="2064" height="2052" />
+    <span className="s-logos-name" aria-hidden="true">AI and Data Science<br />Engineering</span>
+  </span>
+);
+
 export const PageHead = ({ title, children }) => (
   <div className="s-head">
     <h1>{title}</h1>

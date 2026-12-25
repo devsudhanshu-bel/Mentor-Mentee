@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { login, requestPasswordReset } from "../../api/auth.api";
 import { messageOf, useStudentLook } from "../../student/helpers";
-import { SpeechBubbles } from "../../student/ui";
+import { Logos, SpeechBubbles } from "../../student/ui";
 import "@fontsource-variable/gabarito";
 import "../../student/student.css";
 import "./login.css";
@@ -59,7 +59,7 @@ const Login = () => {
   return (
     <main className="login">
       <section className="login-art">
-        <p><strong>CHRIST University</strong><br />AI and Data Science</p>
+        <div className="login-logos"><Logos /></div>
         <SpeechBubbles />
         <p className="login-line">Your marks, meetings and mentor in one place</p>
       </section>

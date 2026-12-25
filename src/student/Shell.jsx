@@ -9,7 +9,7 @@ import { getPersonalProfile } from "../api/profile.api";
 import studentProjectsApi from "../api/studentProjects.api";
 import authStorage from "../utils/storage";
 import { initialsOf, kindOf, unwrap, useStudentLook } from "./helpers";
-import { Dialog, Loading } from "./ui";
+import { Dialog, Loading, Logos } from "./ui";
 import "@fontsource-variable/gabarito";
 import "./student.css";
 
@@ -132,10 +132,7 @@ const Shell = () => {
   return (
     <div className="s-page">
       <header className="s-top">
-        <Link to="/student/dashboard" className="s-brand">
-          <strong>CHRIST University</strong>
-          <span>AI and Data Science</span>
-        </Link>
+        <Link to="/student/dashboard" className="s-brand"><Logos /></Link>
         <nav aria-label="Main" className="s-nav">{links}</nav>
         <button type="button" className="s-btn s-desk" onClick={() => setSearching(true)}>Search</button>
         <button type="button" className="s-round s-phone" aria-label="Search" onClick={() => setSearching(true)}><Search size={20} strokeWidth={2.6} style={{ margin: "auto" }} /></button>
