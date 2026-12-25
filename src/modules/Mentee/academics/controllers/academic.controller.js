@@ -2,12 +2,41 @@ import asyncHandler from "../../../../utils/asyncHandler.js";
 import ApiResponse from "../../../../utils/ApiResponse.js";
 
 import academicService from "../services/academic.service.js";
+import { saveCia, saveHonours, saveMarksCard, saveSupplementary } from "../services/marksCard.service.js";
 
 /* ==========================================================
    ACADEMIC CONTROLLER
 ========================================================== */
 
 class AcademicController {
+  /* ========================================================
+     MARKS CARD, SUPPLEMENTARY RESULTS, CIA SPLIT-UP
+  ======================================================== */
+
+  saveMarksCard = asyncHandler(async (req, res) => {
+    const data = await saveMarksCard(req.user.id, req.params.semesterNumber, req.body);
+
+    return res.status(200).json(new ApiResponse(200, "Marks card saved successfully", data));
+  });
+
+  saveSupplementary = asyncHandler(async (req, res) => {
+    const data = await saveSupplementary(req.user.id, req.params.semesterNumber, req.body);
+
+    return res.status(200).json(new ApiResponse(200, "Supplementary result saved successfully", data));
+  });
+
+  saveHonours = asyncHandler(async (req, res) => {
+    const data = await saveHonours(req.user.id, req.body);
+
+    return res.status(200).json(new ApiResponse(200, "Honours marks saved successfully", data));
+  });
+
+  saveCia = asyncHandler(async (req, res) => {
+    const data = await saveCia(req.user.id, req.params.semesterNumber, req.body);
+
+    return res.status(200).json(new ApiResponse(200, "CIA marks saved successfully", data));
+  });
+
   /* ========================================================
      GET ACADEMIC PROFILE
   ======================================================== */

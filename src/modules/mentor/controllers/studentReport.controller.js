@@ -3,6 +3,7 @@ import PDFDocument from "pdfkit";
 import { fileURLToPath } from "node:url";
 import asyncHandler from "../../../utils/asyncHandler.js";
 import studentReportService from "../services/studentReport.service.js";
+import { realCourseCode } from "../../../utils/grading.util.js";
 
 const C = {
   navy: "#123B70",
@@ -39,6 +40,11 @@ const valueOrNA = (value) => {
 
   return String(value);
 };
+
+// Course code above the name; subjects without a real code show only the name.
+const subjectLabel = (code, name) => [realCourseCode(code), valueOrNA(name)].filter(Boolean).join("\n");
+
+const isExtracurricular = (subject) => /^extracurricular$/i.test(String(subject.courseName ?? "").trim());
 
 const fmtNumber = (value, decimals = 2) => {
   if (value === null || value === undefined || value === "") {
@@ -278,6 +284,10 @@ class StudentReportController {
       doc.image(CHRIST_LOGO_PATH, W - 180, 26, { width: 140 });
 
       doc.restore();
+
+      // The header's text moves the writing position; content starts below it.
+      doc.x = M.left;
+      doc.y = M.top;
     };
 
     doc.on("pageAdded", drawHeader);
@@ -504,7 +514,7 @@ class StudentReportController {
       const headerHeight = options.headerHeight || 25;
       const padding = options.padding || 6;
       const fontSize = options.fontSize || 7.5;
-
+      const empty = options.empty ?? "Not available";
       const totalWeight = columns.reduce(
         (sum, column) => sum + column.weight,
         0
@@ -542,6 +552,7 @@ class StudentReportController {
         doc.y = y + headerHeight;
       };
 
+      ensureSpace(headerHeight + 45);
       drawTableHeader();
 
       rows.forEach((row, index) => {
@@ -551,9 +562,8 @@ class StudentReportController {
               ? column.value(row)
               : row[column.key];
 
-          return valueOrNA(raw);
+          return raw === null || raw === undefined || raw === "" ? empty : valueOrNA(raw);
         });
-
         doc.font("Times-Roman").fontSize(fontSize);
 
         const heights = values.map((value, columnIndex) =>
@@ -806,38 +816,37 @@ class StudentReportController {
       const subjects = semester.subjects || [];
       if (!subjects.length) continue;
 
-      ensureSpace(42);
-
+      ensureSpace(95); // keep the title with its table
+      doc.y += 8;
       doc
         .fillColor(C.navy)
         .font("Times-Bold")
         .fontSize(10)
         .text(`Semester ${semester.semesterNumber}`, M.left, doc.y);
-
       doc.moveDown(0.35);
 
       table(
         [
           {
             label: "SUBJECT",
-            value: (r) => `${valueOrNA(r.courseCode)}\n${valueOrNA(r.courseName)}`,
+            value: (r) => subjectLabel(r.courseCode, r.courseName),
             weight: 2.8,
           },
           { label: "CR", key: "credits", weight: 0.45 },
           { label: "CIA 1", key: "cia1", weight: 0.65 },
+          { label: "CIA 2", key: "mse", weight: 0.65 },
           { label: "CIA 3", key: "cia3", weight: 0.65 },
-          { label: "MSE", key: "mse", weight: 0.55 },
           { label: "ESE", key: "ese", weight: 0.55 },
           { label: "TOTAL", key: "totalMarksObtained", weight: 0.7 },
           { label: "GRADE", key: "grade", weight: 0.65 },
         ],
-        subjects,
-        { fontSize: 6.8, padding: 7, headerHeight: 25 }
+        subjects.filter((subject) => !isExtracurricular(subject)),
+        { fontSize: 6.8, padding: 7, headerHeight: 25, empty: "-" }
       );
 
       table(
         [
-          { label: "SUBJECT", key: "courseCode", weight: 2 },
+          { label: "SUBJECT", value: (r) => valueOrNA(realCourseCode(r.courseCode) ?? r.courseName), weight: 2 },
           { label: "GRADE POINT", key: "gradePoint", weight: 0.9 },
           {
             label: "ATTENDANCE",
@@ -847,7 +856,7 @@ class StudentReportController {
                 : r.attendance;
 
               return percentage == null || percentage === ""
-                ? "Not available"
+                ? null
                 : `${fmtNumber(percentage)}%`;
             },
             weight: 1,
@@ -857,7 +866,7 @@ class StudentReportController {
           { label: "MAX MARKS", key: "maximumMarks", weight: 0.85 },
         ],
         subjects,
-        { fontSize: 7, padding: 6, headerHeight: 24 }
+        { fontSize: 7, padding: 6, headerHeight: 24, empty: "-" }
       );
     }
 
@@ -874,7 +883,7 @@ class StudentReportController {
         [
           {
             label: "SUBJECT",
-            value: (r) => `${valueOrNA(r.subjectCode)}\n${valueOrNA(r.subjectName)}`,
+            value: (r) => subjectLabel(r.subjectCode, r.subjectName),
             weight: 2.3,
           },
           { label: "SEM", key: "semesterNumber", weight: 0.65 },
@@ -885,7 +894,7 @@ class StudentReportController {
           { label: "CLEARED ON", value: (r) => fmtDate(r.clearedAt), weight: 1 },
         ],
         backlogs,
-        { fontSize: 7, padding: 7 }
+        { fontSize: 7, padding: 7, empty: "-" }
       );
     }
 

@@ -4,6 +4,7 @@ import {
   parseExpectedUpdatedAt,
   nextDocumentUpdatedAt,
 } from "../../../utils/documentRevision.js";
+import { MARKS_CARD_SUBJECTS } from "../../../utils/grading.util.js";
 
 const CATEGORY_BY_RESOURCE = {
   research: "RESEARCH",
@@ -805,11 +806,7 @@ const getAcademics = async (studentId) => {
       semesterNumber: "asc",
     },
     include: {
-      subjects: {
-        orderBy: {
-          courseCode: "asc",
-        },
-      },
+      subjects: MARKS_CARD_SUBJECTS,
     },
   });
 
@@ -869,11 +866,7 @@ const getAcademicSemester = async (
       },
     },
     include: {
-      subjects: {
-        orderBy: {
-          courseCode: "asc",
-        },
-      },
+      subjects: MARKS_CARD_SUBJECTS,
     },
   });
 
