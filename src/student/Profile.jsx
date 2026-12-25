@@ -183,10 +183,11 @@ const Details = ({ tab, record, departments, onSaved }) => {
       <div className="s-actions" style={{ marginTop: 22 }}>
         {editing ? (
           <>
-            <button type="submit" className="s-btn" disabled={saving}>{saving ? "Saving…" : "Save"}</button>
+            {/* The keys keep Edit from turning into Save during the click, which would submit at once. */}
+            <button key="save" type="submit" className="s-btn" disabled={saving}>{saving ? "Saving…" : "Save"}</button>
             <button type="button" className="s-ghost" disabled={saving} onClick={() => { setValues(null); setErrors({}); }}>Cancel</button>
           </>
-        ) : <button type="button" className="s-btn" onClick={edit}>{record ? "Edit" : "Add details"}</button>}
+        ) : <button key="edit" type="button" className="s-btn" onClick={edit}>{record ? "Edit" : "Add details"}</button>}
       </div>
     </form>
   );
