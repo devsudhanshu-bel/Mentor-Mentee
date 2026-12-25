@@ -608,6 +608,10 @@ model user_accounts {
   otp_verifications                                                                  otp_verifications[]
   students                                                                           students?
   teachers                                                                           teachers?
+  nfa_requests           nfa_requests[]
+  nfa_actions            nfa_actions[]
+  nfa_reads              nfa_reads[]
+  nfa_signatures         nfa_signatures?
 }
 
 /// One row per person who connected Google Calendar.
@@ -1129,6 +1133,9 @@ enum UserRole {
   ADMIN
   MENTOR
   STUDENT
+  DEAN
+  ASSISTANT_DIRECTOR
+  DIRECTOR
 }
 
 enum AnnouncementAudience {
@@ -1154,4 +1161,91 @@ enum AnnouncementStatus {
   DRAFT
   PUBLISHED
   ARCHIVED
+}
+
+// ================= Note For Approval (NFA) =================
+
+enum NfaStatus {
+  DRAFT
+  PENDING
+  REJECTED
+  WITHDRAWN
+  APPROVED
+  ARCHIVED
+}
+
+enum NfaStage {
+  TEACHER
+  HOD
+  DEAN
+  ASSISTANT_DIRECTOR
+  DIRECTOR
+}
+
+enum NfaActionType {
+  SUBMITTED
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+model nfa_requests {
+  id            String        @id
+  creatorId     String
+  title         String
+  refNo         String?
+  nfaDate       DateTime      @db.Date
+  body          Json
+  annexure      Json
+  status        NfaStatus     @default(DRAFT)
+  stage         NfaStage?
+  version       Int           @default(0)
+  scanKey       String?
+  scanName      String?
+  scanMime      String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime
+  user_accounts user_accounts @relation(fields: [creatorId], references: [id])
+  nfa_actions   nfa_actions[]
+  nfa_reads     nfa_reads[]
+
+  @@index([creatorId])
+  @@index([status, stage])
+}
+
+model nfa_actions {
+  id               String        @id
+  nfaId            String
+  version          Int
+  stage            NfaStage
+  action           NfaActionType
+  actorId          String
+  actorName        String
+  actorDesignation String
+  signatureKey     String?
+  comment          String?
+  createdAt        DateTime
+  nfa_requests     nfa_requests  @relation(fields: [nfaId], references: [id], onDelete: Cascade)
+  user_accounts    user_accounts @relation(fields: [actorId], references: [id])
+
+  @@unique([nfaId, version, stage, action])
+}
+
+model nfa_signatures {
+  userAccountId String        @id
+  fullName      String
+  designation   String
+  storageKey    String?
+  updatedAt     DateTime
+  user_accounts user_accounts @relation(fields: [userAccountId], references: [id], onDelete: Cascade)
+}
+
+model nfa_reads {
+  nfaId         String
+  userAccountId String
+  readAt        DateTime
+  nfa_requests  nfa_requests  @relation(fields: [nfaId], references: [id], onDelete: Cascade)
+  user_accounts user_accounts @relation(fields: [userAccountId], references: [id], onDelete: Cascade)
+
+  @@id([nfaId, userAccountId])
 }

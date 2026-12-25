@@ -15,6 +15,7 @@ const STORAGE_CATEGORIES = Object.freeze({
   internships: "private/internships",
   projects: "private/projects",
   academics: "private/academics",
+  nfa: "private/nfa",
 });
 
 // ==========================================================

@@ -11,6 +11,7 @@ import corsOptions from "./config/cors.js";
 import { resolveSession } from "./middleware/auth.middleware.js";
 import { assertJwtConfig } from "./utils/jwt.js";
 import { startRetryTimer } from "./modules/googleCalendar/googleCalendar.service.js";
+import { NFA_ONLY_ROLES } from "./shared/constants.js";
 import { getConversationForUser } from "./modules/chat/messages.service.js";
 
 /* ==========================================================
@@ -61,7 +62,7 @@ io.use(async (socket, next) => {
 
     const { user } = await resolveSession(socket.request.cookies.accessToken);
 
-    if (user.mustChangePassword) {
+    if (user.mustChangePassword || NFA_ONLY_ROLES.includes(user.role)) {
       return next(new Error("Authentication required"));
     }
 
