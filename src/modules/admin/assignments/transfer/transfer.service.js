@@ -29,6 +29,9 @@ class TransferService {
     }
 
     if (status) {
+      if (!["PENDING", "APPROVED", "REJECTED", "CANCELLED"].includes(status)) {
+        throw new ApiError(400, "Invalid transfer request status");
+      }
       where.status = status;
     }
 
@@ -502,17 +505,17 @@ class TransferService {
     // VALIDATION
     // ----------------------------------------------------------
 
-    const value = registerNumber?.trim();
+    const value = typeof registerNumber === "string" ? registerNumber.trim() : "";
 
     if (!value) {
       throw new ApiError(400, "Student register number is required");
     }
 
-    if (!requestedMentorId) {
+    if (!requestedMentorId || typeof requestedMentorId !== "string") {
       throw new ApiError(400, "New mentor is required");
     }
 
-    if (!reason?.trim()) {
+    if (typeof reason !== "string" || !reason.trim()) {
       throw new ApiError(400, "Transfer reason / remark is required");
     }
 

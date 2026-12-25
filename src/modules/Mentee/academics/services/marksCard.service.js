@@ -31,6 +31,13 @@ const bad = (message) => new ApiError(400, message);
 export const nameKey = (name) =>
   String(name ?? "").toUpperCase().replace(/&/g, " AND ").replace(/[^A-Z0-9]/g, "");
 
+/** Stands in for a missing course code. Long names that start alike stay different. */
+const madeUpCode = (name) => {
+  const key = nameKey(name);
+  const hash = () => crypto.createHash("sha256").update(key).digest("hex").slice(0, 8).toUpperCase();
+  return NO_CODE + (key.length > 50 ? key.slice(0, 42) + hash() : key);
+};
+
 /* ----------------------------------------------------------
    CHECK WHAT THE BROWSER SENT
 ---------------------------------------------------------- */
@@ -361,7 +368,7 @@ const saveResult = async (tx, semesterId, subject, match) => {
         data: {
           id: crypto.randomUUID(),
           academicSemesterId: semesterId,
-          courseCode: subject.courseCode || `${NO_CODE}${nameKey(subject.name).slice(0, 50)}`,
+          courseCode: subject.courseCode || madeUpCode(subject.name),
           courseName: subject.name,
           ...data,
         },
@@ -558,7 +565,7 @@ export const saveCia = async (userId, semester, body) => {
       const match = pair.match ?? await tx.academic_subjects.create({
         data: {
           id: crypto.randomUUID(), academicSemesterId: saved.id,
-          courseCode: `${NO_CODE}${nameKey(subject.name).slice(0, 50)}`, courseName: subject.name,
+          courseCode: madeUpCode(subject.name), courseName: subject.name,
           credits: 0, updatedAt: new Date(),
         },
       });

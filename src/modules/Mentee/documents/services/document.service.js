@@ -173,7 +173,7 @@ class DocumentService {
     });
 
     if (!student) {
-      throw new Error("Student profile not found.");
+      throw new ApiError(404, "Student profile not found.");
     }
 
     return student;
@@ -191,11 +191,11 @@ class DocumentService {
     } = body;
 
     if (!file) {
-      throw new Error("Please upload a document.");
+      throw new ApiError(400, "Please upload a document.");
     }
 
     if (!category) {
-      throw new Error("Document category is required.");
+      throw new ApiError(400, "Document category is required.");
     }
 
     const student = await this.getStudent(userId);
@@ -330,7 +330,7 @@ class DocumentService {
     });
 
     if (!document) {
-      throw new Error("Document not found.");
+      throw new ApiError(404, "Document not found.");
     }
 
     const responseDocument = {
@@ -390,7 +390,7 @@ class DocumentService {
     });
 
     if (!existingDocument) {
-      throw new Error("Document not found.");
+      throw new ApiError(404, "Document not found.");
     }
 
     const newCategory = category ?? existingDocument.category;
@@ -617,7 +617,7 @@ class DocumentService {
     });
 
     if (!existingDocument) {
-      throw new Error("Document not found.");
+      throw new ApiError(404, "Document not found.");
     }
 
     // Enforce deletion against current review state atomically across ALL categories (F-014).

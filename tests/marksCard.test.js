@@ -220,6 +220,16 @@ test("refuses another student's page and unknown subjects, and saves nothing", a
   assert.equal(t.academic_subjects.at(-1).courseCode, "NOCODE-CHEMISTRY");
 });
 
+test("long subject names that start alike get different made-up codes", async () => {
+  const name = "ADVANCED TOPICS IN MODERN ENGINEERING PRACTICE AND DESIGN PART";
+  const body = regular();
+  body.subjects.push(...["ONE", "TWO"].map((part) => ({ ...subject(`${name} ${part}`, [], 50, 3, "B"), addNew: true })));
+  await saveMarksCard("user", 1, body);
+  const [one, two] = t.academic_subjects.slice(-2).map((row) => row.courseCode);
+  assert.match(one, /^NOCODE-/);
+  assert.notEqual(one, two);
+});
+
 test("refuses marks that cannot be right", async () => {
   const change = (edit) => { const body = regular(); edit(body.subjects[0]); return saveMarksCard("user", 1, body); };
   await rejects(change((s) => { s.totalMarks = 60; }), 400, /add up to 44, but the total is 60/);

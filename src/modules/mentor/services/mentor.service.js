@@ -752,6 +752,10 @@ class MentorService {
       return null;
     }
 
+    if (typeof value === "object") {
+      throw new ApiError(400, "Profile details must be text.");
+    }
+
     if (typeof value === "string") {
       return value.trim();
     }
