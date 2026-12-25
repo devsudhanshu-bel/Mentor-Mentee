@@ -117,10 +117,14 @@ const Mentor = () => {
             ) : <><h2>No mentor yet</h2><p style={{ marginTop: 8 }}>The department will assign one to you.</p></>}
             {summary?.total > 0 && (
               <>
-                <p style={{ margin: "18px 0 8px", fontWeight: 500 }}>You attended {summary.present} of {summary.total} meetings</p>
+                <p style={{ margin: "18px 0 8px", fontWeight: 500 }}>You attended {summary.present} of {summary.total} mentoring {summary.total === 1 ? "session" : "sessions"}</p>
                 <div aria-hidden="true" style={{ display: "grid", gridAutoFlow: "column", gridAutoColumns: "minmax(0, 1fr)", gap: 5 }}>
                   {history.map((item, index) => <span key={index} style={{ height: 15, borderRadius: 99, background: statusOf(item) === "PRESENT" ? "var(--ink)" : "var(--cream)" }} />)}
                 </div>
+                <details style={{ marginTop: 10 }}>
+                  <summary style={{ cursor: "pointer", fontWeight: 500 }}>See dates</summary>
+                  <ul style={{ marginTop: 6 }}>{data.attendance.history.map((item) => <li key={item.markedAt ?? item.sessionDate} className="s-row"><span>{dateText(item.sessionDate, { day: "numeric", month: "short", year: "numeric" })}</span><span>{statusOf(item) === "PRESENT" ? "Attended" : "Missed"}</span></li>)}</ul>
+                </details>
               </>
             )}
           </Panel>

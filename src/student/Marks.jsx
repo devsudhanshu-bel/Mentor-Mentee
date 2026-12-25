@@ -122,7 +122,7 @@ const Marks = () => {
         <Panel tone="lilac">
           <div className="s-row" style={{ alignItems: "flex-end" }}>
             <div><h2>CGPA</h2><strong className="s-num" style={{ fontSize: "3.4rem" }}>{cgpa ? cgpa.toFixed(2) : "–"}</strong></div>
-            <p style={{ textAlign: "right", fontWeight: 500 }}>
+            <p style={{ fontWeight: 500 }}>
               {data.activeBacklogs ? `${data.activeBacklogs} backlog${data.activeBacklogs === 1 ? "" : "s"}` : "No backlogs"}
               <br />
               {withMarks} semester{withMarks === 1 ? "" : "s"} counted

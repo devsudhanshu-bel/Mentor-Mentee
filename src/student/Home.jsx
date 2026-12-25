@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { getAcademicOverview } from "../api/academic.api";
+import { getSemesterAttendance } from "../api/attendance.api";
 import api from "../api/axios";
 import dashboardApi from "../api/dashboard.api";
 import { getDocumentsDashboard } from "../api/document.api";
@@ -27,7 +28,9 @@ const loadHome = async () => {
     optional(internshipService.getMine().then((data) => listOf(data, "internships")), []),
     optional(api.get("/announcements").then((response) => listOf(response.data, "items")), []),
   ]);
-  return { overview, academics, documents, meetings, projects, internships, notices };
+  // Classes from finished semesters cannot be missed any more, so the advice needs this semester alone.
+  const now = academics?.currentSemester ? await optional(getSemesterAttendance(academics.currentSemester).then(unwrap), null) : null;
+  return { overview, academics, documents, meetings, projects, internships, notices, attendance: now?.summary };
 };
 
 const toDo = ({ academics, documents, projects, internships }) => {
@@ -122,7 +125,8 @@ const Home = () => {
 
   if (loading && !data) return <Loading what="your home page" />;
 
-  const attendance = data?.overview?.attendance ?? {};
+  const thisSemester = Number(data?.attendance?.classesHeld) > 0;
+  const attendance = (thisSemester ? data.attendance : data?.overview?.attendance) ?? {};
   const attended = Number(attendance.classesAttended) || 0;
   const held = Number(attendance.classesHeld) || 0;
   const step = nextStep(attended, held);
@@ -142,7 +146,7 @@ const Home = () => {
             <h2>Attendance</h2>
             <div style={{ alignSelf: "center" }}><Ring value={percentOf(attended, held)} text={held ? percentText(percentOf(attended, held)) : "–"} /></div>
             <Link to="/student/attendance" style={{ textAlign: "center", fontWeight: 500 }}>
-              {!held ? "Add your attendance to see where you stand" : step.attend ? `Attend the next ${step.attend} classes to reach 75%` : `You can miss ${step.miss} more ${step.miss === 1 ? "class" : "classes"} and stay above 75%`}
+              {!held ? "Add your attendance to see where you stand" : !thisSemester ? `All semesters so far. Add Semester ${semester} to see how many classes you can miss` : step.attend ? `Attend the next ${step.attend} classes to reach 75%` : `You can miss ${step.miss} more ${step.miss === 1 ? "class" : "classes"} and stay above 75%`}
             </Link>
           </Panel>
           <div style={{ flex: "1 1 100%" }} className="empty:hidden"><GoogleCalendarReminder /></div>

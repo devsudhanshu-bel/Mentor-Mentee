@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { changePassword, logout } from "../api/auth.api";
+import { getGoogleCalendarStatus } from "../api/googleCalendar.api";
 import GoogleCalendarSync from "../components/common/GoogleCalendarSync";
 import { notifySuccess } from "../utils/notify";
-import { YOU, messageOf, useStudent } from "./helpers";
+import { YOU, messageOf, useLoad, useStudent } from "./helpers";
 import { Field, PageHead, Panel, Switch } from "./ui";
 
 const SIZES = [["small", "Small", "0.85rem"], ["medium", "Medium", "1rem"], ["large", "Large", "1.2rem"]];
@@ -79,6 +80,7 @@ const Password = () => {
 
 const Settings = () => {
   const { student } = useStudent();
+  const { data: calendar } = useLoad(getGoogleCalendarStatus);
   const navigate = useNavigate();
   const signOut = async () => {
     await logout();
@@ -90,10 +92,10 @@ const Settings = () => {
       <PageHead title="You"><Switch label="You" items={YOU} /></PageHead>
       <div className="s-grid">
         <TextSize />
-        <Panel tone="sage" className="spread">
+        {calendar?.available && <Panel tone="sage" className="spread">
           <div><h2>Google Calendar</h2><p style={{ marginTop: 10 }}>See your mentor meetings in your own calendar.</p></div>
           <GoogleCalendarSync />
-        </Panel>
+        </Panel>}
         <Password />
         <Panel tone="lilac" className="spread">
           <div><h2>Need help?</h2><p style={{ marginTop: 10 }}>Your mentor can help with marks, attendance and documents. For login problems, contact the department office.</p></div>

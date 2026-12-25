@@ -8,12 +8,12 @@ import { confirmDialog, notifyError, notifySuccess } from "../utils/notify";
 import { MINIMUM, STUDIES, messageOf, nextStep, percentOf, percentText, useLoad, useStudent } from "./helpers";
 import { Bar, Loading, PageHead, Panel, Problem, Ring, Switch } from "./ui";
 
-const rowOf = (subject) => {
+const rowOf = (subject, past) => {
   const held = Number(subject.classesHeld) || 0;
   const attended = Number(subject.classesAttended) || 0;
   // Older records can hold a percentage without the class counts.
   const percent = held ? percentOf(attended, held) : Number(subject.storedAttendance ?? subject.percentage) || 0;
-  return { id: subject.id ?? subject.courseCode, name: subject.subjectName, code: subject.courseCode, held, attended, percent, step: held ? nextStep(attended, held) : null };
+  return { id: subject.id ?? subject.courseCode, name: subject.subjectName, code: subject.courseCode, held, attended, percent, step: held && !past ? nextStep(attended, held) : null };
 };
 
 const WhatIf = ({ attended, held }) => {
@@ -43,6 +43,19 @@ const WhatIf = ({ attended, held }) => {
   );
 };
 
+/** A finished semester: the result only, because nothing can change it now. */
+const Result = ({ attended, held }) => (
+  <Panel tone="sage" size="wide">
+    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "22px 36px" }}>
+      <Ring value={percentOf(attended, held)} text={percentText(percentOf(attended, held))} size={190} />
+      <div style={{ flex: "1 1 280px", minWidth: 0 }}>
+        <h2 className="big">{attended} of {held} classes attended</h2>
+        <p style={{ marginTop: 8 }}>This semester is finished.</p>
+      </div>
+    </div>
+  </Panel>
+);
+
 const Attendance = () => {
   const { student } = useStudent();
   const [picked, setPicked] = useState(null);
@@ -63,7 +76,8 @@ const Attendance = () => {
 
   const current = Number(data.currentSemester) || start;
   const semester = picked ?? current;
-  const rows = (data.subjects ?? []).map(rowOf);
+  const past = semester < current;
+  const rows = (data.subjects ?? []).map((subject) => rowOf(subject, past));
   const held = Number(data.summary?.classesHeld) || 0;
   const attended = Number(data.summary?.classesAttended) || 0;
   const low = rows.filter((row) => row.percent < MINIMUM && (row.held || row.percent)).sort((a, b) => a.percent - b.percent);
@@ -101,15 +115,15 @@ const Attendance = () => {
       {rows.length === 0 ? (
         <Panel size="full" style={{ textAlign: "center" }}>
           <h2>No attendance for Semester {semester} yet</h2>
-          <p style={{ margin: "8px 0 18px" }}>Add your subjects and classes to see how many you can miss.</p>
+          <p style={{ margin: "8px 0 18px" }}>{past ? "Add your subjects and classes to complete your record." : "Add your subjects and classes to see how many you can miss."}</p>
           <button type="button" className="s-btn" onClick={() => setEditing(true)}>Add attendance</button>
         </Panel>
       ) : (
         <div className="s-grid" key={semester}>
-          {held > 0 && <WhatIf attended={attended} held={held} />}
+          {held > 0 && (past ? <Result attended={attended} held={held} /> : <WhatIf attended={attended} held={held} />)}
           {low.length > 0 ? (
             <Panel tone="peach" className="spread">
-              <h2>Needs attention</h2>
+              <h2>{past ? `Below ${MINIMUM}%` : "Needs attention"}</h2>
               <div>
                 <p style={{ fontSize: "1.4rem", fontWeight: 600, lineHeight: 1.15 }}>{low[0].name} is at {percentText(low[0].percent)}</p>
                 <p style={{ marginTop: 8 }}>
@@ -120,7 +134,7 @@ const Attendance = () => {
               <Link className="s-ghost" style={{ alignSelf: "flex-start" }} to="/student/mentor-meetings">Tell my mentor</Link>
             </Panel>
           ) : (
-            <Panel tone="butter" className="spread"><h2>Every subject is on track</h2><p>All {rows.length} subjects are at {MINIMUM}% or more.</p></Panel>
+            <Panel tone="butter" className="spread"><h2>{past ? "Every subject met the minimum" : "Every subject is on track"}</h2><p>All {rows.length} subjects are at {MINIMUM}% or more.</p></Panel>
           )}
           <Panel size="full">
             <div className="s-row">
@@ -131,14 +145,14 @@ const Attendance = () => {
               </div>
             </div>
             <table className="s-table s-desk" style={{ marginTop: 14 }}>
-              <thead><tr><th scope="col" style={{ width: "32%" }}>Subject</th><th scope="col">Attended</th><th scope="col" style={{ width: "36%" }}>Percentage</th><th scope="col">Next step</th></tr></thead>
+              <thead><tr><th scope="col" style={{ width: "32%" }}>Subject</th><th scope="col">Attended</th><th scope="col" style={{ width: "36%" }}>Percentage</th>{!past && <th scope="col">Next step</th>}</tr></thead>
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.id}>
                     <th scope="row">{row.name}<span>{row.code}</span></th>
                     <td>{row.held ? `${row.attended} of ${row.held}` : "–"}</td>
                     <td><div style={{ display: "flex", alignItems: "center", gap: 14 }}><div style={{ flex: 1 }}><Bar value={row.percent} low={row.percent < MINIMUM} marked /></div><strong style={{ width: "4em", fontWeight: 600 }}>{row.percent.toFixed(1)}%</strong></div></td>
-                    <td>{tag(row)}</td>
+                    {!past && <td>{tag(row)}</td>}
                   </tr>
                 ))}
               </tbody>

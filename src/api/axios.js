@@ -60,7 +60,8 @@ api.interceptors.response.use(
   },
 
   (error) => {
-    if (error.response?.status === 401) {
+    // A wrong password is also a 401: the form shows that message itself.
+    if (error.response?.status === 401 && !error.config?.url?.startsWith("/auth/login")) {
       authStorage.clear();
 
       window.location.href = "/";
