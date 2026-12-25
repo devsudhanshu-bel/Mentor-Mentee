@@ -5,7 +5,6 @@ import hodPrisma from "../config/prisma.hod.js";
 import ApiError from "../utils/ApiError.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { matchesSessionVersion } from "../utils/jwt.js";
-import { NFA_ONLY_ROLES } from "../shared/constants.js";
 
 // Resolves a session token to its account. Shared by the API and Socket.IO.
 export const resolveSession = async (token) => {
@@ -68,13 +67,6 @@ export const authenticate = asyncHandler(async (req, res, next) => {
     req.originalUrl.split("?")[0] !== "/api/auth/change-password"
   ) {
     throw new ApiError(403, "Change your temporary password before accessing the portal.");
-  }
-
-  if (
-    NFA_ONLY_ROLES.includes(user.role) &&
-    !/^\/api\/(nfa|auth)(\/|$)/.test(req.originalUrl.split("?")[0])
-  ) {
-    throw new ApiError(403, "This account can only access NFA approvals.");
   }
 
   req.user = user;

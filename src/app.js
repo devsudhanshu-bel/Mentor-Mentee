@@ -32,7 +32,6 @@ import mentorOverviewRoutes from "./modules/mentor/routes/overview.routes.js";
 import mentorMeetingsRoutes from "./modules/mentor/routes/meetings.routes.js";
 import studentReportRoutes from "./modules/mentor/routes/studentReport.routes.js";
 
-import nfaRoutes from "./modules/nfa/nfa.routes.js";
 import messagesRoutes from "./modules/chat/messages.routes.js";
 
 // Private local file delivery
@@ -259,12 +258,6 @@ app.use("/api/mentor/students", mentorMeetingsRoutes);
 // ==========================================================
 
 app.use("/api/chat", authenticate, messagesRoutes);
-
-// ==========================================================
-// NOTE FOR APPROVAL (NFA)
-// ==========================================================
-
-app.use("/api/nfa", nfaRoutes);
 
 // ==========================================================
 // UPLOAD ERROR HANDLER
