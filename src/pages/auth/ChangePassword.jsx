@@ -105,6 +105,9 @@ const ChangePassword = () => {
         MENTOR: "/mentor/dashboard",
         ADMIN: "/admin/dashboard",
         SYSTEM_ADMIN: "/admin/dashboard",
+        DEAN: "/nfa",
+        ASSISTANT_DIRECTOR: "/nfa",
+        DIRECTOR: "/nfa",
       };
 
       const destination = dashboardRoutes[user.role] || "/login";

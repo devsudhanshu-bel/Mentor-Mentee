@@ -8,7 +8,7 @@ import "@fontsource-variable/gabarito";
 import "../../student/student.css";
 import "./login.css";
 
-const HOME = { ADMIN: "/admin/dashboard", SYSTEM_ADMIN: "/admin/dashboard", MENTOR: "/mentor/dashboard", STUDENT: "/student/dashboard" };
+const HOME = { ADMIN: "/admin/dashboard", SYSTEM_ADMIN: "/admin/dashboard", MENTOR: "/mentor/dashboard", STUDENT: "/student/dashboard", DEAN: "/nfa", ASSISTANT_DIRECTOR: "/nfa", DIRECTOR: "/nfa" };
 
 /** Sign-in for everyone, with the first-time and forgotten-password step built in. */
 const Login = () => {
@@ -44,7 +44,7 @@ const Login = () => {
     try {
       if (signin) {
         const { user } = (await login(email.trim(), password, remember)).data;
-        const mustChange = user.mustChangePassword && ["MENTOR", "STUDENT"].includes(user.role);
+        const mustChange = user.mustChangePassword && !["ADMIN", "SYSTEM_ADMIN"].includes(user.role);
         navigate(mustChange ? "/change-password" : HOME[user.role] ?? "/", { replace: true });
       } else {
         const answer = await requestPasswordReset(email.trim());

@@ -103,6 +103,13 @@ const AdminProjects = lazy(() => import("./pages/Admin/Projects/Projects"));
 const AdminStudentProjects = lazy(() => import("./pages/Admin/Projects/StudentProjects"));
 const AdminProjectDetails = lazy(() => import("./pages/Admin/Projects/ProjectDetails"));
 
+/* ========================= NFA ========================= */
+
+const NFA_APPROVERS = ["DEAN", "ASSISTANT_DIRECTOR", "DIRECTOR"];
+const NfaList = lazy(() => import("./pages/Nfa/NfaList"));
+const NfaEditor = lazy(() => import("./pages/Nfa/NfaEditor"));
+const NfaDetail = lazy(() => import("./pages/Nfa/NfaDetail"));
+
 // Pages load on demand (code splitting); shown while a page chunk loads.
 const PageFallback = () => (
   <div className="flex min-h-screen items-center justify-center" role="status" aria-live="polite">
@@ -145,7 +152,7 @@ function App() {
         <Route
           element={
             <ProtectedRoute
-              allowedRoles={["STUDENT", "MENTOR", "ADMIN", "SYSTEM_ADMIN"]}
+              allowedRoles={["STUDENT", "MENTOR", "ADMIN", "SYSTEM_ADMIN", ...NFA_APPROVERS]}
               allowPasswordChange={true}
             />
           }
@@ -176,6 +183,17 @@ function App() {
               <Route key={from} path={from} element={<Navigate to={`/student/${to}`} replace />} />
             ))}
           </Route>
+        </Route>
+
+        {/* ========================= NFA ROUTES ========================= */}
+
+        <Route element={<ProtectedRoute allowedRoles={["MENTOR", "ADMIN", "SYSTEM_ADMIN", ...NFA_APPROVERS]} />}>
+          <Route path="/nfa" element={<NfaList />} />
+          <Route path="/nfa/:id" element={<NfaDetail />} />
+        </Route>
+        <Route element={<ProtectedRoute allowedRoles={["MENTOR"]} />}>
+          <Route path="/nfa/new" element={<NfaEditor />} />
+          <Route path="/nfa/:id/edit" element={<NfaEditor />} />
         </Route>
 
         {/* ========================= MENTOR ROUTES ========================= */}

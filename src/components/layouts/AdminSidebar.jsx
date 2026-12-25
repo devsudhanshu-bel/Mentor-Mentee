@@ -16,6 +16,7 @@ import {
   ChevronRight,
   Megaphone,
   FolderKanban,
+  FileCheck2,
   Menu,
   X,
 } from "lucide-react";
@@ -23,6 +24,7 @@ import {
 import authStorage from "../../utils/storage";
 import { logout } from "../../api/auth.api";
 import DepartmentWordmark from "../common/DepartmentWordmark";
+import NfaBadge from "../nfa/NfaBadge";
 // ==========================================================
 // ADMIN NAVIGATION
 // ==========================================================
@@ -62,6 +64,7 @@ const menuGroups = [
       { title: "Projects", path: "/admin/projects", icon: FolderKanban },
       { title: "Announcements", path: "/admin/announcements", icon: Megaphone },
       { title: "Reports", path: "/admin/reports", icon: FileText },
+      { title: "NFA", path: "/nfa", icon: FileCheck2 },
     ],
   },
   {
@@ -310,6 +313,7 @@ const AdminSidebar = () => {
               "
                   >
                     {item.title}
+                    {item.path === "/nfa" && <NfaBadge />}
                   </span>
                 </div>
 
