@@ -1,9 +1,14 @@
 import React, { useState } from "react";
+
+import { useStudentLook } from "../../student/helpers";
+import "@fontsource-variable/gabarito";
+import "../../student/student.css";
 import { useNavigate } from "react-router-dom";
 import { changePassword } from "../../api/auth.api";
 
 import authStorage from "../../utils/storage";
 const ChangePassword = () => {
+  useStudentLook();
   const navigate = useNavigate();
 
   const [currentPassword, setCurrentPassword] = useState("");

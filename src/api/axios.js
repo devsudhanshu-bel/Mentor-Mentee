@@ -54,16 +54,23 @@ api.interceptors.request.use(
 //
 // ==========================================================
 
+let leaving = false; // several requests can fail at once
+
 api.interceptors.response.use(
   (response) => {
     return response;
   },
 
   (error) => {
-    if (error.response?.status === 401) {
+    // A wrong password is also a 401: the form shows that message itself.
+    if (error.response?.status === 401 && !error.config?.url?.startsWith("/auth/login")) {
+      const wasSignedIn = Boolean(authStorage.getItem("user"));
       authStorage.clear();
 
-      window.location.href = "/";
+      if (!leaving) {
+        leaving = true;
+        window.location.href = wasSignedIn ? "/login?ended=1" : "/";
+      }
     }
 
     return Promise.reject(error);

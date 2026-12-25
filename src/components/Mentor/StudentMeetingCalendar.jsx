@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 
 import GoogleCalendarSync from "../common/GoogleCalendarSync";
 import MeetingCalendar from "../Mentors/Meetings/MeetingCalendar";
+import { Glide } from "../../student/ui";
 
 const VIEWS = [
   ["week", "Week"],
@@ -51,21 +52,18 @@ const StudentMeetingCalendar = ({ meetings, loading }) => {
   return (
     <div className="w-full min-w-0 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm" role="group" aria-label="Calendar view">
+        <Glide className="s-switch" role="group" aria-label="Calendar view">
           {VIEWS.map(([value, label]) => (
             <button
               key={value}
               type="button"
               aria-pressed={view === value}
               onClick={() => setView(value)}
-              className={`rounded-lg px-4 py-1.5 text-sm font-medium transition ${
-                view === value ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-100"
-              }`}
             >
-              {label}
+              <span>{label}</span>
             </button>
           ))}
-        </div>
+        </Glide>
         <GoogleCalendarSync />
       </div>
 
