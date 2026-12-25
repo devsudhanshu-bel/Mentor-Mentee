@@ -207,7 +207,6 @@ class DashboardService {
         ? prisma.student_internships.findMany({
             where: {
               studentId: studentWhere.id,
-              completionRequested: true,
               completionVerificationStatus: "PENDING",
             },
             orderBy: {
@@ -236,6 +235,8 @@ class DashboardService {
         studentId: internship.student.id,
         studentName: internship.student.fullName,
         registerNumber: internship.student.registerNumber,
+        student: internship.student,
+        companyName: internship.companyName,
         createdAt: internship.createdAt,
       })),
       ...pendingCompletionInternships.map((internship) => ({
@@ -246,6 +247,8 @@ class DashboardService {
         studentId: internship.student.id,
         studentName: internship.student.fullName,
         registerNumber: internship.student.registerNumber,
+        student: internship.student,
+        companyName: internship.companyName,
         createdAt: internship.completionRequestedAt,
       })),
     ].sort((a, b) => {

@@ -147,7 +147,6 @@ class StudentReportService {
         verificationStatus: true,
         verifiedAt: true,
         mentorRemark: true,
-        completionRequested: true,
         completionRequestedAt: true,
         completionVerificationStatus: true,
         completionMentorRemark: true,

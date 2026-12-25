@@ -958,7 +958,7 @@ class StudentReportController {
       doc.y = completionY + 29;
 
       field("Completion Verified On", fmtDate(internship.completionVerifiedAt));
-      field("Completion Requested", internship.completionRequested);
+      field("Completion Requested", Boolean(internship.completionRequestedAt));
       field("Completion Requested On", fmtDate(internship.completionRequestedAt));
       field("Rating", internship.rating);
 
