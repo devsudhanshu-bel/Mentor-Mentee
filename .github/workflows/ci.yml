@@ -1,0 +1,41 @@
+name: Backend checks
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Not real: the tests never connect to a database. "postgres" is the only host
+      # the app accepts without a certificate file.
+      NEW_DATABASE_URL: postgresql://placeholder:placeholder@postgres:5432/placeholder
+      JWT_SECRET: placeholder-for-automatic-checks-only-0000
+      FILE_ACCESS_SECRET: placeholder-for-automatic-checks-only-1111
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate --schema=prisma/schema.hod.prisma
+      - run: npm test
+
+  build:
+    name: Build the API image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t backend-check .
