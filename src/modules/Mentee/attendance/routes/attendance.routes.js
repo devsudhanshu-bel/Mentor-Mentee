@@ -1,6 +1,8 @@
 import express from "express";
 import multer from "multer";
 
+import ApiError from "../../../../utils/ApiError.js";
+
 import {
   getAttendance,
   saveAttendance,
@@ -26,7 +28,7 @@ const uploadPdf = multer({
       file.originalname.toLowerCase().endsWith(".pdf");
 
     if (!isPdf) {
-      return callback(new Error("Please upload a PDF file."));
+      return callback(new ApiError(400, "Please upload a PDF file."));
     }
 
     callback(null, true);

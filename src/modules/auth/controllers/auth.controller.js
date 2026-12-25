@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 
 import AuthService from "../services/auth.service.js";
+import { endSession, sessionKey } from "../../../utils/endedSessions.js";
 
 const cookieOptions = () => ({
   httpOnly: true,
@@ -58,7 +59,13 @@ class AuthController {
     }
   };
 
-  logout = (req, res) => {
+  logout = async (req, res) => {
+    const token = req.cookies?.accessToken;
+    if (token) {
+      await endSession(token);
+      req.app.get("io")?.in(`session:${sessionKey(token)}`).disconnectSockets(true);
+    }
+
     res.clearCookie("accessToken", cookieOptions());
 
     return res.status(200).json({

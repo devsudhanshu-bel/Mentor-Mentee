@@ -1,4 +1,6 @@
 import multer from "multer";
+
+import ApiError from "../../../utils/ApiError.js";
 import express from "express";
 
 import AssignmentController from "./assignment.controller.js";
@@ -21,7 +23,7 @@ const uploadPdf = multer({
       return cb(null, true);
     }
 
-    cb(new Error("Please upload a PDF file."));
+    cb(new ApiError(400, "Please upload a PDF file."));
   },
 });
 

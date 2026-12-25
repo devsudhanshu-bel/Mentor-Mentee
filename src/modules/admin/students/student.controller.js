@@ -1,17 +1,13 @@
-import { createRequire } from "module";
-
 import StudentService from "./student.service.js";
 import asyncHandler from "../../../utils/asyncHandler.js";
 import ApiError from "../../../utils/ApiError.js";
-
-const require = createRequire(import.meta.url);
-const pdfParse = require("pdf-parse");
+import { readPdf } from "../../../utils/readPdf.js";
 
 const extractStudentRecordsFromPdf = async (buffer) => {
   const pageRows = [];
   const parsingErrors = [];
 
-  const result = await pdfParse(buffer, {
+  const result = await readPdf(buffer, {
     version: "v1.10.88",
 
     pagerender: async (page) => {
@@ -113,7 +109,7 @@ const extractStudentRecordsFromPdf = async (buffer) => {
           parsingErrors.push({
             row: student.sourceRow,
             registerNumber,
-            reasons: errors,
+            reason: errors.join(". "),
           });
         }
 
@@ -204,11 +200,11 @@ class StudentController {
 
     const { departmentId, termId } = req.body;
 
-    if (!departmentId) {
+    if (!departmentId || typeof departmentId !== "string") {
       throw new ApiError(400, "Department is required");
     }
 
-    if (!termId) {
+    if (!termId || typeof termId !== "string") {
       throw new ApiError(400, "Academic term is required");
     }
 

@@ -1,4 +1,4 @@
-import pdfParse from "pdf-parse";
+import { readPdf } from "../../../../utils/readPdf.js";
 import hodPrisma from "../../../../config/prisma.hod.js";
 import crypto from "crypto";
 import {
@@ -555,7 +555,7 @@ export const importAttendancePdfForStudent = async (
   let parsed;
 
   try {
-    parsed = await pdfParse(buffer);
+    parsed = await readPdf(buffer);
   } catch {
     const error = new Error(
       "Unable to read this PDF. Please upload the original attendance PDF.",

@@ -1,4 +1,4 @@
-import pdfParse from "pdf-parse";
+import { readPdf } from "../../../utils/readPdf.js";
 import { randomUUID } from "crypto";
 
 import hodPrisma from "../../../config/prisma.hod.js";
@@ -906,7 +906,7 @@ class AssignmentService {
 
     let parsed;
     try {
-      parsed = await pdfParse(buffer);
+      parsed = await readPdf(buffer);
     } catch {
       throw new ApiError(
         400,

@@ -9,6 +9,7 @@ import cookieParser from "cookie-parser";
 import app from "./app.js";
 import corsOptions from "./config/cors.js";
 import { resolveSession } from "./middleware/auth.middleware.js";
+import { sessionKey } from "./utils/endedSessions.js";
 import { assertJwtConfig } from "./utils/jwt.js";
 import { startRetryTimer } from "./modules/googleCalendar/googleCalendar.service.js";
 import { getConversationForUser } from "./modules/chat/messages.service.js";
@@ -66,6 +67,7 @@ io.use(async (socket, next) => {
     }
 
     socket.data.user = user;
+    socket.data.session = sessionKey(socket.request.cookies.accessToken);
 
     return next();
   } catch {
@@ -76,7 +78,7 @@ io.use(async (socket, next) => {
 const conversationRoom = (conversationId) => `conversation:${conversationId}`;
 
 io.on("connection", (socket) => {
-  socket.join(`user:${socket.data.user.id}`);
+  socket.join([`user:${socket.data.user.id}`, `session:${socket.data.session}`]);
   console.log(`💬 Socket connected: ${socket.id}`);
 
   // Join a conversation room only after verifying participation.

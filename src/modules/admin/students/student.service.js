@@ -873,7 +873,6 @@ class StudentService {
     // ======================================================
 
     console.log("PDF extracted student count:", students?.length || 0);
-    console.log("PDF parsing errors:", parsingErrors);
 
     if (!Array.isArray(students) || students.length === 0) {
       const error = new ApiError(
@@ -885,21 +884,7 @@ class StudentService {
       throw error;
     }
 
-    console.log("[PDF DEBUG] Selected term:", {
-      id: term.id,
-      name: term.name,
-      semesterNumber: term.semesterNumber,
-    });
-
-    console.log("[PDF DEBUG] Extracted records:", students.map((student) => ({
-      registerNumber: student.registerNumber,
-      fullName: student.fullName,
-      email: student.email,
-      semesterNumber: student.semesterNumber,
-      sourceRow: student.sourceRow,
-    })));
-
-    const strictErrors = [...parsingErrors];
+    const strictErrors = [];
 
     const seenRegisters = new Set();
     const seenEmails = new Set();
@@ -974,15 +959,20 @@ class StudentService {
       student.semesterNumber = semesterNumber;
     }
 
-    if (strictErrors.length > 0) {
-      console.error("[PDF DEBUG] Strict validation rejected records:", strictErrors);
+    // The reader already explained some rows; list each row once.
+    const explained = new Set(parsingErrors.map((item) => item.row));
+    const rejected = [
+      ...parsingErrors,
+      ...strictErrors.filter((item) => !explained.has(item.row)),
+    ];
 
+    if (rejected.length > 0) {
       const error = new ApiError(
         400,
         "PDF validation failed. No students were imported.",
       );
 
-      error.parsingErrors = strictErrors;
+      error.parsingErrors = rejected;
       error.extractedCount = students.length;
 
       throw error;

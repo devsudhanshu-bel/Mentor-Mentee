@@ -91,6 +91,22 @@ test("login sets an HttpOnly cookie and never returns the token", async () => {
   assert.match((await probe(cookieOf(res))).body.message, /Only administrators/);
 });
 
+test("signing out ends that session only, even for a copied cookie", async () => {
+  const [laptop, phone] = [cookieOf(await login()), cookieOf(await login())];
+  assert.notEqual(laptop, phone);
+
+  const out = await call("POST", "/api/auth/logout", { cookie: laptop });
+  assert.equal(out.status, 200);
+  assert.match(out.setCookie, /^accessToken=;/);
+  assert.equal((await probe(laptop)).status, 401);
+
+  assert.equal((await probe(phone)).status, 403); // still signed in
+  assert.equal((await probe(cookieOf(await login()))).status, 403); // can sign in again at once
+  for (const cookie of [undefined, "accessToken=made-up"]) {
+    assert.equal((await call("POST", "/api/auth/logout", { cookie })).status, 200);
+  }
+});
+
 test("unknown, disabled and wrong-password logins look the same", async () => {
   const wrong = await login({ password: "nope-nope" });
   const unknown = await login({ identifier: "nobody@example.com" });

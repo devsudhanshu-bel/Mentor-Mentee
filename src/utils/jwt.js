@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import jwt from "jsonwebtoken";
 
 const DEFAULT_SESSION_SECONDS = 8 * 60 * 60;
@@ -60,7 +60,8 @@ export const generateAccessToken = (user, remember = false) => {
       remember,
     },
     secret,
-    { expiresIn: parseDurationSeconds(process.env.JWT_EXPIRES) },
+    // The id keeps two sign-ins in the same second apart, so each can be ended alone.
+    { expiresIn: parseDurationSeconds(process.env.JWT_EXPIRES), jwtid: randomUUID() },
   );
 };
 

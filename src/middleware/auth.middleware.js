@@ -4,6 +4,7 @@ import hodPrisma from "../config/prisma.hod.js";
 
 import ApiError from "../utils/ApiError.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import { isSessionEnded } from "../utils/endedSessions.js";
 import { matchesSessionVersion } from "../utils/jwt.js";
 
 // Resolves a session token to its account. Shared by the API and Socket.IO.
@@ -22,6 +23,10 @@ export const resolveSession = async (token) => {
 
   if (!decoded?.id) {
     throw new ApiError(401, "Invalid authentication token");
+  }
+
+  if (await isSessionEnded(token)) {
+    throw new ApiError(401, "You have signed out. Please sign in again.");
   }
 
   const user = await hodPrisma.user_accounts.findUnique({

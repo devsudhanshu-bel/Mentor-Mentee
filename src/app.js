@@ -315,6 +315,9 @@ app.use((err, req, res, next) => {
       err.statusCode || err.status
         ? err.message
         : "Internal Server Error",
+    // A rejected student import says which rows are wrong, and why.
+    ...(err.statusCode && err.parsingErrors ? { parsingErrors: err.parsingErrors } : {}),
+    ...(err.statusCode && err.validationErrors ? { validationErrors: err.validationErrors } : {}),
   });
 });
 
