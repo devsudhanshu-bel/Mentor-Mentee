@@ -440,23 +440,6 @@ const SubjectEntryForm = ({
             className={inputClass}
           />
         </div>
-
-        {/* ===================================================
-            Attendance
-           =================================================== */}
-        <div>
-          <label className={labelClass}>Attendance (%)</label>
-
-          <input
-            type="number"
-            min="0"
-            max="100"
-            value={subject.attendance}
-            onChange={(e) => updateField("attendance", e.target.value)}
-            placeholder="Out of 100%"
-            className={inputClass}
-          />
-        </div>
       </div>
 
       {/* =====================================================

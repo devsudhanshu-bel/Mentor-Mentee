@@ -8,8 +8,8 @@ import { getDocumentsDashboard } from "../api/document.api";
 import { getPersonalProfile } from "../api/profile.api";
 import studentProjectsApi from "../api/studentProjects.api";
 import authStorage from "../utils/storage";
-import { initialsOf, kindOf, unwrap, useStudentLook } from "./helpers";
-import { Dialog, Loading, Logos } from "./ui";
+import { kindOf, unwrap, useStudentLook } from "./helpers";
+import { Dialog, Face, Loading, Logos } from "./ui";
 import "@fontsource-variable/gabarito";
 import "./student.css";
 
@@ -35,7 +35,7 @@ const PLACES = [
 
 const Avatar = ({ student }) => (
   <Link to="/student/profile" aria-label="Your profile and settings" className="s-avatar">
-    {student?.profileImage ? <img src={student.profileImage} alt="" /> : initialsOf(student?.fullName)}
+    <Face src={student?.profileImage} name={student?.fullName} />
   </Link>
 );
 
@@ -118,6 +118,7 @@ const Shell = () => {
   useEffect(() => {
     const page = PLACES.find(([, to]) => pathname.startsWith(to))?.[0];
     document.title = page ? `${page} | ADSE Mentoring` : "ADSE Mentoring";
+    return () => { document.title = "ADSE Mentoring"; };
   }, [pathname]);
 
   const context = useMemo(() => ({ student, reloadStudent }), [student, reloadStudent]);

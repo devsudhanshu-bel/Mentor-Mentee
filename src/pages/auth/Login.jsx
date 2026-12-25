@@ -23,6 +23,7 @@ const Login = () => {
   const [sent, setSent] = useState("");
   const [busy, setBusy] = useState(false);
   const signin = mode === "signin";
+  const ended = new URLSearchParams(window.location.search).has("ended");
 
   const swap = () => {
     setMode(signin ? "link" : "signin");
@@ -34,7 +35,7 @@ const Login = () => {
     event.preventDefault();
     if (busy) return;
     const found = {
-      ...(!email.trim() && { email: signin ? "Enter your email or register number." : "Enter your registered email." }),
+      ...(!/^\S+@\S+\.\S+$/.test(email.trim()) && { email: email.trim() ? "Enter your full email, like name@btech.christuniversity.in." : "Enter your email." }),
       ...(signin && !password && { password: "Enter your password." }),
     };
     setErrors(found);
@@ -67,11 +68,12 @@ const Login = () => {
         <div>
           <h1>{signin ? "Sign in" : "Set your password"}</h1>
           {!signin && !sent && <p style={{ marginBottom: 18 }}>We will email you a link. It works for your first password and for a forgotten one.</p>}
+          {signin && ended && <p role="status" className="s-note butter" style={{ marginBottom: 18 }}>You were signed out. Please sign in again.</p>}
           {sent && <p role="status" className="s-note sage s-pop" style={{ marginBottom: 18 }}>{sent}</p>}
           <form onSubmit={submit} noValidate>
             <label className="s-field">
-              <span>{signin ? "Email or register number" : "Registered email"}</span>
-              <input className="s-input" type={signin ? "text" : "email"} name="username" autoComplete="username" value={email} onChange={(event) => { setEmail(event.target.value); setErrors({}); }} aria-invalid={Boolean(errors.email)} aria-describedby="email-problem" />
+              <span>College email</span>
+              <input className="s-input" type="email" name="username" autoComplete="username" value={email} onChange={(event) => { setEmail(event.target.value); setErrors({}); }} aria-invalid={Boolean(errors.email)} aria-describedby="email-problem" />
             </label>
             <p id="email-problem" role="alert" className="s-error login-gap">{errors.email}</p>
             {signin && (

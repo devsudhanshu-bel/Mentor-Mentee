@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 
 import departmentLogo from "../assets/ai-department-logo.webp";
 import christLogo from "../assets/logo.png";
+import { initialsOf } from "./helpers";
 
 /** The university and department logos, side by side. */
 export const Logos = () => (
@@ -14,6 +15,12 @@ export const Logos = () => (
     <span className="s-logos-name" aria-hidden="true">AI and Data Science<br />Engineering</span>
   </span>
 );
+
+/** A person's photo, or their initials when there is none or it cannot be loaded. */
+export const Face = ({ src, name }) => {
+  const [failed, setFailed] = useState("");
+  return src && failed !== src ? <img src={src} alt="" onError={() => setFailed(src)} /> : name && initialsOf(name);
+};
 
 export const PageHead = ({ title, children }) => (
   <div className="s-head">

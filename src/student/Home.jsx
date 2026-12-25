@@ -11,7 +11,7 @@ import studentProjectsApi from "../api/studentProjects.api";
 import AnnouncementDialog from "../components/Announcements/AnnouncementDialog";
 import GoogleCalendarReminder from "../components/Dashboard/GoogleCalendarReminder";
 import internshipService from "../services/internshipService";
-import { dateText, internshipDocuments, listOf, mentorOf, nextMeetings, nextStep, percentOf, percentText, placeOf, reviewOf, statusOf, timeText, unwrap, useLoad, useStudent } from "./helpers";
+import { dateText, internshipDocuments, isLate, listOf, mentorOf, nextMeetings, nextStep, percentOf, percentText, placeOf, reviewOf, statusOf, timeText, unwrap, useLoad, useStudent } from "./helpers";
 import { Bar, Loading, PageHead, Panel, Problem, Ring, SpeechBubbles } from "./ui";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -45,7 +45,7 @@ const toDo = ({ academics, documents, projects, internships }) => {
     if (missing.length) items.push({ what: `${internship.companyName} internship`, why: `${missing.length} document${missing.length === 1 ? "" : "s"} to upload`, go: "Upload", to: `/student/portfolio?internship=${internship.id}` });
   }
   for (const project of projects) {
-    if (statusOf(project) !== "COMPLETED" && !project.submittedAt) items.push({ what: project.title, why: project.deadline ? `Project, due ${dateText(project.deadline)}` : "Project from your mentor", go: "Open", to: `/student/projects?open=${project.id}` });
+    if (statusOf(project) !== "COMPLETED" && !project.submittedAt) items.push({ what: project.title, why: project.deadline ? `Project, ${isLate(project) ? "was due" : "due"} ${dateText(project.deadline)}` : "Project from your mentor", go: "Open", to: `/student/projects?open=${project.id}` });
   }
   const current = Number(academics?.currentSemester) || 0;
   for (const semester of academics?.semesters ?? []) {

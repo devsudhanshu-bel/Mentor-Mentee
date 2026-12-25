@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import studentProjectsApi from "../api/studentProjects.api";
 import { notifyError, notifySuccess } from "../utils/notify";
 import { openPrivateFile } from "../utils/privateFileAccess";
-import { dateText, messageOf, statusOf, useLoad } from "./helpers";
+import { dateText, isLate, messageOf, statusOf, useLoad } from "./helpers";
 import { FileDrop, Loading, PageHead, Panel, Problem } from "./ui";
 
 const MAX_BYTES = 30 * 1024 * 1024;
@@ -114,9 +114,15 @@ const Work = ({ project, onSent }) => {
 const Projects = () => {
   const [params, setParams] = useSearchParams();
   const { data: projects, error, loading, reload } = useLoad(loadProjects);
+  const chosen = params.get("open");
+  const ready = Boolean(projects);
+  useEffect(() => {
+    // On a phone the details are below the list, so a tap would seem to do nothing.
+    if (chosen && ready && window.matchMedia("(max-width: 980px)").matches) document.getElementById("project")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [chosen, ready]);
   if (loading && !projects) return <Loading what="your projects" />;
 
-  const open = projects?.find((project) => project.id === params.get("open")) ?? projects?.[0];
+  const open = projects?.find((project) => project.id === chosen) ?? projects?.[0];
 
   return (
     <>
@@ -137,9 +143,9 @@ const Projects = () => {
               );
             })}
           </section>
-          <Panel size="wide" key={open.id}>
+          <Panel size="wide" key={open.id} id="project" style={{ scrollMarginTop: 90 }}>
             <h2 className="big" style={{ overflowWrap: "anywhere" }}>{open.title}</h2>
-            <p className="s-muted" style={{ marginTop: 6 }}>Given by {open.teachers?.fullName || "your mentor"}{open.deadline ? `, due ${dateText(open.deadline, { day: "numeric", month: "long", year: "numeric" })}` : ""}</p>
+            <p className="s-muted" style={{ marginTop: 6 }}>Given by {open.teachers?.fullName || "your mentor"}{open.deadline ? `, ${isLate(open) ? "was due" : "due"} ${dateText(open.deadline, { day: "numeric", month: "long", year: "numeric" })}` : ""}</p>
             <ol style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 6, marginTop: 22, fontWeight: 500, fontSize: "0.94rem" }}>
               {STEPS.map((step, index) => <li key={step} aria-current={index === stepOf(open) ? "step" : undefined}><span aria-hidden="true" style={{ display: "block", height: 14, marginBottom: 7, borderRadius: 99, background: index <= stepOf(open) ? "var(--ink)" : "var(--line)" }} />{step}</li>)}
             </ol>

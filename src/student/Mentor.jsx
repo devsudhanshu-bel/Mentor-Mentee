@@ -6,8 +6,8 @@ import menteeMeetingsService from "../api/menteeMeetings.api";
 import { getMyMentor } from "../api/mentor.api";
 import Discussion from "../components/Mentor/Discussion";
 import StudentMeetingCalendar from "../components/Mentor/StudentMeetingCalendar";
-import { dateText, initialsOf, listOf, meetingLinkOf, nextMeetings, pastMeetings, placeOf, statusOf, timeText, unwrap, useLoad } from "./helpers";
-import { Dialog, Loading, PageHead, Panel, Problem } from "./ui";
+import { dateText, listOf, meetingLinkOf, nextMeetings, pastMeetings, placeOf, statusOf, timeText, unwrap, useLoad } from "./helpers";
+import { Dialog, Face, Loading, PageHead, Panel, Problem } from "./ui";
 
 const loadMentor = async () => {
   const [mentor, meetings, attendance] = await Promise.all([
@@ -105,7 +105,7 @@ const Mentor = () => {
               <>
                 <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
                   <span className="s-avatar" style={{ width: 64, height: 64, background: "var(--ink)", color: "var(--cream)", fontSize: "1.4rem" }}>
-                    {mentor.profile?.profileImage ? <img src={mentor.profile.profileImage} alt="" /> : initialsOf(mentor.fullName)}
+                    <Face src={mentor.profile?.profileImage} name={mentor.fullName} />
                   </span>
                   <div><h2>{mentor.fullName}</h2><p>{mentor.designation}</p></div>
                 </div>

@@ -42,8 +42,13 @@ export const useLoad = (load) => {
   return { ...state, reload };
 };
 
-export const messageOf = (error, fallback) =>
-  error?.response || error?.isAxiosError ? getFriendlyErrorMessage(error, fallback) : error?.message || fallback || "Something went wrong. Please try again.";
+export const messageOf = (error, fallback) => {
+  // "Validation failed." says nothing; the reason is in the list next to it.
+  const reason = error?.response?.status < 500 && [error.response.data?.errors].flat()[0];
+  const detail = reason?.message ?? reason;
+  if (typeof detail === "string" && /^validation failed/i.test(error.response.data?.message ?? "")) return detail;
+  return error?.response || error?.isAxiosError ? getFriendlyErrorMessage(error, fallback) : error?.message || fallback || "Something went wrong. Please try again.";
+};
 
 /** Removes the { success, data } wrapper the server puts around its answers. */
 export const unwrap = (response) => {
@@ -87,6 +92,10 @@ export const nextStep = (attended, held) => {
   const attend = Math.ceil((held * MINIMUM - attended * 100) / (100 - MINIMUM));
   return { miss: 0, attend, tone: "peach", text: `Attend next ${attend}` };
 };
+
+/** A project whose last day has passed without any work sent. */
+export const isLate = (project) =>
+  Boolean(project.deadline) && !project.submittedAt && statusOf(project) !== "COMPLETED" && new Date(String(project.deadline).slice(0, 10) + "T23:59:59") < new Date();
 
 // ---------- Meetings ----------
 

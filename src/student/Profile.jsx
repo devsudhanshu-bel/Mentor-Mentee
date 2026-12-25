@@ -4,8 +4,8 @@ import { parsePhoneNumberFromString } from "libphonenumber-js/max";
 import api from "../api/axios";
 import { notifyError, notifySuccess } from "../utils/notify";
 import { computeProfileProgress } from "../utils/studentProgress";
-import { YOU, dateText, initialsOf, messageOf, unwrap, useLoad, useStudent } from "./helpers";
-import { Bar, Field, Loading, PageHead, Panel, Problem, Switch } from "./ui";
+import { YOU, dateText, messageOf, unwrap, useLoad, useStudent } from "./helpers";
+import { Bar, Face, Field, Loading, PageHead, Panel, Problem, Switch } from "./ui";
 
 const PATH = "/mentee/profile";
 
@@ -116,8 +116,13 @@ const readForm = (fields, values) => {
 
 const Details = ({ tab, record, departments, onSaved }) => {
   const spec = TABS[tab];
-  const withDepartment = (field) => (field.department ? { ...field, options: choice("Choose", ...departments.map((item) => [item.id, item.name])) } : field);
-  const main = spec.main.map(withDepartment);
+  const withOptions = (field) => {
+    const options = field.department ? choice("Choose", ...departments.map((item) => [item.id, item.name])) : field.options;
+    const saved = valueOf(record, field);
+    // Records can hold a value the list does not offer, such as the programme "B.Tech".
+    return options && saved && !options.some(([key]) => key === saved) ? { ...field, options: [...options, [saved, saved]] } : { ...field, options };
+  };
+  const main = spec.main.map(withOptions);
   const fields = [...main, ...spec.more];
   const [values, setValues] = useState(null); // null while reading
   const [errors, setErrors] = useState({});
@@ -227,7 +232,9 @@ const Profile = () => {
   const [tab, setTab] = useState("personal");
   if (loading && !data) return <Loading what="your profile" />;
 
-  const progress = data && computeProfileProgress(data.personal, data.parent, data.contact);
+  // The permanent address is asked under Contact, and religion is optional here.
+  const personal = data && { ...data.personal, permanentAddress: data.personal?.permanentAddress || data.contact?.permanentAddress, religion: "Optional" };
+  const progress = data && computeProfileProgress(personal, data.parent, data.contact);
   const missing = progress?.missing.map((item) => item.replace(/^[^:]+: /, "")) ?? [];
   const refresh = () => Promise.all([reload(), reloadStudent()]);
 
@@ -240,7 +247,7 @@ const Profile = () => {
           <Panel tone="peach" size="wide">
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "20px 26px" }}>
               <span className="s-avatar" style={{ width: 118, height: 118, background: "var(--ink)", color: "var(--cream)", fontSize: "2.5rem" }}>
-                {student?.profileImage ? <img src={student.profileImage} alt="" /> : initialsOf(student?.fullName)}
+                <Face src={student?.profileImage} name={student?.fullName} />
               </span>
               <div style={{ flex: "1 1 260px", minWidth: 0 }}>
                 <h2 className="big" style={{ overflowWrap: "anywhere" }}>{student?.fullName}</h2>
