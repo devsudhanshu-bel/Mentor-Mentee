@@ -1,0 +1,48 @@
+name: Frontend checks
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test "tests/*.test.js"
+      # Rules that already fail in old code are off here. Remove one once its errors are fixed.
+      - name: Lint
+        run: >
+          npx eslint src --quiet
+          --rule "no-unused-vars: off"
+          --rule "no-useless-assignment: off"
+          --rule "no-control-regex: off"
+          --rule "react-refresh/only-export-components: off"
+          --rule "react-hooks/set-state-in-effect: off"
+          --rule "react-hooks/purity: off"
+          --rule "react-hooks/immutability: off"
+          --rule "react-hooks/static-components: off"
+
+  build:
+    name: Build the website image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t frontend-check .
+      - name: Check nginx.conf
+        run: docker run --rm --add-host mentor-mentee-backend-vps:127.0.0.1 frontend-check nginx -t
