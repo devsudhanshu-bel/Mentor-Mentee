@@ -1,37 +1,38 @@
-// 10-point scale, matching GRADE_POINTS in academic.service.js.
-export const gradePointMap = {
-  "O": 10,
-  "A+": 10,
-  "A": 9,
-  "A-": 8,
-  "B+": 7,
-  "B": 6,
-  "B-": 5,
-  "C": 5,
-  "P": 4,
-  "F": 0,
+// The university's 4-point scale, printed on every marks card
+// ("Details of Grade"). Keep in sync with the frontend's marksCardPaste.js.
+export const GRADE_POINTS = {
+  O: 4,
+  "A+": 3.6,
+  A: 3.2,
+  "B+": 2.8,
+  B: 2.4,
+  C: 2,
+  P: 1.6,
+  F: 0,
 };
 
-export const getGradePoint = (grade) => {
-  return gradePointMap[grade] ?? 0;
+export const MAX_GRADE_POINT = 4;
+
+/** The subjects of a semester as every marks card shows them. */
+export const MARKS_CARD_SUBJECTS = {
+  // Extracurricular hours are kept for attendance only; they are not a course.
+  where: { NOT: { courseName: { equals: "Extracurricular", mode: "insensitive" } } },
+  orderBy: { courseCode: "asc" },
+  include: { components: true, attempts: { orderBy: { examMonth: "asc" } } },
 };
 
-export const calculateSemesterGPA = (subjects) => {
+/** Subjects without a course code are stored with a made-up one; never show it. */
+export const realCourseCode = (code) => (/^(NOCODE|ATT)-/.test(code ?? "") ? null : code);
 
-  let totalCredits = 0;
-  let totalCreditPoints = 0;
+/** Known grades always use the scale; anything else keeps its typed point. */
+export const gradePointOf = ({ grade, gradePoint }) =>
+  GRADE_POINTS[grade] ?? (gradePoint === null || gradePoint === undefined ? null : Number(gradePoint));
 
-  for (const subject of subjects) {
+/** Section name for honours and minors courses. */
+export const ADDITIONAL = "Additional Credit Courses";
 
-    totalCredits += subject.credits;
+export const isAdditional = (subject) => /additional\s+credit/i.test(subject.courseCategory ?? "");
 
-    totalCreditPoints +=
-      subject.credits * getGradePoint(subject.grade);
-
-  }
-
-  if (totalCredits === 0) return 0;
-
-  return Number((totalCreditPoints / totalCredits).toFixed(2));
-
-};
+/** Additional credit courses count towards credits but not towards GPA. */
+export const countsTowardsGpa = (subject) =>
+  !isAdditional(subject) && Number.isFinite(gradePointOf(subject) ?? NaN);

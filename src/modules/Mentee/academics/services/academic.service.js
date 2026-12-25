@@ -6,23 +6,11 @@ import {
   assertAcademicSemesterEditable,
   validateSubjectCredits,
 } from "../../../../utils/academicValidation.js";
+import { MARKS_CARD_SUBJECTS, MAX_GRADE_POINT, countsTowardsGpa, gradePointOf, isAdditional } from "../../../../utils/grading.util.js";
 
 // ==========================================================
 // CONSTANTS
 // ==========================================================
-
-const GRADE_POINTS = {
-  O: 10,
-  "A+": 10,
-  A: 9,
-  "A-": 8,
-  "B+": 7,
-  B: 6,
-  "B-": 5,
-  C: 5,
-  P: 4,
-  F: 0,
-};
 
 // Maximum marks for each assessment component. The student
 // forms use the same limits (Frontend src/constants/academicLimits.js).
@@ -34,8 +22,6 @@ const MARK_LIMITS = {
 };
 
 const MAX_SUBJECT_MAXIMUM_MARKS = 200;
-
-const MAX_GRADE_POINT = 10;
 
 const SUBJECT_TYPES = [
   "CORE",
@@ -128,14 +114,10 @@ const normaliseAcademicMarks = (subject) => {
     ? String(subject.grade).trim().toUpperCase()
     : null;
 
-  const suppliedGradePoint = nullableNumber(subject.gradePoint);
-
-  const gradePoint =
-    suppliedGradePoint !== null
-      ? suppliedGradePoint
-      : grade && GRADE_POINTS[grade] !== undefined
-        ? GRADE_POINTS[grade]
-        : null;
+  const gradePoint = gradePointOf({
+    grade,
+    gradePoint: nullableNumber(subject.gradePoint),
+  });
 
   return {
     cia1,
@@ -216,7 +198,7 @@ const validateAcademicMarks = (marks, label) => {
 // Credits are taken from EXISTING DB SUBJECTS.
 // ==========================================================
 
-const calculateSemester = (subjects) => {
+export const calculateSemester = (subjects) => {
   const totalCredits = subjects.reduce(
     (total, subject) => total + Number(subject.credits || 0),
     0,
@@ -228,18 +210,13 @@ const calculateSemester = (subjects) => {
     0,
   );
 
-  const backlogs = subjects.filter((subject) => subject.grade === "F").length;
+  const backlogs = subjects.filter((subject) => subject.grade === "F" && !isAdditional(subject)).length;
 
-  const gradedSubjects = subjects.filter(
-    (subject) =>
-      subject.gradePoint !== null &&
-      subject.gradePoint !== undefined &&
-      Number.isFinite(Number(subject.gradePoint)),
-  );
+  const gradedSubjects = subjects.filter(countsTowardsGpa);
 
   const weightedPoints = gradedSubjects.reduce(
     (total, subject) =>
-      total + Number(subject.credits || 0) * Number(subject.gradePoint || 0),
+      total + Number(subject.credits || 0) * gradePointOf(subject),
     0,
   );
 
@@ -270,7 +247,7 @@ const calculateSemester = (subjects) => {
 // Attendance is calculated from actual attendance records.
 // ==========================================================
 
-const calculateOverallAcademicValues = (allSemesters) => {
+export const calculateOverallAcademicValues = (allSemesters) => {
   const allSubjects = allSemesters.flatMap(
     (semester) => semester.subjects || [],
   );
@@ -279,12 +256,7 @@ const calculateOverallAcademicValues = (allSemesters) => {
   // CGPA
   // ------------------------------------------------------
 
-  const gradedSubjects = allSubjects.filter(
-    (subject) =>
-      subject.gradePoint !== null &&
-      subject.gradePoint !== undefined &&
-      Number.isFinite(Number(subject.gradePoint)),
-  );
+  const gradedSubjects = allSubjects.filter(countsTowardsGpa);
 
   const cgpaCredits = gradedSubjects.reduce(
     (total, subject) => total + Number(subject.credits || 0),
@@ -293,7 +265,7 @@ const calculateOverallAcademicValues = (allSemesters) => {
 
   const cgpaPoints = gradedSubjects.reduce(
     (total, subject) =>
-      total + Number(subject.credits || 0) * Number(subject.gradePoint || 0),
+      total + Number(subject.credits || 0) * gradePointOf(subject),
     0,
   );
 
@@ -342,20 +314,20 @@ const calculateOverallAcademicValues = (allSemesters) => {
   );
 
   // ------------------------------------------------------
-  // ACADEMIC STANDING (10-point CGPA scale)
+  // ACADEMIC STANDING (4-point CGPA scale)
   // ------------------------------------------------------
 
   let academicStanding = "Excellent";
 
   if (overallBacklogs > 0) {
     academicStanding = "Needs Attention";
-  } else if (currentCGPA !== null && currentCGPA < 5) {
+  } else if (currentCGPA !== null && currentCGPA < 2) {
     academicStanding = "Needs Improvement";
-  } else if (currentCGPA !== null && currentCGPA < 6.25) {
+  } else if (currentCGPA !== null && currentCGPA < 2.5) {
     academicStanding = "Satisfactory";
-  } else if (currentCGPA !== null && currentCGPA < 7.5) {
+  } else if (currentCGPA !== null && currentCGPA < 3) {
     academicStanding = "Good";
-  } else if (currentCGPA !== null && currentCGPA < 8.75) {
+  } else if (currentCGPA !== null && currentCGPA < 3.5) {
     academicStanding = "Very Good";
   }
 
@@ -544,11 +516,7 @@ class AcademicService {
       },
 
       include: {
-        subjects: {
-          orderBy: {
-            courseCode: "asc",
-          },
-        },
+        subjects: MARKS_CARD_SUBJECTS,
       },
     });
 

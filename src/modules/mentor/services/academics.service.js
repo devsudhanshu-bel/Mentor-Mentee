@@ -1,6 +1,7 @@
 
 import prisma from "../../../config/prisma.hod.js";
 import ApiError from "../../../utils/ApiError.js";
+import { MARKS_CARD_SUBJECTS } from "../../../utils/grading.util.js";
 
 const ROMAN_TO_NUMBER = {
   I: 1,
@@ -288,11 +289,7 @@ class MentorAcademicsService {
       },
 
       include: {
-        subjects: {
-          orderBy: {
-            courseCode: "asc",
-          },
-        },
+        subjects: MARKS_CARD_SUBJECTS,
       },
     });
 

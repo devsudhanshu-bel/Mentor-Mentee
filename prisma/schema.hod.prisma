@@ -477,11 +477,58 @@ model academic_subjects {
   classesHeld        Int                @default(0)
   createdAt          DateTime           @default(now())
   updatedAt          DateTime
+  courseCategory     String?
+  minimumMarks       Float?
   academicSemester   academic_semesters @relation(fields: [academicSemesterId], references: [id], onDelete: Cascade)
+  components         academic_subject_components[]
+  attempts           academic_subject_attempts[]
 
   @@unique([academicSemesterId, courseCode])
   @@index([academicSemesterId])
   @@index([courseCode])
+}
+
+/// One Theory or Practical row of a subject on the marks card.
+model academic_subject_components {
+  id                String            @id
+  academicSubjectId String
+  componentType     String
+  ciaMaximum        Float?
+  ciaMinimum        Float?
+  ciaMarks          Float?
+  attendanceMaximum Float?
+  attendanceMarks   Float?
+  eseMaximum        Float?
+  eseMinimum        Float?
+  eseMarks          Float?
+  cia1              Float?
+  cia1Maximum       Float?
+  cia2              Float?
+  cia2Maximum       Float?
+  cia3              Float?
+  cia3Maximum       Float?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @default(now()) @updatedAt
+  academicSubject   academic_subjects @relation(fields: [academicSubjectId], references: [id], onDelete: Cascade)
+
+  @@unique([academicSubjectId, componentType])
+}
+
+/// Every exam result of a subject: the regular exam and each supplementary.
+model academic_subject_attempts {
+  id                 String            @id
+  academicSubjectId  String
+  examType           String
+  examMonth          DateTime?         @db.Date
+  theoryEseMarks     Float?
+  practicalEseMarks  Float?
+  totalMarksObtained Float?
+  grade              String
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @default(now()) @updatedAt
+  academicSubject    academic_subjects @relation(fields: [academicSubjectId], references: [id], onDelete: Cascade)
+
+  @@unique([academicSubjectId, examType, examMonth])
 }
 
 model academic_backlogs {

@@ -43,6 +43,12 @@ router.post("/semester", academicController.saveSemester);
  */
 router.put("/semester/:semesterNumber", academicController.updateSemester);
 
+// College marks card, supplementary results and the CIA 1/2/3 split-up
+router.put("/semester/:semesterNumber/marks-card", academicController.saveMarksCard);
+router.post("/semester/:semesterNumber/supplementary", academicController.saveSupplementary);
+router.put("/semester/:semesterNumber/cia", academicController.saveCia);
+router.put("/honours", academicController.saveHonours);
+
 // =========================================================
 // BACKLOG ROUTES
 // =========================================================
