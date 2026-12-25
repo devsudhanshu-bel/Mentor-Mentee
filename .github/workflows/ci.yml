@@ -39,3 +39,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t backend-check .
+
+  update-test-site:
+    name: Update the test site
+    needs: [test, build]
+    if: github.ref == 'refs/heads/vps-backend-latest'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # This key can only ask the server to update the test site. The server picks the
+      # newest code of both branches itself, and only if the checks of both passed.
+      - name: Ask the server to update test.adse-mentoring.com
+        env:
+          KEY: ${{ secrets.TEST_DEPLOY_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$KEY" | tr -d '\r' > key
+          echo '148.66.158.193 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF16P60U2HfefUMg8J7CoUSbNB2RIUnl1jtUHaHR/Sir' > known_hosts
+          code=0
+          ssh -i key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile=known_hosts -o ConnectTimeout=20 -o ServerAliveInterval=30 \
+            mm-deploy@148.66.158.193 || code=$?
+          if [ "$code" = 75 ]; then
+            echo "::warning::Test site not updated: the other branch's checks have not passed yet."
+            exit 0
+          fi
+          exit "$code"
