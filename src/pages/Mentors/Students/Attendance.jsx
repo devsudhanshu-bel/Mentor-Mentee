@@ -260,7 +260,12 @@ const Attendance = () => {
       )
     );
 
-  const sortedSubjects = [...subjects].sort(
+  // Subjects can exist without classes (marks were added first); they are not "Critical".
+  const ratedSubjects = subjects.filter(
+    (subject) => Number(subject.classesHeld) > 0 || getSubjectPercentage(subject) > 0,
+  );
+
+  const sortedSubjects = [...ratedSubjects].sort(
     (a, b) => getSubjectPercentage(b) - getSubjectPercentage(a),
   );
 
@@ -273,7 +278,7 @@ const Attendance = () => {
     {
       name: "Excellent",
       range: "90% and above",
-      value: subjects.filter(
+      value: ratedSubjects.filter(
         (subject) => getSubjectPercentage(subject) >= 90,
       ).length,
       color: COLORS.excellent,
@@ -281,7 +286,7 @@ const Attendance = () => {
     {
       name: "Good",
       range: "85%–89.99%",
-      value: subjects.filter((subject) => {
+      value: ratedSubjects.filter((subject) => {
         const value = getSubjectPercentage(subject);
         return value >= 85 && value < 90;
       }).length,
@@ -290,7 +295,7 @@ const Attendance = () => {
     {
       name: "At Risk",
       range: "75%–84.99%",
-      value: subjects.filter((subject) => {
+      value: ratedSubjects.filter((subject) => {
         const value = getSubjectPercentage(subject);
         return value >= 75 && value < 85;
       }).length,
@@ -299,7 +304,7 @@ const Attendance = () => {
     {
       name: "Critical",
       range: "Below 75%",
-      value: subjects.filter(
+      value: ratedSubjects.filter(
         (subject) => getSubjectPercentage(subject) < 75,
       ).length,
       color: COLORS.critical,
@@ -682,7 +687,7 @@ const Attendance = () => {
                             <PieChart>
                               <Pie
                                 data={
-                                  subjects.length
+                                  ratedSubjects.length
                                     ? categories
                                     : [{ name: "No Data", value: 1 }]
                                 }
@@ -692,7 +697,7 @@ const Attendance = () => {
                                 stroke="white"
                                 strokeWidth={2}
                               >
-                                {(subjects.length
+                                {(ratedSubjects.length
                                   ? categories
                                   : [
                                       {
@@ -819,9 +824,9 @@ const Attendance = () => {
 
                                 <td className="px-4 py-3 text-center">
                                   <span
-                                    className={`inline-block min-w-[60px] rounded-full px-2 py-1 text-[10px] font-semibold ${getBadgeStyle(subjectPercentage)}`}
+                                    className={`inline-block min-w-[60px] rounded-full px-2 py-1 text-[10px] font-semibold ${ratedSubjects.includes(subject) ? getBadgeStyle(subjectPercentage) : "bg-slate-100 text-slate-500"}`}
                                   >
-                                    {formatPercentage(subjectPercentage)}
+                                    {ratedSubjects.includes(subject) ? formatPercentage(subjectPercentage) : "—"}
                                   </span>
                                 </td>
                               </tr>
@@ -852,9 +857,9 @@ const Attendance = () => {
 
                               <td className="px-4 py-4 text-center">
                                 <span
-                                  className={`rounded-full px-3 py-1 text-[10px] font-semibold ${getBadgeStyle(percentage)}`}
+                                  className={`rounded-full px-3 py-1 text-[10px] font-semibold ${ratedSubjects.length ? getBadgeStyle(percentage) : "bg-slate-100 text-slate-500"}`}
                                 >
-                                  {formatPercentage(percentage)}
+                                  {ratedSubjects.length ? formatPercentage(percentage) : "—"}
                                 </span>
                               </td>
                             </tr>

@@ -86,7 +86,8 @@ const Attendance = () => {
   const rows = (data.subjects ?? []).map((subject) => rowOf(subject, past));
   const held = Number(data.summary?.classesHeld) || 0;
   const attended = Number(data.summary?.classesAttended) || 0;
-  const low = rows.filter((row) => row.percent < MINIMUM && (row.held || row.percent)).sort((a, b) => a.percent - b.percent);
+  const rated = rows.filter((row) => row.held || row.percent); // some subjects have no classes yet
+  const low = rated.filter((row) => row.percent < MINIMUM).sort((a, b) => a.percent - b.percent);
 
   const save = async (subjects) => {
     await saveSemesterAttendance(semester, subjects);
@@ -142,7 +143,7 @@ const Attendance = () => {
               <Link className="s-ghost" style={{ alignSelf: "flex-start" }} to="/student/mentor-meetings">Tell my mentor</Link>
             </Panel>
           ) : (
-            <Panel tone="butter" className="spread"><h2>{past ? "Every subject met the minimum" : "Every subject is on track"}</h2><p>All {rows.length} subjects are at {MINIMUM}% or more.</p></Panel>
+            <Panel tone="butter" className="spread"><h2>{past ? "Every subject met the minimum" : "Every subject is on track"}</h2><p>{rated.length === 1 ? "Your subject is" : `All ${rated.length} subjects with classes are`} at {MINIMUM}% or more.</p></Panel>
           )}
           <Panel size="full">
             <div className="s-row">
@@ -159,7 +160,7 @@ const Attendance = () => {
                   <tr key={row.id}>
                     <th scope="row">{row.name}<span>{row.code}</span></th>
                     <td>{row.held ? `${row.attended} of ${row.held}` : "–"}</td>
-                    <td><div style={{ display: "flex", alignItems: "center", gap: 14 }}><div style={{ flex: 1 }}><Bar value={row.percent} low={row.percent < MINIMUM} marked /></div><strong style={{ width: "4em", fontWeight: 600 }}>{row.percent.toFixed(1)}%</strong></div></td>
+                    <td>{rated.includes(row) ? <div style={{ display: "flex", alignItems: "center", gap: 14 }}><div style={{ flex: 1 }}><Bar value={row.percent} low={row.percent < MINIMUM} marked /></div><strong style={{ width: "4em", fontWeight: 600 }}>{row.percent.toFixed(1)}%</strong></div> : <span className="s-muted">No classes</span>}</td>
                     {!past && <td>{tag(row)}</td>}
                   </tr>
                 ))}
@@ -168,8 +169,8 @@ const Attendance = () => {
             <ul className="s-phone" style={{ marginTop: 10 }}>
               {rows.map((row) => (
                 <li key={row.id} style={{ padding: "13px 0", borderBottom: "1px solid var(--line)" }}>
-                  <div className="s-row" style={{ flexWrap: "nowrap", fontWeight: 600 }}><span>{row.name}</span><span>{row.percent.toFixed(1)}%</span></div>
-                  <div style={{ margin: "8px 0 9px" }}><Bar value={row.percent} low={row.percent < MINIMUM} marked /></div>
+                  <div className="s-row" style={{ flexWrap: "nowrap", fontWeight: 600 }}><span>{row.name}</span><span>{rated.includes(row) ? `${row.percent.toFixed(1)}%` : "No classes"}</span></div>
+                  {rated.includes(row) && <div style={{ margin: "8px 0 9px" }}><Bar value={row.percent} low={row.percent < MINIMUM} marked /></div>}
                   <div className="s-row"><span>{row.held ? `${row.attended} of ${row.held}` : ""}</span>{tag(row)}</div>
                 </li>
               ))}

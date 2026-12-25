@@ -1,5 +1,5 @@
 // Replaces the browser's own drop-down lists and date calendars with ones in our look.
-// It listens for every <select> and <input type="date"> on the student side, so the
+// It listens for every <select> and date or month <input> on the student side, so the
 // fields themselves (and the older windows that use them) need no changes.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -10,7 +10,7 @@ const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const GAP = 8;
 
 const fieldOf = (event) => {
-  const field = event.target.closest?.('select, input[type="date"]');
+  const field = event.target.closest?.('select, input[type="date"], input[type="month"]');
   return field && !field.disabled && !field.readOnly && !field.multiple ? field : null;
 };
 const nameOf = (field) =>
@@ -64,13 +64,18 @@ const Options = ({ field, onPick }) => (
   </div>
 );
 
-const Calendar = ({ field, onPick }) => {
+const Calendar = ({ field, onPick: onChoose }) => {
   const today = keyOf(new Date());
-  const { value, min, max } = field;
+  // A month field ("2025-01") works like a date whose day is never asked.
+  const monthly = field.type === "month";
+  const whole = (text, day) => (monthly && text ? `${text}-${day}` : text);
+  const [value, min, max] = [whole(field.value, "01"), whole(field.min, "01"), whole(field.max, "31")];
+  const onPick = (key) => onChoose(monthly ? key.slice(0, 7) : key);
+  const base = monthly ? "months" : "days";
   const allowed = (key) => (!min || key >= min) && (!max || key <= max);
   const [day, setDay] = useState(value || (allowed(today) ? today : max || min));
   // A birthday is years away, so start with the year.
-  const [view, setView] = useState(!value && /birth/i.test(nameOf(field)) ? "years" : "days");
+  const [view, setView] = useState(!value && /birth/i.test(nameOf(field)) ? "years" : base);
   const grid = useRef(null);
   const shown = dateOf(day);
   const [year, month] = [shown.getFullYear(), shown.getMonth()];
@@ -107,7 +112,7 @@ const Calendar = ({ field, onPick }) => {
     <div role="dialog" aria-label={nameOf(field)} onKeyDown={onKeyDown}>
       <div className="s-cal-top">
         <button type="button" aria-label={`Previous ${unit}`} onClick={() => step(-1)}><ChevronLeft size={20} strokeWidth={2.6} /></button>
-        <button type="button" className="title" aria-live="polite" onClick={() => setView(view === "days" ? "years" : "days")}>{title}</button>
+        <button type="button" className="title" aria-live="polite" onClick={() => setView(view === base ? "years" : base)}>{title}</button>
         <button type="button" aria-label={`Next ${unit}`} onClick={() => step(1)}><ChevronRight size={20} strokeWidth={2.6} /></button>
       </div>
       <div ref={grid} className={`s-cal ${view}`} key={`${view}-${view === "days" ? `${year}-${month}` : view === "months" ? year : firstYear}`}>
@@ -125,14 +130,14 @@ const Calendar = ({ field, onPick }) => {
           </>
         )}
         {view === "months" && MONTHS.map((name, index) => (
-          <button key={name} type="button" data-on={index === month} aria-pressed={value.startsWith(`${year}-${pad(index + 1)}`)} aria-label={name} disabled={!allowed(`${year}-${pad(index + 1)}-31`) && !allowed(`${year}-${pad(index + 1)}-01`)} onClick={() => { show(year, index); setView("days"); }}>{name.slice(0, 3)}</button>
+          <button key={name} type="button" data-on={index === month} aria-pressed={value.startsWith(`${year}-${pad(index + 1)}`)} aria-label={name} disabled={!allowed(`${year}-${pad(index + 1)}-31`) && !allowed(`${year}-${pad(index + 1)}-01`)} onClick={() => { if (monthly) onPick(`${year}-${pad(index + 1)}`); else { show(year, index); setView("days"); } }}>{name.slice(0, 3)}</button>
         ))}
         {view === "years" && Array.from({ length: 12 }, (_, index) => firstYear + index).map((number) => (
           <button key={number} type="button" data-on={number === year} aria-pressed={value.startsWith(String(number))} disabled={!allowed(`${number}-12-31`) && !allowed(`${number}-01-01`)} onClick={() => { show(number, month); setView("months"); }}>{number}</button>
         ))}
       </div>
       <div className="s-cal-foot">
-        <button type="button" disabled={!allowed(today)} onClick={() => onPick(today)}>Today</button>
+        <button type="button" disabled={!allowed(today)} onClick={() => onPick(today)}>{monthly ? "This month" : "Today"}</button>
         {value && !field.required && <button type="button" onClick={() => onPick("")}>Clear</button>}
       </div>
     </div>
@@ -182,7 +187,7 @@ const Pickers = () => {
       event.preventDefault();
       toggle(next);
     };
-    const onClick = (event) => event.target.matches?.('input[type="date"]') && event.preventDefault();
+    const onClick = (event) => event.target.matches?.('input[type="date"], input[type="month"]') && event.preventDefault();
     const onKeyDown = (event) => {
       const next = !openField.current && !event.ctrlKey && !event.metaKey ? fieldOf(event) : null;
       if (!next) return;

@@ -9,13 +9,13 @@ import {
 } from "recharts";
 
 const GRADE_CONFIG = [
-  { grade: "O", name: "O (10)", color: "#2563EB" },
-  { grade: "A+", name: "A+ (9 - 9.99)", color: "#10B981" },
-  { grade: "A", name: "A (8 - 8.99)", color: "#6366F1" },
-  { grade: "B+", name: "B+ (7 - 7.99)", color: "#FB923C" },
-  { grade: "B", name: "B (6 - 6.99)", color: "#8B5CF6" },
-  { grade: "C", name: "C (5 - 5.99)", color: "#EC4899" },
-  { grade: "P", name: "P (4 - 4.99)", color: "#14B8A6" },
+  { grade: "O", name: "O (4)", color: "#2563EB" },
+  { grade: "A+", name: "A+ (3.6)", color: "#10B981" },
+  { grade: "A", name: "A (3.2)", color: "#6366F1" },
+  { grade: "B+", name: "B+ (2.8)", color: "#FB923C" },
+  { grade: "B", name: "B (2.4)", color: "#8B5CF6" },
+  { grade: "C", name: "C (2)", color: "#EC4899" },
+  { grade: "P", name: "P (1.6)", color: "#14B8A6" },
   { grade: "F", name: "F (Fail)", color: "#EF4444" },
 ];
 
