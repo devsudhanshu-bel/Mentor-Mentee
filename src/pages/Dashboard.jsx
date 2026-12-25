@@ -4,6 +4,7 @@ import Sidebar from "../components/layouts/Sidebar";
 import Header from "../components/layouts/Header";
 
 import DashboardBanner from "../components/Dashboard/DashboardBanner";
+import GoogleCalendarReminder from "../components/Dashboard/GoogleCalendarReminder";
 import KPICards from "../components/Dashboard/KPICards";
 import CGPATrend from "../components/Dashboard/CGPATrend";
 import AttendanceOverview from "../components/Dashboard/AttendanceOverview";
@@ -107,6 +108,8 @@ const Dashboard = () => {
           <div className="w-full min-w-0">
             <DashboardBanner studentName={studentName} />
           </div>
+
+          <GoogleCalendarReminder />
 
           {/* Row 1: 2x3 KPI Cards (Left, 8 cols) + Announcements (Right, 4 cols) */}
           <div className="grid w-full min-w-0 grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
