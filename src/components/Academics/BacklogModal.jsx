@@ -1,3 +1,4 @@
+import { confirmDialog } from "../../utils/notify";
 import React, { useEffect, useState } from "react";
 
 import { X, Plus, Pencil, Trash2, AlertCircle, Loader2 } from "lucide-react";
@@ -187,9 +188,8 @@ const BacklogModal = ({ isOpen, onClose, onBacklogChange }) => {
   // =========================================================
 
   const handleDelete = async (backlogId) => {
-    if (
-      !window.confirm("Are you sure you want to remove this backlog record?")
-    ) {
+    const sure = await confirmDialog("This backlog record will be removed.", { title: "Remove this backlog?", confirmLabel: "Remove" });
+    if (!sure) {
       return;
     }
 

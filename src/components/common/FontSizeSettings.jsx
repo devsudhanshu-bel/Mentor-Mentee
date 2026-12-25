@@ -23,6 +23,8 @@ function getSavedSize() {
  */
 function applyTypographyScale(size, root = document) {
   const scale = SCALE[normalizeSize(size)];
+  // The student pages size their own text (student.css).
+  if (document.body.classList.contains("sui")) return;
   const elements = Array.from(root.querySelectorAll("*"));
 
   // Capture each element's original computed font size before applying updates.
@@ -61,6 +63,7 @@ export default function FontSizeSettings({ compact = false, initializerOnly = fa
 
     // Apply the selected typography to content rendered later by React/routes.
     const observer = new MutationObserver((mutations) => {
+      if (document.body.classList.contains("sui")) return;
       const added = [];
       for (const mutation of mutations) {
         for (const node of mutation.addedNodes) {

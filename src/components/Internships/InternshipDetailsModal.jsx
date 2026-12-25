@@ -1,3 +1,4 @@
+import { confirmDialog } from "../../utils/notify";
 import { useRef, useState } from "react";
 
 import {
@@ -91,7 +92,7 @@ const InternshipDetailsModal = ({
 
   const handleDelete = async () => {
     if (!canDeleteInternship || deleting || deleteLock.current) return;
-    if (!window.confirm("Delete this pending internship record? This cannot be undone.")) return;
+    if (!(await confirmDialog("This cannot be undone.", { title: "Delete this internship?", confirmLabel: "Delete" }))) return;
     deleteLock.current = true;
     setDeleting(true);
     setError("");

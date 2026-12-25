@@ -411,11 +411,10 @@ const SemesterTable = ({ semesterNumber = 1, onSaved }) => {
 
       console.log("Academic update response:", response);
 
-      setSuccess("Course code, credits and academic marks updated successfully.");
-
       setIsEditing(false);
 
-      await fetchSemester();
+      await fetchSemester(); // clears old messages, so the good news comes after it
+      setSuccess("Your marks are saved.");
 
       // Let the page refresh the banner, summary and charts.
       onSaved?.();
@@ -460,7 +459,8 @@ const SemesterTable = ({ semesterNumber = 1, onSaved }) => {
   // ERROR
   // =========================================================
 
-  if (error) {
+  // While editing, the message shows above the table, so nothing typed is lost.
+  if (error && !isEditing) {
     return (
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-100 px-4 py-4 sm:px-6">
@@ -982,9 +982,9 @@ const SemesterTable = ({ semesterNumber = 1, onSaved }) => {
                     {attendance !== null ? (
                       <span
                         className={`inline-flex items-center justify-center rounded-md px-2.5 py-0.5 text-[10px] font-semibold ${
-                          attendance >= 90
+                          attendance >= 80
                             ? "bg-green-100 text-green-700"
-                            : attendance >= 85
+                            : attendance >= 75
                               ? "bg-amber-100 text-amber-700"
                               : "bg-red-100 text-red-700"
                         }`}

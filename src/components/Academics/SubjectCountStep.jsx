@@ -1,3 +1,4 @@
+import { notifyError } from "../../utils/notify";
 import React, { useState } from "react";
 import { BookOpen, ArrowRight, X } from "lucide-react";
 
@@ -8,7 +9,7 @@ const SubjectCountStep = ({ semesterNumber, onContinue, onBack }) => {
     const value = Number(count);
 
     if (!value || value < 1 || value > 20) {
-      alert("Please enter a valid subject count between 1 and 20.");
+      notifyError("Please enter a valid subject count between 1 and 20.");
       return;
     }
 

@@ -1,4 +1,8 @@
 import React, { useState } from "react";
+
+import { useStudentLook } from "../../student/helpers";
+import "@fontsource-variable/gabarito";
+import "../../student/student.css";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, LockKeyhole, Mail } from "lucide-react";
 import {
@@ -7,6 +11,7 @@ import {
 } from "../../api/auth.api";
 
 const ForgotPassword = () => {
+  useStudentLook();
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
 

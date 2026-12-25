@@ -5,7 +5,6 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "./pages/auth/Login";
 import ForgotPassword from "./pages/auth/ForgotPassword";
-import Register from "./pages/auth/Register";
 import ChangePassword from "./pages/auth/ChangePassword";
 
 /* ========================= PROTECTED ROUTE ========================= */
@@ -26,21 +25,27 @@ const PrivacyPolicy = lazy(() => import("./pages/public/PrivacyPolicy"));
 
 /* ========================= STUDENT ========================= */
 
-const Dashboard = lazy(() => import("./pages/Dashboard"));
-const Progress = lazy(() => import("./pages/Progress"));
-const Profile = lazy(() => import("./pages/Profile"));
-const Academics = lazy(() => import("./pages/Academics"));
-const Attendance = lazy(() => import("./pages/Attendance"));
-const Mentor = lazy(() => import("./pages/Mentor"));
-const Internships = lazy(() => import("./pages/Internships"));
-const Research = lazy(() => import("./pages/Research"));
-const CoCurricular = lazy(() => import("./pages/CoCurricular"));
-const ExtraCurricular = lazy(() => import("./pages/ExtraCurricular"));
-const Awards = lazy(() => import("./pages/Awards"));
-const Certificates = lazy(() => import("./pages/Certificates"));
-const Documents = lazy(() => import("./pages/Documents"));
-const Settings = lazy(() => import("./pages/Settings"));
-const StudentProjects = lazy(() => import("./pages/StudentProjects"));
+const StudentShell = lazy(() => import("./student/Shell"));
+const Home = lazy(() => import("./student/Home"));
+const Marks = lazy(() => import("./student/Marks"));
+const Attendance = lazy(() => import("./student/Attendance"));
+const Mentor = lazy(() => import("./student/Mentor"));
+const Projects = lazy(() => import("./student/Projects"));
+const Portfolio = lazy(() => import("./student/Portfolio"));
+const Profile = lazy(() => import("./student/Profile"));
+const Settings = lazy(() => import("./student/Settings"));
+
+// Old addresses, still used by bookmarks and earlier messages.
+const MOVED = {
+  progress: "profile",
+  internships: "portfolio",
+  documents: "portfolio",
+  research: "portfolio?type=Research",
+  awards: "portfolio?type=Awards",
+  certificates: "portfolio?type=Certificates",
+  "co-curricular": "portfolio?type=Activities",
+  "extra-curricular": "portfolio?type=Activities",
+};
 
 /* ========================= STUDENT + MENTOR ========================= */
 
@@ -134,7 +139,6 @@ function App() {
           }
         />
         <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/register" element={<Register />} />
 
         {/* ========================= CHANGE PASSWORD ========================= */}
 
@@ -158,38 +162,20 @@ function App() {
         {/* ========================= STUDENT ROUTES ========================= */}
 
         <Route element={<ProtectedRoute allowedRoles={["STUDENT"]} />}>
-          <Route path="/student/dashboard" element={<Dashboard />} />
-
-          <Route path="/student/progress" element={<Progress />} />
-
-          <Route path="/student/profile" element={<Profile />} />
-
-          <Route path="/student/academics" element={<Academics />} />
-
-          <Route path="/student/attendance" element={<Attendance />} />
-
-          <Route path="/student/mentor-meetings" element={<Mentor />} />
-
-          <Route path="/student/internships" element={<Internships />} />
-
-          <Route path="/student/research" element={<Research />} />
-
-          <Route path="/student/co-curricular" element={<CoCurricular />} />
-
-          <Route
-            path="/student/extra-curricular"
-            element={<ExtraCurricular />}
-          />
-
-          <Route path="/student/awards" element={<Awards />} />
-
-          <Route path="/student/certificates" element={<Certificates />} />
-
-          <Route path="/student/documents" element={<Documents />} />
-
-          <Route path="/student/projects" element={<StudentProjects />} />
-
-          <Route path="/student/settings" element={<Settings />} />
+          <Route path="/student" element={<StudentShell />}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<Home />} />
+            <Route path="academics" element={<Marks />} />
+            <Route path="attendance" element={<Attendance />} />
+            <Route path="mentor-meetings" element={<Mentor />} />
+            <Route path="projects" element={<Projects />} />
+            <Route path="portfolio" element={<Portfolio />} />
+            <Route path="profile" element={<Profile />} />
+            <Route path="settings" element={<Settings />} />
+            {Object.entries(MOVED).map(([from, to]) => (
+              <Route key={from} path={from} element={<Navigate to={`/student/${to}`} replace />} />
+            ))}
+          </Route>
         </Route>
 
         {/* ========================= MENTOR ROUTES ========================= */}

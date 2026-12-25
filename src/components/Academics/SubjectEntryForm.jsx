@@ -1,3 +1,4 @@
+import { notifyError } from "../../utils/notify";
 import React, { useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2 } from "lucide-react";
 import {
@@ -68,32 +69,32 @@ const SubjectEntryForm = ({
   // =========================================================
   const validateSubject = () => {
     if (!subject.courseCode.trim()) {
-      alert("Please enter the course code.");
+      notifyError("Please enter the course code.");
       return false;
     }
 
     if (!subject.courseName.trim()) {
-      alert("Please enter the course name.");
+      notifyError("Please enter the course name.");
       return false;
     }
 
     if (!subject.credits) {
-      alert("Please enter the credits.");
+      notifyError("Please enter the credits.");
       return false;
     }
 
     if (!subject.subjectType) {
-      alert("Please select the subject type.");
+      notifyError("Please select the subject type.");
       return false;
     }
 
     if (!subject.totalMarks) {
-      alert("Please enter the total marks obtained.");
+      notifyError("Please enter the total marks obtained.");
       return false;
     }
 
     if (!subject.maxMarks) {
-      alert("Please enter the maximum marks.");
+      notifyError("Please enter the maximum marks.");
       return false;
     }
 
@@ -104,12 +105,12 @@ const SubjectEntryForm = ({
     });
 
     if (marksError) {
-      alert(marksError);
+      notifyError(marksError);
       return false;
     }
 
     if (!subject.grade) {
-      alert("Please select the grade.");
+      notifyError("Please select the grade.");
       return false;
     }
 
@@ -118,7 +119,7 @@ const SubjectEntryForm = ({
       subject.gradePoint === null ||
       subject.gradePoint === undefined
     ) {
-      alert("Please enter the grade point.");
+      notifyError("Please enter the grade point.");
       return false;
     }
 
@@ -126,7 +127,7 @@ const SubjectEntryForm = ({
     // Grade point uses the 10-point scale
     // =======================================================
     if (Number(subject.gradePoint) < 0 || Number(subject.gradePoint) > 10) {
-      alert("Grade point must be between 0 and 10.");
+      notifyError("Grade point must be between 0 and 10.");
       return false;
     }
 
