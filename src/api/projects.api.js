@@ -13,8 +13,9 @@ export const assignStudentProject = async (studentId, payload) => {
   return unwrap(response);
 };
 
-export const updateStudentProjectStatus = async (projectId, status) => {
-  const response = await api.patch(`/mentor/projects/${encodeURIComponent(projectId)}/status`, { status });
+// The server refuses to complete a project without the version the mentor was looking at.
+export const updateStudentProjectStatus = async (projectId, status, expectedUpdatedAt) => {
+  const response = await api.patch(`/mentor/projects/${encodeURIComponent(projectId)}/status`, { status, expectedUpdatedAt });
   return unwrap(response);
 };
 
