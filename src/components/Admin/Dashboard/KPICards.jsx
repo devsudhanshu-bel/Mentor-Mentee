@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 
 import {
   Users,
@@ -147,6 +148,12 @@ const KPICards = ({ kpis = {}, unsupportedMetrics = {} }) => {
           >
             <ChevronRight size={13} />
           </button>
+          <Link
+            to={`/admin/mentor-follow-up?week=${weekIndex}`}
+            className="ml-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline"
+          >
+            View list
+          </Link>
         </div>
       ),
       icon: CalendarX2,

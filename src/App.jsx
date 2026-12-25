@@ -19,6 +19,11 @@ import PublicOnlyRoute from "./routes/PublicOnlyRoute";
 import ScrollToTop from "./components/common/ScrollToTop";
 import FontSizeSettings from "./components/common/FontSizeSettings";
 
+/* ========================= PUBLIC ========================= */
+
+const About = lazy(() => import("./pages/public/About"));
+const PrivacyPolicy = lazy(() => import("./pages/public/PrivacyPolicy"));
+
 /* ========================= STUDENT ========================= */
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -67,6 +72,9 @@ const MentorStudentAwardsAchievements = lazy(() => import("./pages/Mentors/Stude
 const AdminDashboard = lazy(() => import("./pages/Admin/Dashboard"));
 const AdminMentors = lazy(() => import("./pages/Admin/Mentors"));
 const AdminStudents = lazy(() => import("./pages/Admin/Students"));
+const AdminNeedsAttention = lazy(() => import("./pages/Admin/NeedsAttention"));
+const AdminMentorFollowUp = lazy(() => import("./pages/Admin/MentorFollowUp"));
+const AdminReports = lazy(() => import("./pages/Admin/Reports"));
 const MentorDetails = lazy(() => import("./pages/Admin/MentorDetails"));
 
 const AdminStudentDetails = lazy(() => import("./pages/Admin/AdminStudentDetails"));
@@ -109,6 +117,11 @@ function App() {
         {/* ========================= DEFAULT ========================= */}
 
         <Route path="/" element={<Navigate to="/login" replace />} />
+
+        {/* ========================= PUBLIC ========================= */}
+
+        <Route path="/about" element={<About />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
 
         {/* ========================= AUTH ========================= */}
 
@@ -269,6 +282,14 @@ function App() {
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
 
           <Route path="/admin/mentors" element={<AdminMentors />} />
+
+          {/* Follow-up and reports */}
+
+          <Route path="/admin/needs-attention" element={<AdminNeedsAttention />} />
+
+          <Route path="/admin/mentor-follow-up" element={<AdminMentorFollowUp />} />
+
+          <Route path="/admin/reports" element={<AdminReports />} />
 
           {/* Admin Students Directory */}
 

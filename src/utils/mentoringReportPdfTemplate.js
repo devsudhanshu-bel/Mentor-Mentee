@@ -82,7 +82,7 @@ export const drawMentoringReportFooter = (pdf, generatedAt) => {
     align: "center",
   });
   pdf.text(
-    `Page ${pdf.internal.getNumberOfPages()}`,
+    `Page ${pdf.internal.getCurrentPageInfo().pageNumber}`,
     pageWidth - margin,
     pageHeight - 7 * unitScale,
     { align: "right" }

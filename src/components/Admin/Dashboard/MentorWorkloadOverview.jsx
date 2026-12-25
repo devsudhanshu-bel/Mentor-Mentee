@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 import { Users, ClipboardCheck } from "lucide-react";
 
@@ -14,12 +15,12 @@ const MentorWorkloadOverview = ({ mentors = [] }) => {
           Mentor Workload Overview
         </h2>
 
-        <button
-          type="button"
+        <Link
+          to="/admin/mentors"
           className="shrink-0 text-sm font-semibold text-blue-600 transition hover:text-blue-700"
         >
           View All
-        </button>
+        </Link>
       </div>
 
       {/* ================= Mentor List ================= */}
