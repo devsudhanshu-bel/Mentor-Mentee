@@ -9,7 +9,8 @@ import { getPersonalProfile } from "../api/profile.api";
 import studentProjectsApi from "../api/studentProjects.api";
 import authStorage from "../utils/storage";
 import { kindOf, unwrap, useStudentLook } from "./helpers";
-import { Dialog, Face, Loading, Logos } from "./ui";
+import Pickers from "./Pickers";
+import { Dialog, Face, Glide, Loading, Logos } from "./ui";
 import "@fontsource-variable/gabarito";
 import "./student.css";
 
@@ -121,11 +122,18 @@ const Shell = () => {
     return () => { document.title = "ADSE Mentoring"; };
   }, [pathname]);
 
+  // Fetched ahead, so the menu's black shape never has to wait for a page's code.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      for (const page of [() => import("./Home"), () => import("./Marks"), () => import("./Attendance"), () => import("./Mentor"), () => import("./Projects"), () => import("./Portfolio"), () => import("./Profile"), () => import("./Settings")]) page().catch(() => {});
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
   const context = useMemo(() => ({ student, reloadStudent }), [student, reloadStudent]);
 
   const links = MENU.map(([name, to, also = []]) => (
     <NavLink key={to} to={to} className={({ isActive }) => (isActive || also.some((path) => pathname.startsWith(path)) ? "active" : "")}>
-      {name}
+      <span>{name}</span>
       {name === "Projects" && newProjects > 0 && <span className="s-count" aria-label={`${newProjects} new`}>{newProjects}</span>}
     </NavLink>
   ));
@@ -134,7 +142,7 @@ const Shell = () => {
     <div className="s-page">
       <header className="s-top">
         <Link to="/student/dashboard" className="s-brand"><Logos /></Link>
-        <nav aria-label="Main" className="s-nav">{links}</nav>
+        <Glide as="nav" aria-label="Main" className="s-nav">{links}</Glide>
         <button type="button" className="s-btn s-desk" onClick={() => setSearching(true)}>Search</button>
         <button type="button" className="s-round s-phone" aria-label="Search" onClick={() => setSearching(true)}><Search size={20} strokeWidth={2.6} style={{ margin: "auto" }} /></button>
         <Avatar student={student} />
@@ -144,7 +152,8 @@ const Shell = () => {
           <Outlet context={context} />
         </Suspense>
       </main>
-      <nav aria-label="Main, bottom" className="s-tabbar">{links}</nav>
+      <Glide as="nav" aria-label="Main, bottom" className="s-tabbar">{links}</Glide>
+      <Pickers />
       {searching && <SearchDialog onClose={() => setSearching(false)} />}
     </div>
   );

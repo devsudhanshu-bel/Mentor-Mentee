@@ -6,7 +6,7 @@ import AttendanceEntryModal from "../components/Attendance/AttendanceEntryModal"
 import generateAttendanceReport from "../utils/generateAttendanceReport";
 import { confirmDialog, notifyError, notifySuccess } from "../utils/notify";
 import { MINIMUM, STUDIES, messageOf, nextStep, percentOf, percentText, useLoad, useStudent } from "./helpers";
-import { Bar, Loading, PageHead, Panel, Problem, Ring, Switch } from "./ui";
+import { Bar, Glide, Loading, PageHead, Panel, Problem, Ring, Switch } from "./ui";
 
 const rowOf = (subject, past) => {
   const held = Number(subject.classesHeld) || 0;
@@ -35,7 +35,7 @@ const WhatIf = ({ attended, held }) => {
           <p style={{ margin: "8px 0 16px" }}>{attended} of {held} classes attended so far</p>
           <label style={{ fontWeight: 500 }}>
             If I miss {miss} more {miss === 1 ? "class" : "classes"}
-            <input type="range" min="0" max="40" value={miss} onChange={(event) => setMiss(Number(event.target.value))} style={{ display: "block", width: "100%", height: 32, accentColor: "var(--ink)" }} />
+            <input type="range" min="0" max="40" value={miss} onChange={(event) => setMiss(Number(event.target.value))} className="s-range" style={{ "--part": `${(miss / 40) * 100}%` }} />
           </label>
         </div>
       </div>
@@ -71,7 +71,7 @@ const Attendance = () => {
   const { data, error, loading, reload } = useLoad(load);
 
   const head = <PageHead title="Studies"><Switch label="Studies" items={STUDIES} /></PageHead>;
-  if (loading && !data) return <Loading what="your attendance" />;
+  if (loading && !data) return <>{head}<Loading what="your attendance" /></>;
   if (!data) return <>{head}<Problem text={error} onRetry={reload} /></>;
 
   const current = Number(data.currentSemester) || start;
@@ -104,13 +104,13 @@ const Attendance = () => {
     <>
       {head}
       <Problem text={error} onRetry={reload} />
-      <div className="s-chips" role="group" aria-label="Semester" style={{ marginBottom: 18 }}>
+      <Glide className="s-chips" role="group" aria-label="Semester" style={{ marginBottom: 18 }}>
         {Array.from({ length: current }, (_, index) => index + 1).map((number) => (
           <button key={number} type="button" className="s-chip" aria-pressed={number === semester} onClick={() => setPicked(number)}>
-            Semester {number}{number === current ? ", now" : ""}
+            <span>Semester {number}{number === current ? ", now" : ""}</span>
           </button>
         ))}
-      </div>
+      </Glide>
 
       {rows.length === 0 ? (
         <Panel size="full" style={{ textAlign: "center" }}>

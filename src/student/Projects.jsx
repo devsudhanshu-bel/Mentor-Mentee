@@ -5,7 +5,7 @@ import studentProjectsApi from "../api/studentProjects.api";
 import { notifyError, notifySuccess } from "../utils/notify";
 import { openPrivateFile } from "../utils/privateFileAccess";
 import { dateText, isLate, messageOf, statusOf, useLoad } from "./helpers";
-import { FileDrop, Loading, PageHead, Panel, Problem } from "./ui";
+import { FileDrop, Glide, Loading, PageHead, Panel, Problem } from "./ui";
 
 const MAX_BYTES = 30 * 1024 * 1024;
 const STEPS = ["Assigned", "Working", "Submitted", "Completed"];
@@ -131,18 +131,18 @@ const Projects = () => {
       {projects?.length === 0 && <Panel size="full"><p className="s-empty">No projects yet. When your mentor gives you one, it appears here.</p></Panel>}
       {open && (
         <div className="s-grid" style={{ alignItems: "flex-start" }}>
-          <section aria-label="Your projects" style={{ flex: "1 1 300px", minWidth: 0, display: "flex", flexDirection: "column", gap: 12 }}>
+          <Glide as="section" aria-label="Your projects" style={{ flex: "1 1 300px", minWidth: 0, display: "flex", flexDirection: "column", gap: 12 }}>
             {projects.map((project, index) => {
               const on = project === open;
               return (
-                <button key={project.id} type="button" aria-pressed={on} onClick={() => setParams({ open: project.id }, { replace: true })} className={on ? "" : TONES[index % TONES.length]} style={{ borderRadius: 26, padding: "20px 22px", textAlign: "left", transition: "background .25s", ...(on && { background: "var(--ink)", color: "var(--cream)" }) }}>
+                <button key={project.id} type="button" aria-pressed={on} onClick={() => setParams({ open: project.id }, { replace: true })} className={`s-pick ${TONES[index % TONES.length]}`}>
                   <strong style={{ display: "block", fontSize: "1.24rem", fontWeight: 600, lineHeight: 1.15, overflowWrap: "anywhere" }}>{project.title}</strong>
                   <span style={{ display: "block", marginTop: 4 }}>{project.projectType}</span>
                   <span className="s-row" style={{ marginTop: 18, fontWeight: 500 }}><span>{STEPS[stepOf(project)]}</span><span>{project.deadline ? dateText(project.deadline, { day: "numeric", month: "short" }) : ""}</span></span>
                 </button>
               );
             })}
-          </section>
+          </Glide>
           <Panel size="wide" key={open.id} id="project" style={{ scrollMarginTop: 90 }}>
             <h2 className="big" style={{ overflowWrap: "anywhere" }}>{open.title}</h2>
             <p className="s-muted" style={{ marginTop: 6 }}>Given by {open.teachers?.fullName || "your mentor"}{open.deadline ? `, ${isLate(open) ? "was due" : "due"} ${dateText(open.deadline, { day: "numeric", month: "long", year: "numeric" })}` : ""}</p>

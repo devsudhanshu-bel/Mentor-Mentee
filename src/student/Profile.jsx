@@ -5,7 +5,7 @@ import api from "../api/axios";
 import { notifyError, notifySuccess } from "../utils/notify";
 import { computeProfileProgress } from "../utils/studentProgress";
 import { YOU, dateText, messageOf, unwrap, useLoad, useStudent } from "./helpers";
-import { Bar, Face, Field, Loading, PageHead, Panel, Problem, Switch } from "./ui";
+import { Bar, Face, Field, Glide, Loading, PageHead, Panel, Problem, Switch } from "./ui";
 
 const PATH = "/mentee/profile";
 
@@ -165,7 +165,7 @@ const Details = ({ tab, record, departments, onSaved }) => {
     <div className="s-form" style={{ marginTop: 20 }}>
       {list.map(({ key, label, locked, required, type, options, rows, maxLength }) => (
         <div key={key}>
-          <Field type={type} options={options} rows={rows} maxLength={maxLength} label={required ? `${label} (needed)` : label} disabled={locked} value={values[key] ?? ""} aria-invalid={Boolean(errors[key])} onChange={(event) => { setErrors((old) => ({ ...old, [key]: undefined })); setValues((old) => ({ ...old, [key]: event.target.value })); }} />
+          <Field type={type} options={options} rows={rows} maxLength={maxLength} label={required ? `${label} (needed)` : label} disabled={locked} max={type === "date" ? new Date().toISOString().slice(0, 10) : undefined} value={values[key] ?? ""} aria-invalid={Boolean(errors[key])} onChange={(event) => { setErrors((old) => ({ ...old, [key]: undefined })); setValues((old) => ({ ...old, [key]: event.target.value })); }} />
           {errors[key] && <p role="alert" className="s-error">{errors[key]}</p>}
         </div>
       ))}
@@ -231,7 +231,8 @@ const Profile = () => {
   const { student, reloadStudent } = useStudent();
   const { data, error, loading, reload } = useLoad(loadProfile);
   const [tab, setTab] = useState("personal");
-  if (loading && !data) return <Loading what="your profile" />;
+  const head = <PageHead title="You"><Switch label="You" items={YOU} /></PageHead>;
+  if (loading && !data) return <>{head}<Loading what="your profile" /></>;
 
   // The permanent address is asked under Contact, and religion is optional here.
   const personal = data && { ...data.personal, permanentAddress: data.personal?.permanentAddress || data.contact?.permanentAddress, religion: "Optional" };
@@ -241,7 +242,7 @@ const Profile = () => {
 
   return (
     <>
-      <PageHead title="You"><Switch label="You" items={YOU} /></PageHead>
+      {head}
       <Problem text={error} onRetry={reload} />
       {data && (
         <div className="s-grid">
@@ -266,9 +267,9 @@ const Profile = () => {
             {missing.length ? <><p style={{ fontWeight: 500 }}>Still needed</p><p>{missing.slice(0, 4).join(", ")}{missing.length > 4 && ` and ${missing.length - 4} more`}</p></> : <p>Everything is filled in.</p>}
           </Panel>
           <Panel size="full">
-            <div className="s-chips" role="group" aria-label="Profile sections">
-              {Object.entries(TABS).map(([key, { name }]) => <button key={key} type="button" className="s-chip" aria-pressed={tab === key} onClick={() => setTab(key)}>{name}</button>)}
-            </div>
+            <Glide className="s-chips" role="group" aria-label="Profile sections">
+              {Object.entries(TABS).map(([key, { name }]) => <button key={key} type="button" className="s-chip" aria-pressed={tab === key} onClick={() => setTab(key)}><span>{name}</span></button>)}
+            </Glide>
             <Details key={tab} tab={tab} record={data[tab]} departments={data.personal?.departmentOptions ?? []} onSaved={refresh} />
           </Panel>
         </div>

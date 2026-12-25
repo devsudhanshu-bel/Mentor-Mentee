@@ -8,7 +8,7 @@ import internshipService from "../services/internshipService";
 import { confirmDialog, notifyError, notifySuccess } from "../utils/notify";
 import { downloadPrivateFile, openPrivateFile } from "../utils/privateFileAccess";
 import { dateText, internshipDocuments, kindOf, listOf, messageOf, reviewOf, statusOf, useLoad } from "./helpers";
-import { Dialog, Loading, PageHead, Panel, Problem } from "./ui";
+import { Dialog, Glide, Loading, PageHead, Panel, Problem } from "./ui";
 import WorkDialog from "./WorkDialog";
 
 const GROUPS = ["Certificates", "Activities", "Research", "Awards", "Documents"];
@@ -162,13 +162,13 @@ const Portfolio = () => {
           <Panel size="full">
             <div className="s-row">
               <h2>Your work</h2>
-              <div className="s-chips" role="group" aria-label="Filter by type">
+              <Glide className="s-chips" role="group" aria-label="Filter by type">
                 {["All", ...GROUPS].map((name) => {
                   const count = name === "All" ? work.length : work.filter((item) => kindOf(item).group === name).length;
                   if (!count && name !== "All" && name !== group) return null;
-                  return <button key={name} type="button" className="s-chip" aria-pressed={group === name} onClick={() => setParams(name === "All" ? {} : { type: name }, { replace: true })}>{name} {count}</button>;
+                  return <button key={name} type="button" className="s-chip" aria-pressed={group === name} onClick={() => setParams(name === "All" ? {} : { type: name }, { replace: true })}><span>{name} {count}</span></button>;
                 })}
-              </div>
+              </Glide>
             </div>
             {shown.length ? (
               <ul style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 260px), 1fr))", gap: 12, marginTop: 18 }}>

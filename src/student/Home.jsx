@@ -12,7 +12,7 @@ import AnnouncementDialog from "../components/Announcements/AnnouncementDialog";
 import GoogleCalendarReminder from "../components/Dashboard/GoogleCalendarReminder";
 import internshipService from "../services/internshipService";
 import { dateText, internshipDocuments, isLate, listOf, mentorOf, nextMeetings, nextStep, percentOf, percentText, placeOf, reviewOf, statusOf, timeText, unwrap, useLoad, useStudent } from "./helpers";
-import { Bar, Loading, PageHead, Panel, Problem, Ring, SpeechBubbles } from "./ui";
+import { Bar, Glide, Loading, PageHead, Panel, Problem, Ring, SpeechBubbles } from "./ui";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -96,7 +96,7 @@ const MarksPanel = ({ academics, cgpa }) => {
         <div aria-live="polite"><h2>Semester {selected}</h2><p>{note}</p></div>
         <div style={{ textAlign: "right" }}><strong className="s-num">{cgpa ? Number(cgpa).toFixed(2) : "–"}</strong><p>CGPA of 4</p></div>
       </div>
-      <div className="s-sems" role="group" aria-label="SGPA by semester" style={{ marginTop: 18 }}>
+      <Glide mark="i" className="s-sems" role="group" aria-label="SGPA by semester" style={{ marginTop: 18 }}>
         {Array.from({ length: 8 }, (_, index) => index + 1).map((number) => {
           const value = Number(semesters.find((item) => item.semesterNumber === number)?.sgpa) || 0;
           const later = number > current;
@@ -108,7 +108,7 @@ const MarksPanel = ({ academics, cgpa }) => {
             </button>
           );
         })}
-      </div>
+      </Glide>
     </Panel>
   );
 };

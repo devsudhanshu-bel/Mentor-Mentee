@@ -6,7 +6,7 @@ import { getGoogleCalendarStatus } from "../api/googleCalendar.api";
 import GoogleCalendarSync from "../components/common/GoogleCalendarSync";
 import { notifySuccess } from "../utils/notify";
 import { YOU, messageOf, useLoad, useStudent } from "./helpers";
-import { Field, PageHead, Panel, Switch } from "./ui";
+import { Field, Glide, PageHead, Panel, Switch } from "./ui";
 
 const SIZES = [["small", "Small", "0.85rem"], ["medium", "Medium", "1rem"], ["large", "Large", "1.2rem"]];
 const SIZE_KEY = "mentorMenteeFontSize"; // shared with FontSizeSettings
@@ -25,11 +25,11 @@ const TextSize = () => {
   return (
     <Panel tone="butter">
       <h2>Text size</h2>
-      <div role="group" aria-label="Text size" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6, margin: "16px 0" }}>
+      <Glide className="s-sizes" role="group" aria-label="Text size" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6, margin: "16px 0" }}>
         {SIZES.map(([key, name, fontSize]) => (
-          <button key={key} type="button" className="s-chip" aria-pressed={size === key} onClick={() => pick(key)} style={{ minHeight: 58, borderRadius: 18, fontSize, ...(size !== key && { background: "var(--cream)" }) }}>{name}</button>
+          <button key={key} type="button" className="s-chip" aria-pressed={size === key} onClick={() => pick(key)} style={{ minHeight: 58, fontSize }}><span>{name}</span></button>
         ))}
-      </div>
+      </Glide>
       <p>This changes the text on every page of the portal.</p>
     </Panel>
   );

@@ -10,7 +10,7 @@ import SubjectEntryForm from "../components/Academics/SubjectEntryForm";
 import { notifyError, notifySuccess } from "../utils/notify";
 import { STUDIES, messageOf, unwrap, useLoad, useStudent } from "./helpers";
 import { downloadMarksCard } from "./marksCardPdf";
-import { Loading, PageHead, Panel, Problem, Switch } from "./ui";
+import { Glide, Loading, PageHead, Panel, Problem, Switch } from "./ui";
 
 const loadMarks = async () => {
   const [overview, backlogs] = await Promise.all([
@@ -73,8 +73,8 @@ const Marks = () => {
   const [backlogs, setBacklogs] = useState(null);
   const [version, setVersion] = useState(0);
 
-  if (loading && !data) return <Loading what="your marks" />;
   const head = <PageHead title="Studies"><Switch label="Studies" items={STUDIES} /></PageHead>;
+  if (loading && !data) return <>{head}<Loading what="your marks" /></>;
   if (!data) return <>{head}<Problem text={error} onRetry={reload} /></>;
 
   const semesters = data.semesters ?? [];
@@ -107,17 +107,17 @@ const Marks = () => {
       <div className="s-grid">
         <Panel tone="butter" size="wide">
           <div className="s-row"><h2>Your semesters</h2><span style={{ fontWeight: 500 }}>SGPA out of 4</span></div>
-          <div className="s-sems pills" role="group" aria-label="Semester" style={{ marginTop: 18 }}>
+          <Glide className="s-sems pills" role="group" aria-label="Semester" style={{ marginTop: 18 }}>
             {Array.from({ length: 8 }, (_, index) => index + 1).map((number) => {
               const sgpa = Number(recordOf(number)?.sgpa) || 0;
               const text = number > current ? "" : number === current ? "Now" : sgpa ? sgpa.toFixed(2) : recordOf(number) ? "Open" : "Add";
               return (
                 <button key={number} type="button" disabled={number >= current} aria-pressed={number === selected && current > 1} aria-label={`Semester ${number}${text ? `, ${text}` : ", not started"}`} onClick={() => setParams({ semester: number }, { replace: true })} className={number > current ? "later" : recordOf(number) ? "" : "open"}>
-                  {number}<span>{text}</span>
+                  <b>{number}</b><span>{text}</span>
                 </button>
               );
             })}
-          </div>
+          </Glide>
         </Panel>
         <Panel tone="lilac">
           <div className="s-row" style={{ alignItems: "flex-end" }}>

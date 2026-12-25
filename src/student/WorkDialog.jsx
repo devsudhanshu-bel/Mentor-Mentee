@@ -4,7 +4,7 @@ import { updateDocument, uploadDocument } from "../api/document.api";
 import { MAX_DOCUMENT_UPLOAD_BYTES } from "../utils/uploadLimits";
 import { notifySuccess } from "../utils/notify";
 import { messageOf } from "./helpers";
-import { Dialog, Field, FileDrop } from "./ui";
+import { Dialog, Field, FileDrop, Glide } from "./ui";
 
 const SCANS = [".pdf", ".jpg", ".jpeg", ".png"];
 const PAPERS = [".pdf", ".doc", ".docx", ".ppt", ".pptx"];
@@ -124,7 +124,7 @@ const WorkDialog = ({ item, onClose, onSaved }) => {
         {isNew && (
           <fieldset style={{ marginBottom: 18 }}>
             <legend style={{ marginBottom: 7, fontWeight: 500 }}>What are you adding?</legend>
-            <div className="s-chips">{Object.entries(FORMS).map(([key, { label }]) => <button key={key} type="button" className="s-chip" aria-pressed={kind === key} onClick={() => pick(key)}>{label}</button>)}</div>
+            <Glide className="s-chips">{Object.entries(FORMS).map(([key, { label }]) => <button key={key} type="button" className="s-chip" aria-pressed={kind === key} onClick={() => pick(key)}><span>{label}</span></button>)}</Glide>
           </fieldset>
         )}
         <div style={{ marginBottom: 16 }}>

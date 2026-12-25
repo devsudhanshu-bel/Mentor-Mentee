@@ -1,5 +1,5 @@
 // Building blocks shared by the student pages.
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { X } from "lucide-react";
 
@@ -29,10 +29,74 @@ export const PageHead = ({ title, children }) => (
   </div>
 );
 
+const spotOf = (box, mark) => {
+  const chosen = box.querySelector(':scope > :is([aria-pressed="true"], .active)');
+  const shape = mark ? chosen?.querySelector(mark) : chosen;
+  if (!shape?.offsetWidth) return null; // nothing chosen, or this menu is hidden
+  return { x: shape.offsetLeft, y: shape.offsetTop, w: shape.offsetWidth, h: shape.offsetHeight, r: getComputedStyle(shape).borderRadius };
+};
+const place = (pill, { x, y, w, h, r }, slide) => {
+  Object.assign(pill.style, { transition: slide ? "" : "none", transform: `translate(${x}px, ${y}px)`, width: `${w}px`, height: `${h}px`, borderRadius: r });
+  if (!slide) void pill.offsetWidth; // apply it now, so that the next change slides from here
+};
+const isSame = (one, two) => ["x", "y", "w", "h"].every((side) => Math.abs(one[side] - two[side]) < 1);
+
+// Where a named group's black shape was when its page closed, so it can slide on across pages.
+const leftAt = new Map();
+
+/**
+ * A row of choices whose black shape slides from the old choice to the new one.
+ * The chosen child has aria-pressed="true" or the class "active". Text must be in an element.
+ */
+export const Glide = ({ as: Tag = "div", name, mark, className = "", children, ...rest }) => {
+  const box = useRef(null);
+  const pill = useRef(null);
+  const spot = useRef(null);
+
+  // After every render: only a changed position moves anything.
+  useLayoutEffect(() => {
+    const left = name && !spot.current ? leftAt.get(name) : null;
+    const from = spot.current ?? (left && Date.now() - left.time < 1500 ? left.spot : null);
+    const to = spotOf(box.current, mark);
+    const sliding = "gliding" in box.current.dataset;
+    if (!to) delete box.current.dataset.gliding;
+    else if (from && !isSame(from, to)) {
+      box.current.dataset.gliding = ""; // shown first: a hidden shape cannot slide
+      if (!sliding) place(pill.current, from, false);
+      place(pill.current, to, true);
+    }
+    spot.current = to;
+  });
+
+  useEffect(() => {
+    // A new window or text size moves the choices, so the shape follows at once.
+    const watcher = new ResizeObserver(() => {
+      const to = box.current && spotOf(box.current, mark);
+      if (!to || (spot.current && isSame(spot.current, to))) return;
+      place(pill.current, to, false);
+      spot.current = to;
+    });
+    watcher.observe(box.current);
+    return () => watcher.disconnect();
+  }, [mark]);
+
+  // A layout effect, because its clean-up runs before the next page's row is placed.
+  useLayoutEffect(() => () => {
+    if (name && spot.current) leftAt.set(name, { spot: spot.current, time: Date.now() });
+  }, [name]);
+
+  return (
+    <Tag ref={box} className={`s-glides ${className}`} {...rest}>
+      {children}
+      <span ref={pill} aria-hidden="true" className="s-glide" />
+    </Tag>
+  );
+};
+
 export const Switch = ({ label, items }) => (
-  <nav aria-label={label} className="s-switch">
-    {items.map(([text, to]) => <NavLink key={to} to={to}>{text}</NavLink>)}
-  </nav>
+  <Glide as="nav" name={label} aria-label={label} className="s-switch">
+    {items.map(([text, to]) => <NavLink key={to} to={to}><span>{text}</span></NavLink>)}
+  </Glide>
 );
 
 export const Panel = ({ tone = "", size = "", className = "", children, ...rest }) => (

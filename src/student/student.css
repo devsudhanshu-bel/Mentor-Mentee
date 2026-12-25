@@ -117,9 +117,9 @@ html[data-font-size="large"]:has(body.sui) { font-size: 19.5px; }
   .s-nav a { padding-inline: 0.7rem !important; }
 }
 .s-nav { display: flex; gap: 4px; white-space: nowrap; flex: 1 1 auto; font-weight: 500; }
-.s-nav a { padding: 0.65rem 1rem; border-radius: 99px; transition: background 0.2s; }
+.s-nav a { padding: 0.65rem 1.1rem; border-radius: 99px; transition: background 0.2s, color 0.3s; }
 .s-nav a:hover { background: var(--sand); }
-.s-nav a.active { background: var(--ink); color: var(--cream); padding-inline: 1.2rem; }
+.s-nav a.active { background: var(--ink); color: var(--cream); }
 .s-count { display: inline-block; min-width: 1.4em; margin-left: 0.4em; padding: 0 0.4em; border-radius: 99px; background: var(--coral); color: var(--ink); font-size: 0.85rem; text-align: center; }
 .s-avatar { flex: none; display: grid; place-items: center; width: 46px; height: 46px; overflow: hidden; border-radius: 50%; background: var(--coral); font-weight: 600; }
 .s-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -158,11 +158,30 @@ html[data-font-size="large"]:has(body.sui) { font-size: 19.5px; }
 .s-btn:disabled, .s-ghost:disabled { opacity: 0.55; }
 .s-link { display: inline-block; padding: 8px 0; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 .s-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.s-chip { min-height: 44px; padding: 0 1.05rem; border-radius: 99px; background: var(--sand); font-weight: 500; transition: background 0.2s, color 0.2s; }
+.s-chip { min-height: 44px; padding: 0 1.05rem; border-radius: 99px; background: var(--sand); font-weight: 500; transition: background 0.2s, color 0.3s; }
 .s-chip[aria-pressed="true"], .s-chip.active { background: var(--ink); color: var(--cream); }
 .s-switch { display: inline-flex; gap: 4px; padding: 5px; border-radius: 99px; background: var(--paper); font-weight: 500; }
-.s-switch a { padding: 0.55rem 1.2rem; border-radius: 99px; }
-.s-switch a.active { background: var(--ink); color: var(--cream); }
+.s-switch :is(a, button) { padding: 0.55rem 1.2rem; border-radius: 99px; transition: color 0.3s; }
+.s-switch :is(a.active, button[aria-pressed="true"]) { background: var(--ink); color: var(--cream); }
+.s-sizes .s-chip { padding: 0; }
+.s-sizes .s-chip:not([aria-pressed="true"]) { background: var(--cream); }
+.s-pick { border-radius: 26px; padding: 20px 22px; text-align: left; transition: color 0.3s; }
+.s-pick[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+
+/* ---------- The black shape that slides between choices ----------
+   It sits above the choices' own colours and below their text. Before the first
+   move the chosen one is simply black; after it, the shape takes over. */
+.s-glides { position: relative; isolation: isolate; }
+:where(.s-glides > * > :not(i)) { position: relative; z-index: 2; }
+.s-glide { display: none; position: absolute; z-index: 1; left: 0; top: 0; background: var(--ink); pointer-events: none; transition: transform 0.45s cubic-bezier(0.3, 1.15, 0.4, 1), width 0.45s cubic-bezier(0.3, 1.15, 0.4, 1), height 0.45s cubic-bezier(0.3, 1.15, 0.4, 1), border-radius 0.3s; }
+.s-glides[data-gliding] > .s-glide { display: block; }
+.s-glides[data-gliding]:is(.s-nav, .s-switch, .s-tabbar) > :is(.active, [aria-pressed="true"]) { background: transparent; }
+.s-glides[data-gliding] > .s-chip[aria-pressed="true"] { background: var(--sand); }
+.s-glides[data-gliding].s-sizes > .s-chip[aria-pressed="true"] { background: var(--cream); }
+.s-glides[data-gliding] > .s-pick.peach[aria-pressed="true"] { background: var(--peach); }
+.s-glides[data-gliding] > .s-pick.sage[aria-pressed="true"] { background: var(--sage); }
+.s-glides[data-gliding] > .s-pick.butter[aria-pressed="true"] { background: var(--butter); }
+.s-glides[data-gliding] > .s-pick.lilac[aria-pressed="true"] { background: var(--lilac); }
 .s-tag { display: inline-block; flex: none; align-self: flex-start; border-radius: 99px; padding: 4px 13px; font-size: 0.95rem; font-weight: 500; white-space: nowrap; }
 
 /* ---------- Bars, ring, lists ---------- */
@@ -189,11 +208,15 @@ html[data-font-size="large"]:has(body.sui) { font-size: 19.5px; }
 .s-sems button.later { color: #75664f; }
 .s-sems button.later > i { background: rgb(36 28 21 / 0.12); }
 .s-sems button[aria-pressed="true"] > i { background: var(--ink); }
-.s-sems.pills button { min-height: 60px; justify-content: center; gap: 0; border-radius: 16px; background: var(--cream); font-size: 1.12rem; line-height: 1.2; transition: background 0.2s, color 0.2s; }
+.s-sems.pills button { min-height: 60px; justify-content: center; gap: 0; border-radius: 99px; background: var(--cream); font-size: 1.12rem; line-height: 1.2; transition: background 0.2s, color 0.2s; }
+.s-sems.pills button b { font-weight: 600; }
 .s-sems.pills button span { font-size: 0.9rem; font-weight: 400; }
 .s-sems.pills button.open { background: transparent; border: 2px dashed var(--ink); }
 .s-sems.pills button.later { background: transparent; }
 .s-sems.pills button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--cream); }
+.s-sems.pills[data-gliding] button[aria-pressed="true"] { background: var(--cream); }
+.s-sems[data-gliding]:not(.pills) button[aria-pressed="true"]:not(.open) > i { background: var(--cream); }
+.s-sems[data-gliding] button.open[aria-pressed="true"], .s-sems[data-gliding] button.open[aria-pressed="true"] > i { background: transparent; }
 
 .s-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .s-table :is(th, td) { padding: 13px 10px; border-bottom: 1px solid var(--line); text-align: left; }
@@ -205,8 +228,8 @@ html[data-font-size="large"]:has(body.sui) { font-size: 19.5px; }
 /* ---------- Forms and pop-ups ---------- */
 .s-field { display: block; min-width: 0; font-weight: 500; }
 .s-field > span { display: block; margin-bottom: 5px; }
-.s-input { width: 100%; min-height: 50px; padding: 0 16px; border: 2px solid var(--field); border-radius: 16px; background: var(--cream); color: var(--ink); font: inherit; font-weight: 400; }
-textarea.s-input { padding-block: 12px; resize: vertical; }
+.s-input { width: 100%; min-height: 50px; padding: 0 20px; border: 2px solid var(--field); border-radius: 99px; background: var(--cream); color: var(--ink); font: inherit; font-weight: 400; }
+textarea.s-input { padding-block: 12px; border-radius: 26px; resize: vertical; }
 .s-input:disabled { background: #efe3cb; color: var(--muted); }
 .s-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px 22px; }
 .s-form .all { grid-column: 1 / -1; }
@@ -223,7 +246,90 @@ textarea.s-input { padding-block: 12px; resize: vertical; }
 .s-round { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--sand); }
 .s-dialog > footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 
+/* ---------- Browser controls in our look ---------- */
+html:has(body.sui) { scrollbar-color: #d9c9ac #fbf3e3; }
+.sui :is(.fixed, .s-shade, main) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select) { border-radius: 99px; }
+.sui :is(.fixed, .s-shade, main) textarea { border-radius: 1.5rem; }
+.sui :is(.fixed, .s-shade) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea) { padding-inline: 1.1rem; border: 2px solid var(--field); background-color: var(--cream); }
+.sui .fixed button:is([aria-label^="Close"], :has(> svg.lucide-x:only-child)) { border-radius: 99px; padding: 0.7rem; background: var(--sand); color: var(--ink); }
+.sui main :is(.shadow-sm, .shadow-md, .shadow-lg) { box-shadow: none; }
+.sui :is(.fixed, .s-shade, main) :is(button, a):is(.rounded-md, .rounded-lg, .rounded-xl) { border-radius: 99px; }
+
+.sui select, .sui input[type="date"] { appearance: none; cursor: pointer; background-repeat: no-repeat; background-position: right 1rem center; }
+.sui select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23241c15' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-size: 1.1rem; padding-right: 2.7rem !important; text-overflow: ellipsis; }
+.sui input[type="date"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23241c15' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='4'/%3E%3Cpath d='M8 2.5v4M16 2.5v4M3 10.5h18'/%3E%3C/svg%3E"); background-size: 1.2rem; padding-right: 2.9rem !important; }
+.sui input[type="date"]::-webkit-calendar-picker-indicator { display: none; }
+.sui input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+.sui ::selection { background: var(--butter); color: var(--ink); }
+.sui :is(select, input[type="date"]):disabled { cursor: default; background-image: none; }
+.sui select ~ svg, .sui select ~ .pointer-events-none { display: none; } /* a few had an arrow of their own */
+.sui [data-picking] { border-color: var(--ink) !important; outline: none !important; box-shadow: none !important; }
+.sui input[type="search"]::-webkit-search-cancel-button { display: none; }
+
+.s-picker { position: fixed; z-index: 10200; overflow: auto; max-height: calc(100dvh - 16px); overscroll-behavior: contain; max-width: calc(100vw - 16px); padding: 8px; border: 2px solid var(--ink); border-radius: 28px; background: var(--paper); color: var(--ink); scrollbar-width: thin; animation: s-list 0.24s cubic-bezier(0.2, 1.2, 0.4, 1); }
+.s-options { display: grid; gap: 5px; }
+.s-options button { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding: 6px 18px; border-radius: 99px; background: var(--sand); font-weight: 500; line-height: 1.2; text-align: left; transition: background 0.18s, color 0.18s; }
+.s-options button:is(:hover, :focus) { background: var(--butter); outline: none; }
+.s-options button[aria-selected="true"] { background: var(--ink); color: var(--cream); }
+.s-options button[aria-selected="true"]:is(:hover, :focus) { background: var(--ink-soft); }
+.s-options button:disabled { opacity: 0.5; }
+
+.s-cal-top { display: flex; align-items: center; gap: 6px; }
+.s-cal-top button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 99px; background: var(--sand); font-weight: 600; transition: background 0.18s; }
+.s-cal-top .title { flex: 1; width: auto; font-size: 1.06rem; }
+.s-cal-top button:hover, .s-cal-foot button:not(:disabled):hover { background: var(--butter); }
+.s-cal { display: grid; gap: 3px; width: 312px; max-width: 100%; margin: 8px 0; animation: s-list 0.24s cubic-bezier(0.2, 1.2, 0.4, 1); }
+.s-cal.days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.s-cal:not(.days) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.s-cal > span { padding: 6px 0; font-size: 0.86rem; text-align: center; color: var(--muted); }
+.s-cal button { min-height: 42px; border-radius: 99px; font-weight: 500; font-variant-numeric: tabular-nums; transition: background 0.18s; }
+.s-cal:not(.days) button { min-height: 52px; background: var(--sand); }
+.s-cal button:not(:disabled):hover { background: var(--butter); }
+.s-cal button[aria-current="date"] { box-shadow: inset 0 0 0 2px var(--ink); }
+.s-cal button[aria-pressed="true"], .s-cal button[aria-pressed="true"]:hover { background: var(--ink); color: var(--cream); }
+.s-cal button:disabled { opacity: 0.35; }
+.s-cal-foot { display: flex; gap: 6px; }
+.s-cal-foot button { flex: 1; min-height: 44px; border-radius: 99px; background: var(--sand); font-weight: 500; transition: background 0.18s; }
+.s-cal-foot button:disabled { opacity: 0.5; }
+
+.sui input[type="checkbox"] { appearance: none; flex: none; width: 26px; height: 26px; border: 2px solid var(--ink); border-radius: 99px; background: var(--paper) center / 70% no-repeat; cursor: pointer; transition: background-color 0.2s; }
+.sui input[type="checkbox"]:checked { background-color: var(--ink); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbf3e3' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 5 5 9-10'/%3E%3C/svg%3E"); }
+.s-range { appearance: none; display: block; width: 100%; height: 38px; background: transparent; cursor: pointer; }
+.s-range::-webkit-slider-runnable-track { height: 15px; border-radius: 99px; background: linear-gradient(to right, var(--ink) var(--part), var(--cream) var(--part)); }
+.s-range::-moz-range-track { height: 15px; border-radius: 99px; background: linear-gradient(to right, var(--ink) var(--part), var(--cream) var(--part)); }
+.s-range::-webkit-slider-thumb { appearance: none; width: 32px; height: 32px; margin-top: -8.5px; border: 4px solid var(--cream); border-radius: 50%; background: var(--ink); transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.s-range::-moz-range-thumb { width: 24px; height: 24px; border: 4px solid var(--cream); border-radius: 50%; background: var(--ink); }
+.s-range:active::-webkit-slider-thumb { transform: scale(1.15); }
+.sui summary { display: flex; align-items: center; gap: 8px; list-style: none; }
+.sui summary::-webkit-details-marker { display: none; }
+.sui summary::after { content: ""; width: 1rem; height: 1rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23241c15' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform 0.25s; }
+.sui details[open] > summary::after { transform: rotate(180deg); }
+.sui .app-toast { border-radius: 99px; padding: 10px 18px; background: var(--ink); color: var(--cream); font-weight: 500; box-shadow: none; }
+
+/* ---------- Meeting calendar ---------- */
+.sui section[aria-label$=" calendar"] { border: 0; border-radius: 30px; box-shadow: none; padding: 12px 14px; }
+.sui section[aria-label$=" calendar"] > div { border: 0; }
+.sui section[aria-label$=" calendar"] h2 { font-size: 1.3rem; font-weight: 600; }
+.sui section[aria-label$=" calendar"] > div:first-child button { min-width: 44px; min-height: 44px; display: grid; place-items: center; background: var(--sand); color: var(--ink); }
+.sui section[aria-label$=" calendar"] > div:first-child button:hover { background: var(--butter); }
+.sui section[aria-label$=" calendar"] > .gap-px { gap: 5px; background: transparent; }
+.sui section[aria-label$=" calendar"] > .gap-px > div { border-radius: 18px; background: var(--cream); }
+.sui section[aria-label$=" calendar"] > .gap-px > .bg-slate-50 { background: transparent; }
+.sui section[aria-label="Month calendar"] > .bg-slate-50 { background: transparent; }
+.sui section[aria-label="Week calendar"] > .grid { gap: 5px; margin-top: 6px; }
+.sui section[aria-label="Week calendar"] > .grid > div { border: 0; border-radius: 22px; padding: 12px 10px; background: var(--cream); }
+.sui section[aria-label$=" calendar"] .uppercase { text-transform: none; letter-spacing: 0; }
+.sui section[aria-label$=" calendar"] button.border-l-\[3px\] { border: 0; border-radius: 16px; padding: 7px 11px; color: var(--ink); }
+.sui section[aria-label$=" calendar"] button.border-l-blue-600 { background: var(--lilac); }
+.sui section[aria-label$=" calendar"] button.border-l-emerald-500 { background: var(--sage); }
+.sui section[aria-label$=" calendar"] button.border-l-amber-500 { background: var(--butter); }
+.sui section[aria-label$=" calendar"] button.border-l-slate-400 { background: var(--sand); color: var(--muted); }
+.sui section[aria-label$=" calendar"] span.bg-blue-600:not(.text-white) { background: #a78fe0; }
+.sui section[aria-label$=" calendar"] span.bg-emerald-500 { background: #8fbf7e; }
+.sui section[aria-label$=" calendar"] span.bg-amber-500 { background: #e9b93a; }
+
 /* ---------- Motion ---------- */
+@keyframes s-list { from { transform: scale(0.94) translateY(-6px); } }
 .s-pop { animation: s-pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1); }
 .s-bubble { transform-box: fill-box; transform-origin: center; animation: s-bubble 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
 @keyframes s-wide { from { transform: scaleX(0); } }
@@ -250,7 +356,7 @@ textarea.s-input { padding-block: 12px; resize: vertical; }
   .s-panel { flex-basis: 100% !important; border-radius: 26px; padding: 22px 20px; }
   .s-sems { gap: 4px; }
   .s-tabbar { position: fixed; inset: auto 0 0; z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 8px 8px calc(10px + env(safe-area-inset-bottom)); background: var(--cream); border-top: 1px solid var(--line); text-align: center; font-size: 0.88rem; font-weight: 500; }
-  .s-tabbar a { position: relative; padding: 0.7rem 0; border-radius: 99px; }
+  .s-tabbar a { position: relative; padding: 0.7rem 0; border-radius: 99px; transition: color 0.3s; }
   .s-tabbar a.active { background: var(--ink); color: var(--cream); }
   .s-tabbar .s-count { position: absolute; top: -2px; right: 6px; margin: 0; }
   .s-shade { padding: 12px; }
