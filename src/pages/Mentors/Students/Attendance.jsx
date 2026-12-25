@@ -32,6 +32,7 @@ import AdminStudentTabs from "../../../components/Admin/Students/Header/AdminStu
 import StudentAttendanceProfile from "../../../components/Mentors/Students/Attendence/StudentAttendanceProfile";
 
 import api from "../../../api/axios";
+import { realCode } from "../../../utils/marksCard";
 
 const COLORS = {
   attended: "#2563EB",
@@ -801,7 +802,7 @@ const Attendance = () => {
                                 </td>
 
                                 <td className="px-4 py-3 font-medium text-[#142970]">
-                                  {subject.courseCode || "—"}
+                                  {realCode(subject.courseCode) || "—"}
                                 </td>
 
                                 <td className="px-4 py-3 text-slate-700">

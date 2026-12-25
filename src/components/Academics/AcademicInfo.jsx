@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { CheckCircle2, Lock, Plus } from "lucide-react";
+import { CheckCircle2, Plus } from "lucide-react";
 
 const semesters = [
   "Semester I",
@@ -55,11 +55,6 @@ const AcademicInfo = ({
   // =========================================================
 
   const handleSemesterClick = (semesterNumber) => {
-    // Current and future semesters are locked
-    if (semesterNumber >= Number(currentSemester)) {
-      return;
-    }
-
     const record = getSemesterRecord(semesterNumber);
 
     // No saved record
@@ -98,14 +93,12 @@ const AcademicInfo = ({
           ===================================================== */}
 
       <div className="flex flex-wrap rounded-xl border border-slate-200 bg-white">
-        {semesters.map((semester) => {
+        {semesters.slice(0, Number(currentSemester) || 1).map((semester) => {
           const semesterNumber = getSemesterNumber(semester);
 
           const record = getSemesterRecord(semesterNumber);
 
           const isCurrent = semesterNumber === Number(currentSemester);
-
-          const isLocked = semesterNumber >= Number(currentSemester);
 
           const hasRecord =
             Boolean(record?.hasRecord) &&
@@ -117,7 +110,6 @@ const AcademicInfo = ({
             <button
               key={semester}
               type="button"
-              disabled={isLocked}
               onClick={() => handleSemesterClick(semesterNumber)}
               className={`
                   relative
@@ -135,14 +127,12 @@ const AcademicInfo = ({
                   ${
                     isActive
                       ? "bg-[#0B63F6] text-white"
-                      : isLocked
-                        ? "cursor-not-allowed bg-slate-50 text-slate-400"
-                        : hasRecord
+                      : hasRecord
                           ? "cursor-pointer bg-white text-slate-700 hover:bg-slate-50"
                           : "cursor-pointer bg-white text-slate-500 hover:bg-blue-50 hover:text-[#0B63F6]"
                   }
 
-                  ${semesterNumber !== 8 ? "border-r border-slate-200" : ""}
+                  ${isCurrent ? "" : "border-r border-slate-200"}
                 `}
             >
               <span className="flex items-center justify-center gap-1.5 whitespace-nowrap">
@@ -154,16 +144,8 @@ const AcademicInfo = ({
                   />
                 )}
 
-                {/* LOCKED SEMESTER */}
-                {isLocked && (
-                  <Lock
-                    size={13}
-                    className={isActive ? "text-white" : "text-slate-400"}
-                  />
-                )}
-
                 {/* UNSAVED SEMESTER */}
-                {!isLocked && !hasRecord && (
+                {!hasRecord && !isCurrent && (
                   <Plus
                     size={13}
                     className={isActive ? "text-white" : "text-[#0B63F6]"}

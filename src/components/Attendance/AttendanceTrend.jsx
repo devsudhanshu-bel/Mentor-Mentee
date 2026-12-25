@@ -7,12 +7,13 @@ import {
   YAxis,
   Tooltip,
 } from "recharts";
+import { realCode } from "../../utils/marksCard";
 
 const AttendanceTrend = ({ attendanceData }) => {
   const subjects = attendanceData?.subjects || [];
 
   const data = subjects.map((subject, index) => ({
-    subject: subject.courseCode || `Subject ${index + 1}`,
+    subject: realCode(subject.courseCode) || `Subject ${index + 1}`,
 
     attendance: Number(subject.percentage) || 0,
   }));

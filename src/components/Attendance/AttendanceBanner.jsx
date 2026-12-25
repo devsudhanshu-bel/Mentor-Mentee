@@ -8,7 +8,6 @@ import {
   UserRound,
   BadgeCheck,
   ChevronDown,
-  LockKeyhole,
 } from "lucide-react";
 
 import profile from "../../assets/profile.jpg";
@@ -29,11 +28,12 @@ const ROMAN = {
 };
 
 /* ==========================================================
-   ALL SEMESTERS
-   Always show I - VIII regardless of DB records.
+   COMPLETED SEMESTERS
+   Attendance is added once, after a semester ends.
 ========================================================== */
 
-const semesterNumbers = Array.from({ length: 8 }, (_, index) => index + 1);
+const completedSemesters = (currentSemester) =>
+  Array.from({ length: Math.max(currentSemester - 1, 1) }, (_, index) => index + 1);
 
 /* ==========================================================
    ATTENDANCE BANNER
@@ -115,8 +115,8 @@ const AttendanceBanner = ({
     }
 
     /*
-     * Current semester and every
-     * semester after it are locked.
+     * Attendance is entered only for
+     * completed semesters.
      */
 
     if (semester >= currentSemester) {
@@ -321,28 +321,11 @@ const AttendanceBanner = ({
                 sm:text-sm
               "
             >
-              {semesterNumbers.map((semester) => {
-                const isCurrent = semester === currentSemester;
-
-                const isFuture = semester > currentSemester;
-
-                const isLocked = semester >= currentSemester;
-
-                return (
-                  <option
-                    key={semester}
-                    value={semester}
-                    disabled={isLocked}
-                  >
-                    Semester {ROMAN[semester] || semester}
-                    {isCurrent
-                      ? " • Current • Locked"
-                      : isFuture
-                        ? " • Locked"
-                        : ""}
-                  </option>
-                );
-              })}
+              {completedSemesters(currentSemester).map((semester) => (
+                <option key={semester} value={semester}>
+                  Semester {ROMAN[semester] || semester}
+                </option>
+              ))}
             </select>
 
             <ChevronDown
@@ -351,18 +334,9 @@ const AttendanceBanner = ({
             />
           </div>
 
-          {/* Lock Message */}
-
-          <div className="mt-2 flex items-start gap-1.5">
-            <LockKeyhole
-              size={11}
-              className="mt-0.5 shrink-0 text-slate-400"
-            />
-
-            <span className="text-[10px] leading-relaxed text-slate-400">
-              Current and future semesters are locked
-            </span>
-          </div>
+          <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
+            Your current semester&apos;s attendance is added after it ends.
+          </p>
         </div>
       </div>
     </div>

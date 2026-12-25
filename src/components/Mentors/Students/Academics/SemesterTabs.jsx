@@ -1,5 +1,5 @@
 
-import { CheckCircle2, Circle, LockKeyhole } from "lucide-react";
+import { CheckCircle2, Circle } from "lucide-react";
 
 const SemesterTabs = ({
   selectedSemester,
@@ -8,7 +8,7 @@ const SemesterTabs = ({
   currentSemester = null,
 }) => {
   const availableSemesters = Array.from(
-    { length: 8 },
+    { length: Number(currentSemester) || 8 },
     (_, index) => index + 1
   );
 
@@ -28,34 +28,28 @@ const SemesterTabs = ({
 
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="grid min-w-[720px] grid-cols-8">
+      <div className="flex">
         {availableSemesters.map((number) => {
           const selected = selectedSemester === number;
-          const locked = number > currentSemester;
           const recorded = hasRecord(number);
 
           return (
             <button
               key={number}
               type="button"
-              disabled={locked}
               onClick={() => onSelect(number)}
               className={[
-                "flex min-h-[56px] flex-col items-center justify-center gap-1",
+                "flex min-h-[56px] min-w-[90px] flex-1 flex-col items-center justify-center gap-1",
                 "border-r border-slate-200 px-2 py-2 text-xs font-medium",
                 "transition-colors last:border-r-0",
                 selected
                   ? "bg-[#0B63F6] text-white"
-                  : locked
-                    ? "cursor-not-allowed bg-slate-50 text-slate-400"
-                    : "text-slate-600 hover:bg-blue-50 hover:text-blue-700",
+                  : "text-slate-600 hover:bg-blue-50 hover:text-blue-700",
               ].join(" ")}
             >
               <span className="flex items-center gap-1.5">
                 {selected ? (
                   <CheckCircle2 size={15} />
-                ) : locked ? (
-                  <LockKeyhole size={14} />
                 ) : recorded ? (
                   <CheckCircle2 size={14} className="text-blue-500" />
                 ) : (

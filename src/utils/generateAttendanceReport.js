@@ -4,6 +4,7 @@ import {
   drawMentoringReportHeader,
   REPORT_COLORS,
 } from "./mentoringReportPdfTemplate";
+import { realCode } from "./marksCard";
 
 /* ==========================================================
    HELPERS
@@ -240,7 +241,7 @@ const drawAttendanceTable = (doc, subjects, startY) => {
 
     const values = [
       String(index + 1),
-      subject.courseCode || "—",
+      realCode(subject.courseCode) || "—",
       subject.subjectName || "—",
       String(held),
       String(attended),

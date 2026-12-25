@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { X, CheckCircle2, AlertCircle, Loader2, ArrowLeft } from "lucide-react";
 
 import { getBacklogs, clearBacklog } from "../../api/academic.api";
+import { realCode } from "../../utils/marksCard";
 
 const SEMESTERS = [
   { value: 1, label: "Semester I" },
@@ -278,7 +279,7 @@ const ClearedBacklogModal = ({ isOpen, onClose, onBacklogChange }) => {
                 </p>
 
                 <div className="mt-2 flex items-center gap-2">
-                  {selectedBacklog.subjectCode && (
+                  {realCode(selectedBacklog.subjectCode) && (
                     <span className="rounded-md bg-white px-2 py-1 text-[11px] font-bold text-blue-600">
                       {selectedBacklog.subjectCode}
                     </span>
@@ -432,7 +433,7 @@ const ClearedBacklogModal = ({ isOpen, onClose, onBacklogChange }) => {
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          {backlog.subjectCode && (
+                          {realCode(backlog.subjectCode) && (
                             <span className="rounded-md bg-blue-50 px-2 py-1 text-[11px] font-bold text-blue-600">
                               {backlog.subjectCode}
                             </span>

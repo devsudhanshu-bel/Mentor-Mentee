@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { importAttendancePdf } from "../../api/attendance.api";
+import { parseAttendancePage } from "../../utils/attendancePaste";
+import { mergeSubjects, readAttendanceScreenshots } from "../../utils/attendanceScreenshot";
 
 import {
   X,
@@ -75,6 +77,8 @@ const AttendanceEntryModal = ({ semester, onClose, onSave }) => {
   const [saving, setSaving] = useState(false);
 
   const [error, setError] = useState("");
+  const [pasteNotes, setPasteNotes] = useState(null);
+  const [reading, setReading] = useState("");
 
   const [showPdfDialog, setShowPdfDialog] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
@@ -88,6 +92,90 @@ const AttendanceEntryModal = ({ semester, onClose, onSave }) => {
 
   const addSubject = () => {
     setSubjects((current) => [...current, createSubject()]);
+  };
+
+  /* ========================================================
+     PASTE THE ATTENDANCE PAGE, OR SCREENSHOTS OF IT
+  ======================================================== */
+
+  // A subject that was read -> what this form edits.
+  const toFormSubject = (subject) => {
+    const part = (type) => subject.parts.find((item) => item.type === type);
+    const theory = part("THEORY");
+    const practical = part("PRACTICAL");
+    const both = Boolean(theory && practical);
+
+    return {
+      ...createSubject(),
+      subjectName: subject.name,
+      courseCode: subject.courseCode,
+      category: both ? "PRACTICAL" : "THEORY",
+      theoryClassesHeld: String((both ? theory.held : subject.held) ?? ""),
+      theoryClassesAttended: String((both ? theory.attended : subject.attended) ?? ""),
+      practicalClassesHeld: both ? String(practical.held) : "",
+      practicalClassesAttended: both ? String(practical.attended) : "",
+    };
+  };
+
+  const readScreenshots = async (files) => {
+    if (!files.length || reading) return;
+
+    try {
+      setError("");
+      setReading("Getting ready to read...");
+      const read = await readAttendanceScreenshots(files, setReading);
+
+      // Screenshots can be added one after another, so keep what is already filled in.
+      const filled = subjects.filter((subject) => subject.subjectName.trim());
+      const { subjects: all, problems } = mergeSubjects(
+        filled.map((subject) => {
+          const totals = getSubjectTotals(subject);
+          const empty = subject.theoryClassesHeld === "";
+          return { form: subject, name: subject.subjectName, held: empty ? null : totals.totalHeld, attended: empty ? null : totals.totalAttended };
+        }),
+        read.subjects,
+      );
+      const next = all.map((subject) => {
+        if (!subject.form) return toFormSubject(subject);
+        if (subject.form.theoryClassesHeld !== "" || subject.held === null) return subject.form;
+        return { ...subject.form, theoryClassesHeld: String(subject.held), theoryClassesAttended: String(subject.attended) };
+      });
+
+      if (next.length) setSubjects(next);
+      setPasteNotes({
+        count: next.length,
+        screenshots: true,
+        problems: [
+          ...[...read.problems, ...problems].map((message) => ({ subject: null, message })),
+        ],
+      });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setReading("");
+    }
+  };
+
+  const handlePaste = (event) => {
+    event.preventDefault();
+
+    const images = [...event.clipboardData.files].filter((file) => file.type.startsWith("image/"));
+    if (images.length) {
+      readScreenshots(images);
+      return;
+    }
+
+    const result = parseAttendancePage(event.clipboardData.getData("text/plain"));
+
+    if (result.error) {
+      setPasteNotes(null);
+      setError(result.error);
+      return;
+    }
+
+    setSubjects(result.subjects.map(toFormSubject));
+    setPasteNotes({ count: result.subjects.length, problems: result.problems });
+    setError("");
   };
 
   /* ========================================================
@@ -215,6 +303,9 @@ const AttendanceEntryModal = ({ semester, onClose, onSave }) => {
       percentage: calculatePercentage(classesAttended, classesHeld),
     };
   }, [subjects]);
+
+  // Subjects with a name but no hours are not in the percentage yet.
+  const incomplete = subjects.filter((subject) => subject.subjectName.trim() && subject.theoryClassesHeld === "");
 
   /* ========================================================
      VALIDATE
@@ -451,11 +542,82 @@ const AttendanceEntryModal = ({ semester, onClose, onSave }) => {
         <div
           className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5"
         >
+          {/* ==================================================
+              PASTE
+          ================================================== */}
+
+          <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4">
+            <label htmlFor="attendance-paste" className="text-sm font-semibold text-slate-700">
+              Paste your attendance page
+            </label>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">
+              Open your Semester {ROMAN[semester] || semester} course-wise attendance, press Ctrl+A and Ctrl+C, then
+              click the box and press Ctrl+V.
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">
+              Older semesters cannot be copied. Take screenshots of the subject list instead, then paste or upload
+              them. One subject can appear in two screenshots.
+            </p>
+            <textarea
+              id="attendance-paste"
+              rows={2}
+              value=""
+              onChange={() => {}}
+              onPaste={handlePaste}
+              disabled={saving || Boolean(reading)}
+              placeholder="Paste the copied page or a screenshot here"
+              className="mt-2 w-full rounded-lg border-2 border-dashed border-blue-300 bg-white p-3 text-xs outline-none focus:border-blue-600"
+            />
+            <label
+              className={`mt-2 inline-block rounded-lg border border-blue-300 bg-white px-3 py-2 text-xs font-semibold text-blue-700 focus-within:ring-2 focus-within:ring-blue-300 ${
+                saving || reading ? "opacity-60" : "cursor-pointer hover:bg-blue-50"
+              }`}
+            >
+              Upload screenshots
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                disabled={saving || Boolean(reading)}
+                onChange={(event) => {
+                  const files = [...event.target.files];
+                  event.target.value = "";
+                  readScreenshots(files);
+                }}
+                className="sr-only"
+              />
+            </label>
+            {reading && (
+              <p role="status" className="mt-2 text-xs font-medium text-blue-700">
+                {reading}
+              </p>
+            )}
+            {pasteNotes && !reading && (
+              <div role="status" className="mt-2 space-y-1 text-xs">
+                <p className="font-medium text-emerald-700">
+                  {pasteNotes.count} subjects found. Check them below, then save.
+                  {pasteNotes.screenshots && " Compare the overall percentage with the official page."}
+                </p>
+                {incomplete.length > 0 && (
+                  <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 font-semibold text-red-700">
+                    The percentage is not final yet. Type the hours for: {incomplete.map((subject) => subject.subjectName).join(", ")}.
+                  </p>
+                )}
+                {pasteNotes.problems.map((problem) => (
+                  <p key={`${problem.subject}${problem.message}`} className="text-amber-700">
+                    {problem.subject ? `${problem.subject}: ` : ""}
+                    {problem.message}
+                  </p>
+                ))}
+              </div>
+            )}
+          </div>
+
           <div>
             <h3
               className="text-sm font-semibold text-slate-700"
             >
-              Add your subjects
+              Or enter your subjects yourself
             </h3>
 
             <p
