@@ -192,8 +192,12 @@ const Attendance = () => {
             ? backendSemester
             : currentSemester;
 
+        // Open the latest completed semester; the current one has no attendance yet.
+        const completed = Math.max(resolvedSemester - 1, 1);
+
         if (mounted) {
-          setSelectedSemester(resolvedSemester);
+          if (completed !== currentSemester) await loadAttendance(completed, false);
+          setSelectedSemester(completed);
         }
       } catch (err) {
         /*
@@ -246,7 +250,8 @@ const Attendance = () => {
     const semester = Number(selectedSemester);
 
     const confirmed = window.confirm(
-      `Permanently delete all subjects for Semester ${semester}?\n\n` +
+      `Permanently delete all subjects and marks for Semester ${semester}?\n\n` +
+        "To correct attendance, use Edit instead and paste the page again. " +
         "Subjects in other semesters will remain unchanged. This action cannot be undone.",
     );
 

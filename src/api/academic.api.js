@@ -78,6 +78,21 @@ export const updateAcademicSemester = async (semesterNumber, data) => {
 };
 
 /* ==========================================================
+   MARKS CARD, SUPPLEMENTARY RESULTS, CIA SPLIT-UP
+========================================================== */
+
+export const saveMarksCard = async (semesterNumber, data) =>
+  (await api.put(`/mentee/academics/semester/${semesterNumber}/marks-card`, data)).data;
+
+export const saveSupplementary = async (semesterNumber, data) =>
+  (await api.post(`/mentee/academics/semester/${semesterNumber}/supplementary`, data)).data;
+
+export const saveHonours = async (data) => (await api.put("/mentee/academics/honours", data)).data;
+
+export const saveCiaMarks = async (semesterNumber, data) =>
+  (await api.put(`/mentee/academics/semester/${semesterNumber}/cia`, data)).data;
+
+/* ==========================================================
    BACKLOGS
 ========================================================== */
 

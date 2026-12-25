@@ -26,6 +26,7 @@ import ClearedBacklogModal from "./ClearedBacklogModal";
 
 import { getBacklogs } from "../../api/academic.api";
 import api from "../../api/axios";
+import { realCode } from "../../utils/marksCard";
 
 const AcademicBanner = ({
   academicData = null,
@@ -705,7 +706,7 @@ const AcademicBanner = ({
 
         const row = [
           index + 1,
-          subject?.courseCode || subject?.code || "-",
+          realCode(subject?.courseCode || subject?.code) || "-",
 
           subject?.courseName || subject?.name || "-",
 

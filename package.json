@@ -31,7 +31,8 @@
     "react-spinners": "^0.17.0",
     "recharts": "^3.9.2",
     "socket.io-client": "^4.8.4",
-    "tailwindcss": "^4.3.2"
+    "tailwindcss": "^4.3.2",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

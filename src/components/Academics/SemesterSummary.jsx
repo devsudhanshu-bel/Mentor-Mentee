@@ -61,7 +61,14 @@ const SemesterSummary = ({ semesterData = null }) => {
     // -------------------------------------------------------
     // SGPA on 4-point scale
     // -------------------------------------------------------
-    const sgpa = totalCredits > 0 ? weightedGradePoints / totalCredits : null;
+    // The server's GPA leaves out honours and minors courses.
+    const saved = semester?.sgpa;
+    const sgpa =
+      saved !== null && saved !== undefined
+        ? Number(saved)
+        : totalCredits > 0
+          ? weightedGradePoints / totalCredits
+          : null;
 
     // -------------------------------------------------------
     // Credits earned
@@ -102,7 +109,7 @@ const SemesterSummary = ({ semesterData = null }) => {
       creditsRegistered: totalCredits,
       backlogs,
     };
-  }, [subjects]);
+  }, [subjects, semester]);
 
   // =========================================================
   // Display helper

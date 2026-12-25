@@ -8,6 +8,7 @@ import {
   updateBacklog,
   deleteBacklog,
 } from "../../api/academic.api";
+import { realCode } from "../../utils/marksCard";
 
 const SEMESTERS = [
   { value: 1, label: "Semester I" },
@@ -172,7 +173,7 @@ const BacklogModal = ({ isOpen, onClose, onBacklogChange }) => {
   const handleEdit = (backlog) => {
     setEditingId(backlog.id);
 
-    setSubjectCode(backlog.subjectCode || "");
+    setSubjectCode(realCode(backlog.subjectCode));
 
     setSubjectName(backlog.subjectName || "");
 
@@ -418,7 +419,7 @@ const BacklogModal = ({ isOpen, onClose, onBacklogChange }) => {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="rounded-md bg-blue-50 px-2 py-1 text-[11px] font-bold text-blue-600">
-                          {backlog.subjectCode || "N/A"}
+                          {realCode(backlog.subjectCode) || "N/A"}
                         </span>
 
                         <p className="truncate text-sm font-semibold text-slate-700">

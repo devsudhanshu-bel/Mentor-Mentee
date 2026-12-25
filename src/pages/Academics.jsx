@@ -6,12 +6,9 @@ import Header from "../components/layouts/Header";
 
 import AcademicBanner from "../components/Academics/AcademicBanner";
 import AcademicInfo from "../components/Academics/AcademicInfo";
-import SemesterTable from "../components/Academics/SemesterTable";
+import MarksCardSection from "../components/Academics/MarksCardSection";
 
 import AcademicSetupModal from "../components/Academics/AcademicSetupModal";
-import SubjectEntryForm from "../components/Academics/SubjectEntryForm";
-import SubjectCountStep from "../components/Academics/SubjectCountStep";
-import AcademicSuccessModal from "../components/Academics/AcademicSuccessModal";
 
 import SemesterSummary from "../components/Academics/SemesterSummary";
 import GradeDistribution from "../components/Academics/GradeDistribution";
@@ -20,7 +17,6 @@ import SGPATrend from "../components/Academics/SGPATrend";
 import {
   getAcademicOverview,
   getAcademicSemester,
-  createAcademicSemester,
 } from "../api/academic.api";
 
 const Academics = () => {
@@ -45,31 +41,11 @@ const Academics = () => {
   const [showSetupModal, setShowSetupModal] = useState(false);
 
   // =========================================================
-  // SETUP SEMESTER
-  // =========================================================
-
-  const [setupSemester, setSetupSemester] = useState(null);
-
-  // =========================================================
-  // SUBJECT COUNT
-  // =========================================================
-
-  const [subjectCount, setSubjectCount] = useState(null);
-
-  // =========================================================
-  // SUCCESS MODAL
-  // =========================================================
-
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
-
-  // =========================================================
   // ACTIVE SEMESTER
   // =========================================================
 
   const [activeSemester, setActiveSemester] = useState(1);
 
-  // Bumped after a new semester is saved so the table reloads.
-  const [tableVersion, setTableVersion] = useState(0);
 
   // =========================================================
   // CURRENT SEMESTER
@@ -261,46 +237,22 @@ const Academics = () => {
   // SEMESTER CHANGE
   // =========================================================
 
-  const handleSemesterChange = (semesterNumber, options = {}) => {
-    console.log("Semester clicked:", semesterNumber, options);
+  const handleSemesterChange = (semesterNumber) => {
+    console.log("Semester clicked:", semesterNumber);
 
     // -------------------------------------------------------
-    // CURRENT + FUTURE LOCKED
+    // FUTURE SEMESTERS ARE NOT SHOWN
     // -------------------------------------------------------
 
-    if (Number(semesterNumber) >= currentSemester) {
-      console.log(`Semester ${semesterNumber} is locked.`);
+    if (Number(semesterNumber) > currentSemester) {
       return;
     }
-
     // -------------------------------------------------------
     // SET ACTIVE
     // -------------------------------------------------------
 
     setActiveSemester(Number(semesterNumber));
 
-    // -------------------------------------------------------
-    // ENTRY
-    // -------------------------------------------------------
-
-    if (options.mode === "ENTRY") {
-      setSetupSemester(Number(semesterNumber));
-      setSubjectCount(null);
-      setShowSetupModal(false);
-      setShowSuccessModal(false);
-
-      return;
-    }
-
-    // -------------------------------------------------------
-    // VIEW
-    // -------------------------------------------------------
-
-    if (options.mode === "VIEW") {
-      setSetupSemester(null);
-      setSubjectCount(null);
-      setShowSuccessModal(false);
-    }
   };
 
   // =========================================================
@@ -418,9 +370,10 @@ const Academics = () => {
           ================================================= */}
 
           <section className="w-full min-w-0">
-            <SemesterTable
-              key={`${activeSemester}-${tableVersion}`}
+            <MarksCardSection
+              key={activeSemester}
               semesterNumber={activeSemester}
+              isCurrent={Number(activeSemester) === currentSemester}
               onSaved={() => refreshAcademics(activeSemester)}
             />
           </section>
@@ -460,193 +413,8 @@ const Academics = () => {
         onContinue={(semesterNumber) => {
           console.log("Setup semester selected:", semesterNumber);
 
-          setSetupSemester(Number(semesterNumber));
-          setSubjectCount(null);
+          setActiveSemester(Number(semesterNumber));
           setShowSetupModal(false);
-          setShowSuccessModal(false);
-        }}
-      />
-
-      {/* =====================================================
-          SUBJECT COUNT
-      ===================================================== */}
-
-      {setupSemester && !subjectCount && !showSuccessModal && (
-        <div className="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto bg-black/40 px-3 py-5 backdrop-blur-sm sm:items-center sm:px-4 sm:py-8">
-          <div className="my-auto w-full max-w-lg min-w-0">
-            <SubjectCountStep
-              semesterNumber={setupSemester}
-              onBack={() => {
-                setSetupSemester(null);
-                setSubjectCount(null);
-                setShowSetupModal(false);
-              }}
-              onContinue={(count) => {
-                console.log("Subject count:", count);
-                setSubjectCount(Number(count));
-              }}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* =====================================================
-          SUBJECT ENTRY
-      ===================================================== */}
-
-      {setupSemester && subjectCount && !showSuccessModal && (
-        <div className="fixed inset-0 z-[110] overflow-y-auto bg-black/40 px-2 py-4 backdrop-blur-sm sm:px-4 sm:py-8">
-          <div className="mx-auto w-full max-w-4xl min-w-0">
-            <SubjectEntryForm
-              semesterNumber={setupSemester}
-              subjectCount={subjectCount}
-              onBack={() => {
-                setSubjectCount(null);
-              }}
-              onComplete={async (subjects) => {
-                try {
-                  // ======================================
-                  // ACADEMIC PAYLOAD
-                  //
-                  // Attendance is handled separately
-                  // by the Attendance module.
-                  // ======================================
-
-                  const payload = {
-                    semesterNumber: setupSemester,
-
-                    subjects: subjects.map((subject) => ({
-                      courseCode: subject.courseCode,
-
-                      courseName: subject.courseName,
-
-                      credits: Number(subject.credits),
-
-                      subjectType: subject.subjectType,
-
-                      cia1:
-                        subject.cia1 === ""
-                          ? null
-                          : Number(subject.cia1),
-
-                      mse:
-                        subject.mse === ""
-                          ? null
-                          : Number(subject.mse),
-
-                      cia3:
-                        subject.cia3 === ""
-                          ? null
-                          : Number(subject.cia3),
-
-                      ese:
-                        subject.ese === ""
-                          ? null
-                          : Number(subject.ese),
-
-                      maximumMarks:
-                        subject.maxMarks === ""
-                          ? null
-                          : Number(subject.maxMarks),
-
-                      totalMarksObtained:
-                        subject.totalMarks === ""
-                          ? null
-                          : Number(subject.totalMarks),
-
-                      grade: subject.grade || null,
-
-                      gradePoint:
-                        subject.gradePoint === ""
-                          ? null
-                          : Number(subject.gradePoint),
-                    })),
-                  };
-
-                  console.log("Academic POST payload:", payload);
-
-                  // ======================================
-                  // SAVE
-                  // ======================================
-
-                  await createAcademicSemester(payload);
-
-                  // ======================================
-                  // SUCCESS
-                  // ======================================
-
-                  setShowSuccessModal(true);
-                  setSubjectCount(null);
-                } catch (err) {
-                  console.error("Failed to save semester:", err);
-
-                  alert(
-                    err?.response?.data?.message ||
-                      "Failed to save academic semester."
-                  );
-                }
-              }}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* =====================================================
-          SUCCESS
-      ===================================================== */}
-
-      <AcademicSuccessModal
-        isOpen={showSuccessModal}
-        semesterNumber={setupSemester}
-        onContinue={async () => {
-          // -----------------------------------------------
-          // CLOSE
-          // -----------------------------------------------
-
-          setShowSuccessModal(false);
-
-          // -----------------------------------------------
-          // SELECT SEMESTER
-          // -----------------------------------------------
-
-          const savedSemester = setupSemester;
-
-          if (savedSemester) {
-            setActiveSemester(savedSemester);
-          }
-
-          // -----------------------------------------------
-          // CLEAR
-          // -----------------------------------------------
-
-          setSetupSemester(null);
-          setSubjectCount(null);
-
-          // -----------------------------------------------
-          // REFRESH
-          // -----------------------------------------------
-
-          try {
-            const [updated, semester] = await Promise.all([
-              getAcademicOverview(),
-              savedSemester
-                ? getAcademicSemester(savedSemester).catch(() => null)
-                : Promise.resolve(null),
-            ]);
-
-            setAcademicData(updated);
-
-            if (savedSemester) {
-              setSelectedSemesterData(semester);
-            }
-
-            setTableVersion((version) => version + 1);
-          } catch (err) {
-            console.error(
-              "Failed to refresh academic data:",
-              err
-            );
-          }
         }}
       />
     </div>
