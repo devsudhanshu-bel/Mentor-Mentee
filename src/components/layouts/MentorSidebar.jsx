@@ -23,7 +23,6 @@ import {
 import authStorage from "../../utils/storage";
 import { logout } from "../../api/auth.api";
 import DepartmentWordmark from "../common/DepartmentWordmark";
-import NfaBadge from "../nfa/NfaBadge";
 const menuItems = [
   {
     title: "Dashboard",
@@ -246,7 +245,6 @@ const MentorSidebar = () => {
 
                   <span className="text-[14px] font-medium tracking-wide">
                     {item.title}
-                    {item.path === "/nfa" && <NfaBadge />}
                   </span>
                 </div>
 

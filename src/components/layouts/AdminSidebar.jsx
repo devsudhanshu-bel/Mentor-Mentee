@@ -24,7 +24,6 @@ import {
 import authStorage from "../../utils/storage";
 import { logout } from "../../api/auth.api";
 import DepartmentWordmark from "../common/DepartmentWordmark";
-import NfaBadge from "../nfa/NfaBadge";
 // ==========================================================
 // ADMIN NAVIGATION
 // ==========================================================
@@ -313,7 +312,6 @@ const AdminSidebar = () => {
               "
                   >
                     {item.title}
-                    {item.path === "/nfa" && <NfaBadge />}
                   </span>
                 </div>
 
