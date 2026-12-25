@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { getAcademicOverview } from "../api/academic.api";
-import { getSemesterAttendance } from "../api/attendance.api";
 import api from "../api/axios";
 import dashboardApi from "../api/dashboard.api";
 import { getDocumentsDashboard } from "../api/document.api";
@@ -11,8 +10,8 @@ import studentProjectsApi from "../api/studentProjects.api";
 import AnnouncementDialog from "../components/Announcements/AnnouncementDialog";
 import GoogleCalendarReminder from "../components/Dashboard/GoogleCalendarReminder";
 import internshipService from "../services/internshipService";
-import { dateText, internshipDocuments, isLate, listOf, mentorOf, nextMeetings, nextStep, percentOf, percentText, placeOf, reviewOf, statusOf, timeText, unwrap, useLoad, useStudent } from "./helpers";
-import { Bar, Glide, Loading, PageHead, Panel, Problem, Ring, SpeechBubbles } from "./ui";
+import { dateText, internshipDocuments, isLate, listOf, mentorOf, nextMeetings, placeOf, reviewOf, statusOf, timeText, unwrap, useLoad, useStudent } from "./helpers";
+import { Bar, Glide, Loading, PageHead, Panel, Problem, SpeechBubbles } from "./ui";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -28,9 +27,7 @@ const loadHome = async () => {
     optional(internshipService.getMine().then((data) => listOf(data, "internships")), []),
     optional(api.get("/announcements").then((response) => listOf(response.data, "items")), []),
   ]);
-  // Classes from finished semesters cannot be missed any more, so the advice needs this semester alone.
-  const now = academics?.currentSemester ? await optional(getSemesterAttendance(academics.currentSemester).then(unwrap), null) : null;
-  return { overview, academics, documents, meetings, projects, internships, notices, attendance: now?.summary };
+  return { overview, academics, documents, meetings, projects, internships, notices };
 };
 
 const toDo = ({ academics, documents, projects, internships }) => {
@@ -125,11 +122,6 @@ const Home = () => {
 
   if (loading && !data) return <Loading what="your home page" />;
 
-  const thisSemester = Number(data?.attendance?.classesHeld) > 0;
-  const attendance = (thisSemester ? data.attendance : data?.overview?.attendance) ?? {};
-  const attended = Number(attendance.classesAttended) || 0;
-  const held = Number(attendance.classesHeld) || 0;
-  const step = nextStep(attended, held);
   const tasks = data ? toDo(data) : [];
   const states = (data?.documents ?? []).map((item) => reviewOf(item).key).filter((key) => key !== "saved");
   const count = (key) => states.filter((state) => state === key).length;
@@ -142,13 +134,6 @@ const Home = () => {
       {data && (
         <div className="s-grid">
           <MeetingPanel meeting={nextMeetings(data.meetings)[0]} />
-          <Panel tone="sage" className="spread">
-            <h2>Attendance</h2>
-            <div style={{ alignSelf: "center" }}><Ring value={percentOf(attended, held)} text={held ? percentText(percentOf(attended, held)) : "–"} /></div>
-            <Link to="/student/attendance" style={{ textAlign: "center", fontWeight: 500 }}>
-              {!held ? "Add your attendance to see where you stand" : !thisSemester ? `All semesters so far. Add Semester ${semester} to see how many classes you can miss` : step.attend ? `Attend the next ${step.attend} classes to reach 75%` : `You can miss ${step.miss} more ${step.miss === 1 ? "class" : "classes"} and stay above 75%`}
-            </Link>
-          </Panel>
           <div style={{ flex: "1 1 100%" }} className="empty:hidden"><GoogleCalendarReminder /></div>
           <MarksPanel academics={data.academics} cgpa={data.overview?.kpis?.cgpa} />
           <Panel style={{ flexBasis: 380 }}>
