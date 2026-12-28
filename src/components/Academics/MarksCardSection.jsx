@@ -82,7 +82,7 @@ const MarksCardSection = ({ semesterNumber, isCurrent = false, onSaved }) => {
           ) : (
             <>
               <p>Add your Semester {semesterNumber} attendance first. It gives us your subjects and course codes.</p>
-              <Link to="/student/attendance" className="mt-4 inline-block rounded-lg bg-[#0B63F6] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">
+              <Link to={`/student/attendance?semester=${semesterNumber}`} className="mt-4 inline-block rounded-lg bg-[#0B63F6] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">
                 Go to Attendance
               </Link>
             </>

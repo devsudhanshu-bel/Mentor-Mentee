@@ -6,7 +6,7 @@ import BacklogModal from "../components/Academics/BacklogModal";
 import ClearedBacklogModal from "../components/Academics/ClearedBacklogModal";
 import MarksCardSection from "../components/Academics/MarksCardSection";
 import { notifyError } from "../utils/notify";
-import { STUDIES, messageOf, unwrap, useLoad, useStudent } from "./helpers";
+import { messageOf, studiesFor, unwrap, useLoad, useStudent } from "./helpers";
 import { downloadMarksCard } from "./marksCardPdf";
 import { Glide, Loading, PageHead, Panel, Problem, Switch } from "./ui";
 
@@ -24,7 +24,7 @@ const Marks = () => {
   const { data, error, loading, reload } = useLoad(loadMarks);
   const [backlogs, setBacklogs] = useState(null);
 
-  const head = <PageHead title="Studies"><Switch label="Studies" items={STUDIES} /></PageHead>;
+  const head = <PageHead title="Studies"><Switch label="Studies" items={studiesFor(params.get("semester"))} /></PageHead>;
   if (loading && !data) return <>{head}<Loading what="your marks" /></>;
   if (!data) return <>{head}<Problem text={error} onRetry={reload} /></>;
 

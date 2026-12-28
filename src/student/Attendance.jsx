@@ -1,12 +1,12 @@
 import { useCallback, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { clearSemesterSubjects, getSemesterAttendance, saveSemesterAttendance } from "../api/attendance.api";
 import AttendanceEntryModal from "../components/Attendance/AttendanceEntryModal";
 import generateAttendanceReport from "../utils/generateAttendanceReport";
 import { realCode } from "../utils/marksCard";
 import { confirmDialog, notifyError, notifySuccess } from "../utils/notify";
-import { MINIMUM, STUDIES, messageOf, nextStep, percentOf, percentText, useLoad, useStudent } from "./helpers";
+import { MINIMUM, messageOf, nextStep, percentOf, percentText, studiesFor, useLoad, useStudent } from "./helpers";
 import { Bar, Glide, Loading, PageHead, Panel, Problem, Ring, Switch } from "./ui";
 
 const rowOf = (subject, past) => {
@@ -59,7 +59,8 @@ const Result = ({ attended, held }) => (
 
 const Attendance = () => {
   const { student } = useStudent();
-  const [picked, setPicked] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const asked = Number(params.get("semester"));
   const [editing, setEditing] = useState(false);
   const start = Number(String(student?.semester ?? "").match(/\d/)?.[0]) || 1;
 
@@ -71,12 +72,13 @@ const Attendance = () => {
     if (current !== start) now = await read(current);
     // Attendance is added after a semester ends, so the current one shows only if it already has some.
     const running = Number(now?.summary?.classesHeld) > 0;
-    const semester = picked ?? (running ? current : Math.max(1, current - 1));
+    const last = running ? current : Math.max(1, current - 1);
+    const semester = asked >= 1 && asked <= last ? asked : last;
     return { ...(semester === current ? now : await read(semester)), semester, running };
-  }, [picked, start]);
+  }, [asked, start]);
   const { data, error, loading, reload } = useLoad(load);
 
-  const head = <PageHead title="Studies"><Switch label="Studies" items={STUDIES} /></PageHead>;
+  const head = <PageHead title="Studies"><Switch label="Studies" items={studiesFor(params.get("semester"))} /></PageHead>;
   if (loading && !data) return <>{head}<Loading what="your attendance" /></>;
   if (!data) return <>{head}<Problem text={error} onRetry={reload} /></>;
 
@@ -113,7 +115,7 @@ const Attendance = () => {
       <Problem text={error} onRetry={reload} />
       <Glide className="s-chips" role="group" aria-label="Semester" style={{ marginBottom: 18 }}>
         {Array.from({ length: data.running ? current : current - 1 }, (_, index) => index + 1).map((number) => (
-          <button key={number} type="button" className="s-chip" aria-pressed={number === semester} onClick={() => setPicked(number)}>
+          <button key={number} type="button" className="s-chip" aria-pressed={number === semester} onClick={() => setParams({ semester: number }, { replace: true })}>
             <span>Semester {number}{number === current ? ", now" : ""}</span>
           </button>
         ))}

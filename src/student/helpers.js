@@ -7,7 +7,11 @@ import { getFriendlyErrorMessage } from "../utils/errorMessage";
 export const MINIMUM = 75; // attendance needed, in percent
 
 // The two-part switches at the top of Studies and You.
-export const STUDIES = [["Marks", "/student/academics"], ["Attendance", "/student/attendance"]];
+/** Marks and Attendance; the semester that is open stays open when switching. */
+export const studiesFor = (semester) => {
+  const at = semester ? `?semester=${semester}` : "";
+  return [["Marks", `/student/academics${at}`], ["Attendance", `/student/attendance${at}`]];
+};
 export const YOU = [["Profile", "/student/profile"], ["Settings", "/student/settings"]];
 
 /** Switches the student look on while a page is open. */
