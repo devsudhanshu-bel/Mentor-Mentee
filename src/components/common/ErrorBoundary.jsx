@@ -21,22 +21,40 @@ const getDashboardPath = () => {
   }
 };
 
+// After a release, a tab opened before it still asks for page files that no longer
+// exist. Loading the site again fixes that. At most once a minute, so never a loop.
+const RELOADED_AT = "newVersionReload";
+const MISSING_PAGE = /dynamically imported module|importing a module script failed|unable to preload css|valid javascript mime type/i;
+
+const shouldLoadNewVersion = (error) => {
+  try {
+    return MISSING_PAGE.test(error?.message) && Date.now() - Number(sessionStorage.getItem(RELOADED_AT)) > 60_000;
+  } catch {
+    return false;
+  }
+};
+
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false };
+    this.state = { hasError: false, reloading: false };
   }
 
-  static getDerivedStateFromError() {
-    return { hasError: true };
+  static getDerivedStateFromError(error) {
+    return { hasError: true, reloading: shouldLoadNewVersion(error) };
   }
 
   componentDidCatch(error, info) {
     console.error("Unhandled UI error:", error, info?.componentStack);
+    if (this.state.reloading) {
+      sessionStorage.setItem(RELOADED_AT, String(Date.now()));
+      window.location.reload();
+    }
   }
 
   render() {
     if (!this.state.hasError) return this.props.children;
+    if (this.state.reloading) return null;
 
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
