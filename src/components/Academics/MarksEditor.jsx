@@ -3,7 +3,7 @@ import { AlertCircle, CheckCircle2, X } from "lucide-react";
 
 import { saveCiaMarks, saveHonours, saveMarksCard, saveSupplementary } from "../../api/academic.api";
 import { CIA_KEYS, monthLabel } from "../../utils/marksCard";
-import { checkSections, readPage, toRequest, typedSection } from "../../utils/marksDraft";
+import { checkSections, oldLeftovers, readPage, toRequest, typedSection } from "../../utils/marksDraft";
 import { notifyInfo, notifySuccess } from "../../utils/notify";
 import MarksReview from "./MarksReview";
 
@@ -102,7 +102,8 @@ const MarksEditor = ({ semester, onClose, onSaved }) => {
       setError("");
       const requests = sections.map((section) => {
         step = titleOf(section.key);
-        return [section, toRequest(section, sections)];
+        const old = oldLeftovers(section, semester).map((subject) => subject.id);
+        return [section, { ...toRequest(section, sections), ...(old.length ? { removeSubjects: old } : {}) }];
       });
       setSaving(true);
       for (const [section, body] of requests) {
@@ -174,6 +175,11 @@ const MarksEditor = ({ semester, onClose, onSaved }) => {
                 <section key={section.key} aria-label={titleOf(section.key)} className="space-y-3">
                   <h3 className="text-sm font-semibold text-[#0B63F6]">{titleOf(section.key)}</h3>
                   {section.notes.map((note) => <p key={note} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">{note}</p>)}
+                  {oldLeftovers(section, semester).length > 0 && (
+                    <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                      Not on this marks card, so the old marks are removed when you save: <b>{oldLeftovers(section, semester).map((subject) => `${subject.courseName} (${subject.grade})`).join(", ")}</b>. Attendance is kept. Honours or minors subjects go in their own box.
+                    </p>
+                  )}
                   <MarksReview section={section} sections={sections} subjects={subjects} onChange={(next) => setPage(section.key, next)} />
                 </section>
               ))}

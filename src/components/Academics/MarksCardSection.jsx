@@ -49,7 +49,7 @@ const MarksCardSection = ({ semesterNumber, isCurrent = false, onSaved }) => {
             hasMarks && !ciaOnly && <p className="mt-0.5 text-xs text-slate-500">Click a CIA mark to see CIA 1, CIA 2 and CIA 3.</p>
           )}
         </div>
-        {!loading && !error && canAdd && (
+        {!loading && !error && canAdd && !semester?.needsUpdate && (
           <button
             type="button"
             onClick={() => setEditing(true)}
@@ -60,6 +60,19 @@ const MarksCardSection = ({ semesterNumber, isCurrent = false, onSaved }) => {
           </button>
         )}
       </div>
+
+      {semester?.needsUpdate && (
+        <div className="flex flex-col gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p>
+            <b>Update these marks to see your GPA.</b> Your old marks are still here. {canAdd ? "Copy your marks card, paste it, and you are done." : "Add your attendance first, then paste your marks card."}
+          </p>
+          {canAdd ? (
+            <button type="button" onClick={() => setEditing(true)} className="shrink-0 rounded-lg bg-[#0B63F6] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">Update marks</button>
+          ) : (
+            <Link to={`/student/attendance?semester=${semesterNumber}`} className="shrink-0 rounded-lg bg-[#0B63F6] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">Go to Attendance</Link>
+          )}
+        </div>
+      )}
 
       {failed > 0 && (
         <p className="border-b border-red-100 bg-red-50 px-4 py-3 text-xs text-red-700 sm:px-6">

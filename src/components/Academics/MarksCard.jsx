@@ -166,7 +166,7 @@ const MarksCard = ({ semester }) => {
             <tr>
               <td colSpan={8} className={cell}>Result: <span className={failed ? "text-red-600" : "text-emerald-700"}>{result}</span></td>
               <td colSpan={3} className={cell}>Credits Awarded: {credits}</td>
-              <td colSpan={5} className={cell}>Grade Point Average: {semester.sgpa === null || semester.sgpa === undefined ? "-" : Number(semester.sgpa).toFixed(2)}</td>
+              <td colSpan={5} className={cell}>Grade Point Average: {semester.needsUpdate ? "Not updated yet" : semester.sgpa === null || semester.sgpa === undefined ? "-" : Number(semester.sgpa).toFixed(2)}</td>
             </tr>
           </tfoot>
         )}

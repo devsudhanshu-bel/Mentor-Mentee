@@ -37,6 +37,7 @@ const Marks = () => {
   const record = recordOf(selected);
   const withMarks = semesters.filter((item) => recordOf(item.semesterNumber) && item.sgpa).length;
   const cgpa = Number(data.overall?.currentCGPA) || 0;
+  const old = semesters.filter((item) => item.needsUpdate).length;
 
   const download = async () => {
     try {
@@ -57,7 +58,7 @@ const Marks = () => {
           <Glide className="s-sems pills" role="group" aria-label="Semester" style={{ marginTop: 18 }}>
             {Array.from({ length: 8 }, (_, index) => index + 1).map((number) => {
               const sgpa = Number(recordOf(number)?.sgpa) || 0;
-              const text = number > current ? "" : number === current ? "Now" : sgpa ? sgpa.toFixed(2) : recordOf(number) ? "Open" : "Add";
+              const text = number > current ? "" : number === current ? "Now" : sgpa ? sgpa.toFixed(2) : recordOf(number)?.needsUpdate ? "Update" : recordOf(number) ? "Open" : "Add";
               return (
                 <button key={number} type="button" disabled={number > current} aria-pressed={number === selected} aria-label={`Semester ${number}${text ? `, ${text}` : ", not started"}`} onClick={() => setParams({ semester: number }, { replace: true })} className={number > current ? "later" : number === current || recordOf(number) ? "" : "open"}>
                   <b>{number}</b><span>{text}</span>
@@ -72,7 +73,7 @@ const Marks = () => {
             <p style={{ fontWeight: 500 }}>
               {data.activeBacklogs ? `${data.activeBacklogs} backlog${data.activeBacklogs === 1 ? "" : "s"}` : "No backlogs"}
               <br />
-              {withMarks} semester{withMarks === 1 ? "" : "s"} counted
+              {old ? `Update ${old} semester${old === 1 ? "" : "s"} to see it` : `${withMarks} semester${withMarks === 1 ? "" : "s"} counted`}
             </p>
           </div>
           <div className="s-actions" style={{ marginTop: 14 }}>

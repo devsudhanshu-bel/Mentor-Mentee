@@ -244,6 +244,18 @@ textarea.s-input { padding-block: 12px; border-radius: 26px; resize: vertical; }
 .s-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
 .s-dialog > header h2 { font-size: 1.65rem; font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
 .s-round { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--sand); }
+.s-bell { position: relative; }
+.s-bell > span { position: absolute; top: -3px; right: -3px; min-width: 1.5em; padding: 0 0.35em; border-radius: 99px; background: var(--ink); color: var(--cream); font-size: 0.78rem; font-weight: 600; line-height: 1.5em; text-align: center; }
+.s-update { margin-bottom: 12px; padding: 18px 20px; border-radius: 22px; }
+.s-update h3, .s-updates h3 { font-size: 1.1rem; font-weight: 600; line-height: 1.25; }
+.s-update p { margin: 6px 0 14px; }
+.s-updates > li { display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.s-updates > li:last-child { border-bottom: 0; }
+.s-updates > li > div { min-width: 0; }
+.s-updates .dot { flex: none; width: 14px; height: 14px; margin-top: 5px; border-radius: 50%; }
+.s-updates p { margin-top: 4px; }
+.s-updates .s-tag { margin-left: 8px; font-size: 0.8rem; }
+.s-updates .s-link { margin-left: 12px; color: var(--ink); }
 .s-dialog > footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 
 /* ---------- Browser controls in our look ---------- */

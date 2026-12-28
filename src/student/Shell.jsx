@@ -2,8 +2,9 @@
 // It stays mounted while pages change, so these requests run once, not per page.
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Search } from "lucide-react";
+import { Bell, Search } from "lucide-react";
 
+import { getAcademicOverview } from "../api/academic.api";
 import { getDocumentsDashboard } from "../api/document.api";
 import { getPersonalProfile } from "../api/profile.api";
 import studentProjectsApi from "../api/studentProjects.api";
@@ -11,6 +12,7 @@ import authStorage from "../utils/storage";
 import { kindOf, unwrap, useStudentLook } from "./helpers";
 import Pickers from "./Pickers";
 import { Dialog, Face, Glide, Loading, Logos } from "./ui";
+import Updates, { markUpdatesSeen, marksToDo, unseenUpdates } from "./Updates";
 import WhatsNew, { hasSeenNews } from "./WhatsNew";
 import "@fontsource-variable/gabarito";
 import "./student.css";
@@ -98,6 +100,20 @@ const Shell = () => {
   const [newProjects, setNewProjects] = useState(0);
   const [searching, setSearching] = useState(false);
   const [news, setNews] = useState(() => !hasSeenNews());
+  const [marks, setMarks] = useState({ old: [], missing: [] });
+  const [unseen, setUnseen] = useState(unseenUpdates);
+  const [bell, setBell] = useState(false);
+
+  // Again on every page change, so the bell is right as soon as marks are updated.
+  useEffect(() => {
+    getAcademicOverview().then((response) => setMarks(marksToDo(unwrap(response)))).catch(() => {});
+  }, [pathname, bell]);
+  const closeBell = () => {
+    markUpdatesSeen();
+    setUnseen([]);
+    setBell(false);
+  };
+  const waiting = unseen.length + (marks.old.length ? 1 : 0);
 
   const reloadStudent = useCallback(
     () => getPersonalProfile().then((response) => setStudent((old) => ({ ...old, ...(unwrap(response) ?? {}) }))).catch(() => {}),
@@ -147,6 +163,10 @@ const Shell = () => {
         <Glide as="nav" aria-label="Main" className="s-nav">{links}</Glide>
         <button type="button" className="s-btn s-desk" onClick={() => setSearching(true)}>Search</button>
         <button type="button" className="s-round s-phone" aria-label="Search" onClick={() => setSearching(true)}><Search size={20} strokeWidth={2.6} style={{ margin: "auto" }} /></button>
+        <button type="button" className="s-round s-bell" aria-label={waiting ? `Updates, ${waiting} new` : "Updates"} onClick={() => setBell(true)}>
+          <Bell size={20} strokeWidth={2.4} aria-hidden="true" />
+          {waiting > 0 && <span aria-hidden="true">{waiting}</span>}
+        </button>
         <Avatar student={student} />
       </header>
       <main>
@@ -157,7 +177,8 @@ const Shell = () => {
       <Glide as="nav" aria-label="Main, bottom" className="s-tabbar">{links}</Glide>
       <Pickers />
       {searching && <SearchDialog onClose={() => setSearching(false)} />}
-      {news && <WhatsNew onClose={() => setNews(false)} />}
+      {bell && <Updates marks={marks} unseen={unseen} onClose={closeBell} onTour={() => { closeBell(); setNews(true); }} />}
+      {news && <WhatsNew marks={marks} onClose={() => setNews(false)} />}
     </div>
   );
 };

@@ -6,6 +6,7 @@ import {
   BadgeCheck,
   Star,
 } from "lucide-react";
+import { cgpaText } from "../../../../utils/gpa";
 
 const OverviewStats = ({ statistics = {}, student = {} }) => {
   const stats = [
@@ -22,9 +23,7 @@ const OverviewStats = ({ statistics = {}, student = {} }) => {
     {
       title: "CGPA",
       value:
-        student.currentCGPA != null
-          ? Number(student.currentCGPA).toFixed(2)
-          : "—",
+        cgpaText(student),
       subtitle: "Current",
       icon: BarChart3,
       color: "bg-blue-100 text-blue-600",

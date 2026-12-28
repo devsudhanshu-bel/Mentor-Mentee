@@ -2,7 +2,7 @@
 // A section is one pasted page: { key, kind, rows, examMonth, registerNumber, notes }.
 import { parseCiaPage } from "./ciaPaste.js";
 import { parseHonoursPage } from "./honoursPaste.js";
-import { CIA_KEYS, componentsOf, findSubject, hasAttendance, nameKey } from "./marksCard.js";
+import { CIA_KEYS, componentsOf, findSubject, hasAttendance, isAdditional, nameKey } from "./marksCard.js";
 import { parseMarksCard } from "./marksCardPaste.js";
 
 export const FIELDS = ["ciaMaximum", "ciaMinimum", "ciaMarks", "attendanceMaximum", "attendanceMarks", "eseMaximum", "eseMinimum", "eseMarks"];
@@ -179,6 +179,13 @@ export const checkSections = (sections, semester) => {
   if (cia && known * 2 < cia.rows.length) return `Most subjects on the CIA page are not in Semester ${semester.semesterNumber}. Is it from another semester?`;
   return "";
 };
+
+/** Subjects typed in the old form that are not on the new card, often the same subject under a shorter name. */
+export const oldLeftovers = (section, semester) =>
+  section.kind !== "CARD" ? [] : semester.subjects.filter(
+    (subject) => subject.grade && !subject.attempts?.length && !isAdditional(subject) &&
+      !section.rows.some((row) => row.id === subject.id || nameKey(row.name) === nameKey(subject.courseName)),
+  );
 
 /** What is sent to the server for one section. Throws a message for the student. */
 export const toRequest = (section, sections) => {

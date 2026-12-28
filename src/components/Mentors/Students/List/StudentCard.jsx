@@ -5,6 +5,7 @@ import {
   ArrowRight,
   UserRound,
 } from "lucide-react";
+import { cgpaText } from "../../../../utils/gpa";
 
 const StudentCard = ({ student }) => {
   const navigate = useNavigate();
@@ -177,12 +178,7 @@ const StudentCard = ({ student }) => {
           </p>
 
           <p className="mt-1 text-[16px] font-semibold text-slate-800">
-            {student.currentCGPA !== null &&
-            student.currentCGPA !== undefined
-              ? Number(
-                  student.currentCGPA
-                ).toFixed(2)
-              : "—"}
+            {cgpaText(student)}
           </p>
         </div>
 

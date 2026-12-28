@@ -1,4 +1,5 @@
 import React from "react";
+import { cgpaText } from "../../../../utils/gpa";
 
 const isMissing = (value) =>
   value == null ||
@@ -34,10 +35,7 @@ const StudentTableRow = ({ student }) => {
       ? `${student.attendance}%`
       : "—";
 
-  const cgpa =
-    typeof student.currentCGPA === "number"
-      ? student.currentCGPA.toFixed(2)
-      : "—";
+  const cgpa = cgpaText(student);
 
   return (
     <tr className="border-b border-slate-100 transition hover:bg-slate-50">

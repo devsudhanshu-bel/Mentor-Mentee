@@ -1,11 +1,12 @@
-// Three slides that show a student what changed. Opens by itself once per account.
+// A few slides that show a student what changed. Opens by itself once per account.
 import { useRef, useState } from "react";
 
 import authStorage from "../utils/storage";
 import { Dialog, Glide } from "./ui";
+import { semesterList } from "./Updates";
 
 // For the next set of news, change the slides and this name: everyone sees them once more.
-const RELEASE = "redesign-2026";
+const RELEASE = "marks-2026";
 
 const seenKey = () => {
   let id = "";
@@ -60,19 +61,25 @@ const Screenshot = () => (
   </div>
 );
 
-const SLIDES = [
-  {
-    tone: "lilac",
-    picture: <NewLook />,
-    title: "The portal has a new look",
-    text: "Every student page is redesigned, on your laptop and on your phone. Everything you saved is still here.",
-  },
+const Calendar = () => (
+  <svg viewBox="0 0 220 150" width="220" fill="none">
+    <rect x="30" y="22" width="160" height="118" rx="22" fill="var(--cream)" />
+    <path d="M30 44a22 22 0 0 1 22-22h116a22 22 0 0 1 22 22v12H30z" fill="var(--ink)" />
+    <path d="M70 12v22M150 12v22" stroke="var(--ink)" strokeWidth="9" strokeLinecap="round" />
+    <rect x="48" y="72" width="54" height="22" rx="11" fill="var(--lilac)" />
+    <rect x="112" y="102" width="60" height="22" rx="11" fill="var(--coral)" />
+  </svg>
+);
+
+const slidesFor = ({ old, missing }) => [
   {
     tone: "butter",
     picture: <Keys />,
-    title: "Paste your marks, don't type them",
-    text: <>On a laptop, open your marks card in Knowledge Pro and press <b>Ctrl+A</b>, then <b>Ctrl+C</b>. Come back here, click the box and press <b>Ctrl+V</b>. Your subjects, marks and grades fill in.</>,
-    where: "Studies, Marks, Add marks",
+    title: old.length ? "Update your marks, the easy way" : "Paste your marks, don't type them",
+    text: <>On a laptop, open your marks card in Knowledge Pro and press <b>Ctrl+A</b>, then <b>Ctrl+C</b>. Come back here, click the box and press <b>Ctrl+V</b>. Your subjects, marks and grades fill in.{" "}
+      {old.length > 0 && <>Do this for <b>{semesterList(old)}</b>, saved in our old form, to see your GPA again. Your old marks stay until then.</>}
+      {!old.length && missing.length > 0 && <>You still have to add <b>{semesterList(missing)}</b>.</>}</>,
+    where: old.length ? "Studies, Marks, Update marks" : "Studies, Marks, Add marks",
   },
   {
     tone: "sage",
@@ -81,9 +88,23 @@ const SLIDES = [
     text: "Copy your attendance page and paste it. If a page can't be copied, take a screenshot and upload it instead. Check the numbers, then save.",
     where: "Studies, Attendance, Add attendance",
   },
+  {
+    tone: "peach",
+    picture: <Calendar />,
+    title: "Meetings in your Google Calendar",
+    text: "Connect once, and your mentor meetings are added to your calendar with reminders. Any Google account works.",
+    where: "your profile picture, Settings, Google Calendar",
+  },
+  {
+    tone: "lilac",
+    picture: <NewLook />,
+    title: "The portal has a new look",
+    text: "Every student page is redesigned, on your laptop and on your phone. Everything you saved is still here.",
+  },
 ];
 
-const WhatsNew = ({ onClose }) => {
+const WhatsNew = ({ marks, onClose }) => {
+  const SLIDES = slidesFor(marks);
   const track = useRef(null);
   const [now, setNow] = useState(0);
   const last = now === SLIDES.length - 1;

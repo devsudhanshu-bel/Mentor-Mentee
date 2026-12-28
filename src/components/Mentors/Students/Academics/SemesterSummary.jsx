@@ -88,12 +88,12 @@ const SemesterSummary = ({ semesterData = null }) => {
         <p className="text-xs text-slate-500">SGPA</p>
 
         <p className="mt-1 text-2xl font-bold text-blue-600">
-          {summary.sgpa == null
+          {semesterData?.needsUpdate ? "Not updated yet" : summary.sgpa == null
             ? "—"
             : Number(summary.sgpa).toFixed(2)}
-          <span className="ml-1 text-sm font-normal text-slate-400">
+          {!semesterData?.needsUpdate && <span className="ml-1 text-sm font-normal text-slate-400">
             / 4
-          </span>
+          </span>}
         </p>
       </div>
 

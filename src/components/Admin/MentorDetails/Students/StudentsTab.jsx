@@ -16,6 +16,7 @@ import {
 import StudentHierarchy from "./StudentHierarchy";
 import StudentFilters from "./StudentFilters";
 import StudentTable from "./StudentTable";
+import { cgpaText } from "../../../../utils/gpa";
 
 // ==========================================================
 // HELPERS
@@ -552,7 +553,7 @@ const StudentsTab = () => {
           isMissingValue(student.attendance ?? student.overallAttendance)
             ? "N/A"
             : `${student.attendance ?? student.overallAttendance}%`,
-          formatPDFValue(student.currentCGPA),
+          cgpaText(student, "N/A"),
         ]);
 
         autoTable(pdf, {

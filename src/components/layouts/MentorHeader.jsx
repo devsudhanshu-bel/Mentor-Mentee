@@ -20,6 +20,7 @@ import api from "../../api/axios";
 
 import authStorage from "../../utils/storage";
 import { logout } from "../../api/auth.api";
+import MentorUpdates from "../Mentors/MentorUpdates";
 
 // Every mentor page renders its own header, so cache header requests
 // across mounts (60 s, per logged-in user) instead of refetching on
@@ -718,6 +719,7 @@ const MentorHeader = () => {
           )}
         </div>
       </div>
+      <MentorUpdates />
       <img
         src={logo}
         alt="CHRIST University"

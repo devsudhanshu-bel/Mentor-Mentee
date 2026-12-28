@@ -11,6 +11,7 @@ import AnnouncementDialog from "../components/Announcements/AnnouncementDialog";
 import GoogleCalendarReminder from "../components/Dashboard/GoogleCalendarReminder";
 import internshipService from "../services/internshipService";
 import { dateText, internshipDocuments, isLate, listOf, mentorOf, nextMeetings, placeOf, reviewOf, statusOf, timeText, unwrap, useLoad, useStudent } from "./helpers";
+import { semesterList } from "./Updates";
 import { Bar, Glide, Loading, PageHead, Panel, Problem, SpeechBubbles } from "./ui";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -45,6 +46,8 @@ const toDo = ({ academics, documents, projects, internships }) => {
     if (statusOf(project) !== "COMPLETED" && !project.submittedAt) items.push({ what: project.title, why: project.deadline ? `Project, ${isLate(project) ? "was due" : "due"} ${dateText(project.deadline)}` : "Project from your mentor", go: "Open", to: `/student/projects?open=${project.id}` });
   }
   const current = Number(academics?.currentSemester) || 0;
+  const old = (academics?.semesters ?? []).filter((semester) => semester.needsUpdate).map((semester) => semester.semesterNumber);
+  if (old.length) items.push({ what: `${semesterList(old)} marks`, why: "Update them to see your GPA", go: "Update", to: `/student/academics?semester=${old[0]}` });
   for (const semester of academics?.semesters ?? []) {
     if (semester.semesterNumber < current && !semester.hasRecord) items.push({ what: `Semester ${semester.semesterNumber} marks`, why: "No record yet", go: "Add", to: `/student/academics?semester=${semester.semesterNumber}` });
   }
@@ -85,7 +88,8 @@ const MarksPanel = ({ academics, cgpa }) => {
   const latest = semesters.filter((item) => item.sgpa).at(-1)?.semesterNumber ?? current;
   const selected = picked ?? latest;
   const sgpa = Number(semesters.find((item) => item.semesterNumber === selected)?.sgpa) || 0;
-  const note = sgpa ? `SGPA ${sgpa.toFixed(2)}${sgpa === best && semesters.filter((item) => item.sgpa).length > 1 ? ", your best yet" : ""}` : selected === current ? "In progress now" : "Marks not added yet";
+  const isOld = (number) => Boolean(semesters.find((item) => item.semesterNumber === number)?.needsUpdate);
+  const note = isOld(selected) ? "Update your marks to see the SGPA" : sgpa ? `SGPA ${sgpa.toFixed(2)}${sgpa === best && semesters.filter((item) => item.sgpa).length > 1 ? ", your best yet" : ""}` : selected === current ? "In progress now" : "Marks not added yet";
 
   return (
     <Panel tone="butter" style={{ flexBasis: 380 }}>
@@ -99,7 +103,7 @@ const MarksPanel = ({ academics, cgpa }) => {
           const later = number > current;
           return (
             <button key={number} type="button" disabled={later} aria-pressed={selected === number} aria-label={`Semester ${number}`} onClick={() => setPicked(number)} className={later ? "later" : value ? "" : "open"} style={{ height: 186 }}>
-              <span>{value ? value.toFixed(1) : later ? "" : number === current ? "Now" : "Add"}</span>
+              <span>{value ? value.toFixed(1) : later ? "" : number === current ? "Now" : isOld(number) ? "Old" : "Add"}</span>
               <i style={{ height: value ? Math.min(1, value / 4) * 140 : later ? 16 : 44 }} />
               <span>{number}</span>
             </button>
