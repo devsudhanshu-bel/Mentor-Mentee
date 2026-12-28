@@ -211,7 +211,8 @@ const readCard = async (worker, { canvas, context }, card, unit) => {
 
   // The numbers sit just below the headings.
   const top = Math.round(card.y + unit * 1.4);
-  const width = Math.round(Math.min(unit * 25, canvas.width - start));
+  // Wide enough for the whole percentage; the arrow after it is a fifth part, which is dropped.
+  const width = Math.round(Math.min(unit * 32, canvas.width - start));
   const height = Math.round(Math.min(unit * 3, canvas.height - top));
   if (height < unit * 2.4) return null; // the card is cut off at the bottom
 
