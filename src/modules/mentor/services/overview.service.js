@@ -1,5 +1,6 @@
 import prisma from "../../../config/prisma.hod.js";
 import ApiError from "../../../utils/ApiError.js";
+import { hideOldGpa, hideOldSgpa } from "../../../utils/oldMarks.js";
 
 // ==========================================================
 // GET ACTIVE MENTOR
@@ -69,6 +70,7 @@ const getAssignedStudent = async (userAccountId, studentId) => {
   if (!student) {
     throw new ApiError(404, "Student not found");
   }
+  await hideOldGpa([student]);
 
   const assignment = await prisma.mentor_assignments.findFirst({
     where: {
@@ -254,7 +256,7 @@ const getStudentOverview = async (userAccountId, studentId) => {
   // FORMAT ACADEMIC PROGRESS
   // ========================================================
 
-  const academicProgress = academicSemesters.map((semester) => ({
+  const academicProgress = academicSemesters.map((semester) => hideOldSgpa(student, semester)).map((semester) => ({
     id: semester.id,
     semesterNumber: semester.semesterNumber,
     academicYearId: semester.academicYearId,

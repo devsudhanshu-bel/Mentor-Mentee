@@ -1,5 +1,6 @@
 
 import hodPrisma from "../../../../config/prisma.hod.js";
+import { needsUpdate } from "../../../../utils/grading.util.js";
 
 const parseSemester = (value) => {
   const text = String(value ?? "").trim().toUpperCase();
@@ -114,6 +115,9 @@ class DashboardService {
                 classesHeld: true,
                 classesAttended: true,
                 attendance: true,
+                grade: true,
+                courseCategory: true,
+                attempts: { select: { id: true } },
               },
             },
           },
@@ -145,6 +149,10 @@ class DashboardService {
       ]);
 
     const attendance = calculateAttendance(semesters);
+
+    // No GPA until the marks saved in the old form are updated.
+    const isOld = (semester) => semester.semesterNumber < currentSemester && needsUpdate(semester);
+    if (semesters.some(isOld)) student.currentCGPA = null;
 
     // Use the existing stored percentage when subject counts
     // are unavailable, matching the existing attendance service.
@@ -183,7 +191,7 @@ class DashboardService {
       sgpaTrend: semesters
         .filter(
           (semester) =>
-            semester.sgpa !== null && semester.sgpa !== undefined,
+            semester.sgpa !== null && semester.sgpa !== undefined && !isOld(semester),
         )
         .map((semester) => ({
           semesterNumber: semester.semesterNumber,

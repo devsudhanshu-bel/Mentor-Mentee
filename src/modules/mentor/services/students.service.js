@@ -1,5 +1,6 @@
 import prisma from "../../../config/prisma.hod.js";
 import ApiError from "../../../utils/ApiError.js";
+import { hideOldGpa } from "../../../utils/oldMarks.js";
 
 class StudentsService {
   /* ==========================================================
@@ -69,6 +70,7 @@ class StudentsService {
        3. FORMAT STUDENT DATA
     ======================================================== */
 
+    await hideOldGpa(assignments.map((assignment) => assignment.students).filter(Boolean));
     const students = assignments.map((assignment) => ({
       assignmentId: assignment.id,
 
@@ -83,6 +85,8 @@ class StudentsService {
       semester: assignment.students?.semester || null,
 
       currentCGPA: assignment.students?.currentCGPA ?? null,
+
+      oldSemesters: assignment.students?.oldSemesters ?? [],
 
       profileImage: assignment.students?.profileImage || null,
 

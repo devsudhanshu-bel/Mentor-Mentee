@@ -736,7 +736,7 @@ class StudentReportController {
       [
         ["Email", student.email],
         ["Phone", student.phone],
-        ["Academic Standing", student.academicStanding],
+        ["Academic Standing", student.oldSemesters.length ? "Not updated yet" : student.academicStanding],
         ["Academic Setup", student.academicSetupCompleted],
       ],
       M.left + half + 16,
@@ -760,7 +760,7 @@ class StudentReportController {
     const cardWidth = (CW - gap * 3) / 4;
     const cardY = doc.y;
 
-    metricCard(M.left, cardY, cardWidth, "CURRENT CGPA", fmtNumber(student.currentCGPA));
+    metricCard(M.left, cardY, cardWidth, "CURRENT CGPA", student.oldSemesters.length ? "Not updated yet" : fmtNumber(student.currentCGPA));
     metricCard(M.left + cardWidth + gap, cardY, cardWidth, "TOTAL CREDITS", fmtNumber(student.totalCredits, 0));
     metricCard(
       M.left + (cardWidth + gap) * 2,
@@ -792,7 +792,7 @@ class StudentReportController {
           { label: "SEM", key: "semesterNumber", weight: 0.55 },
           { label: "STATUS", value: (r) => titleCase(r.status), weight: 1.15 },
           { label: "ENTRY", value: (r) => titleCase(r.entryStatus), weight: 1.15 },
-          { label: "SGPA", value: (r) => fmtNumber(r.sgpa), weight: 0.7 },
+          { label: "SGPA", value: (r) => (r.needsUpdate ? "Not updated yet" : fmtNumber(r.sgpa)), weight: 0.7 },
           { label: "CREDITS", key: "totalCredits", weight: 0.8 },
           { label: "EARNED", key: "creditsEarned", weight: 0.8 },
           { label: "BACKLOGS", key: "backlogs", weight: 0.8 },

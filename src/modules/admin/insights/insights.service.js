@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import prisma from "../../../config/prisma.hod.js";
 import ApiError from "../../../utils/ApiError.js";
+import { hideOldGpa, hideOldSgpa } from "../../../utils/oldMarks.js";
 import {
   ATTENTION_RULES,
   getAttentionReasons,
@@ -288,6 +289,7 @@ class InsightsService {
       }),
     ]);
 
+    await hideOldGpa(students);
     const lastContact = new Map(lastMeetings.map((row) => [row.studentId, row._max.startAt]));
     for (const row of lastSessions) {
       const known = lastContact.get(row.studentId);
@@ -301,6 +303,7 @@ class InsightsService {
 
     for (const student of students) {
       const assignment = student.mentor_assignments[0];
+      student.academicSemesters = student.academicSemesters.map((semester) => hideOldSgpa(student, semester));
       if (student.overallAttendance === null) missingAttendance += 1;
       if (!student.academicSemesters.some((semester) => semester.sgpa > 0)) missingSgpa += 1;
 

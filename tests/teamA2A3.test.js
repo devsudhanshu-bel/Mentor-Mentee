@@ -62,6 +62,7 @@ function createDocumentStore({
     deleteCalled: false,
   };
 
+  stubMethod(prisma.academic_semesters, "findMany", async () => []); // no old marks
   stubMethod(prisma.students, "findUnique", async ({ where }) =>
     state.students.find((s) => matchesWhere(s, where)) || null,
   );

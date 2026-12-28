@@ -6,6 +6,7 @@ import test, { beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
 const { default: db } = await import("../src/config/prisma.hod.js");
+const { needsUpdate } = await import("../src/utils/grading.util.js");
 const { bestAttempt, saveCia, saveHonours, saveMarksCard, saveSupplementary } = await import(
   "../src/modules/Mentee/academics/services/marksCard.service.js"
 );
@@ -312,4 +313,33 @@ test("old 10-point grade points no longer distort the CGPA", async () => {
   t.academic_subjects.push({ id: "old", academicSemesterId: "sem2", courseCode: "X1", courseName: "Old", credits: 22, classesHeld: 0, grade: "O", gradePoint: 10 });
   await saveMarksCard("user", 1, regular());
   assert.equal(t.students[0].currentCGPA, 2.35); // (15.2 + 88) / 44
+});
+
+test("a new card replaces old marks, also those under another name, and keeps attendance", async () => {
+  const old = (id, courseName, extra = {}) => t.academic_subjects.push({ id, academicSemesterId: "sem1", courseCode: `X${id}`, courseName, credits: 4, classesHeld: 0, grade: "O", gradePoint: 10, ...extra });
+  Object.assign(t.academic_subjects.find((row) => row.id === "PHY101"), { grade: "O", gradePoint: 10 });
+  old("maths", "Maths");
+  old("lab", "Physics Lab", { classesHeld: 20, classesAttended: 18 });
+  old("honours", "Cyber Security", { courseCategory: "Additional Credit Courses: X" });
+  t.academic_backlogs.push({ id: "b", studentId: "st", semesterNumber: 1, subjectCode: "Xmaths", subjectName: "Maths", status: "ACTIVE" });
+  assert.equal(needsUpdate({ subjects: t.academic_subjects.map((row) => ({ ...row, attempts: [] })) }), true);
+
+  await saveMarksCard("user", 1, { ...regular(), removeSubjects: ["maths", "lab", "honours", "PHY101", "someone-elses"] });
+  const names = t.academic_subjects.map((row) => row.id);
+  assert.equal(names.includes("maths"), false);
+  assert.equal(t.academic_backlogs.some((row) => row.id === "b"), false);
+  assert.deepEqual([names.includes("honours"), names.includes("PHY101")], [true, true]);
+  const lab = t.academic_subjects.find((row) => row.id === "lab");
+  assert.deepEqual([lab.grade, lab.gradePoint, lab.classesAttended], [null, null, 18]);
+  assert.equal(needsUpdate(await tx.academic_semesters.findUnique({ where: { id: "sem1" } })), false);
+  const gpa = t.academic_semesters[0].sgpa;
+  await saveMarksCard("user", 1, regular());
+  assert.equal(t.academic_semesters[0].sgpa, gpa); // nothing old is counted any more
+});
+
+test("without the student's consent no old subject is removed", async () => {
+  t.academic_subjects.push({ id: "maths", academicSemesterId: "sem1", courseCode: "XM", courseName: "Maths", credits: 4, classesHeld: 0, grade: "O", gradePoint: 10 });
+  await saveMarksCard("user", 1, regular());
+  assert.equal(t.academic_subjects.some((row) => row.id === "maths"), true);
+  assert.equal(needsUpdate(await tx.academic_semesters.findUnique({ where: { id: "sem1" } })), true);
 });

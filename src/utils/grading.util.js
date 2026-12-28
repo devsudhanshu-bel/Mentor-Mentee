@@ -33,6 +33,12 @@ export const ADDITIONAL = "Additional Credit Courses";
 
 export const isAdditional = (subject) => /additional\s+credit/i.test(subject.courseCategory ?? "");
 
+/** Typed in the form used before December 2026: a marks card always saves the exam result as an attempt. */
+export const isOldMark = (subject) => Boolean(subject.grade) && !isAdditional(subject) && !subject.attempts?.length;
+
+/** The student has to paste this semester's marks card again before its GPA is shown. */
+export const needsUpdate = (semester) => (semester?.subjects ?? []).some(isOldMark);
+
 /** Additional credit courses count towards credits but not towards GPA. */
 export const countsTowardsGpa = (subject) =>
   !isAdditional(subject) && Number.isFinite(gradePointOf(subject) ?? NaN);

@@ -1,5 +1,6 @@
 import prisma from "../../../config/prisma.hod.js";
 import ApiError from "../../../utils/ApiError.js";
+import { hideOldGpa, hideOldSgpa } from "../../../utils/oldMarks.js";
 
 class StudentReportService {
   async getStudentReport(mentorUserId, studentId, role = "MENTOR") {
@@ -128,6 +129,7 @@ class StudentReportService {
     if (!student) {
       throw new ApiError(404, "Student not found");
     }
+    await hideOldGpa([student]);
 
     const internships = await prisma.student_internships.findMany({
       where: { studentId: authorizedStudentId },
@@ -191,7 +193,7 @@ class StudentReportService {
       generatedAt: new Date(),
       mentor,
       student,
-      semesters: student.academicSemesters,
+      semesters: student.academicSemesters.map((semester) => hideOldSgpa(student, semester)),
       internships,
       meetings,
     };

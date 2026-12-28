@@ -1,4 +1,5 @@
 import hodPrisma from "../../../config/prisma.hod.js";
+import { hideOldGpa } from "../../../utils/oldMarks.js";
 
 const MIN_SEMESTER = 1;
 const MAX_SEMESTER = 8;
@@ -222,6 +223,7 @@ const getStudentSemesterAttendance = async ({
   if (!student) {
     throw httpError("Student profile not found.", 404);
   }
+  await hideOldGpa([student]);
 
   // Fetch semester and subjects.
   const academicSemester =

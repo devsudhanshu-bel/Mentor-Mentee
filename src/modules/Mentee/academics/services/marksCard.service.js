@@ -3,7 +3,7 @@
 import crypto from "crypto";
 import hodPrisma from "../../../../config/prisma.hod.js";
 import ApiError from "../../../../utils/ApiError.js";
-import { ADDITIONAL, GRADE_POINTS, MARKS_CARD_SUBJECTS, isAdditional } from "../../../../utils/grading.util.js";
+import { ADDITIONAL, GRADE_POINTS, MARKS_CARD_SUBJECTS, isAdditional, isOldMark } from "../../../../utils/grading.util.js";
 import {
   assertAcademicSemesterEditable,
   getCurrentSemesterNumber,
@@ -397,6 +397,24 @@ const saveResult = async (tx, semesterId, subject, match) => {
   return { row, result };
 };
 
+/**
+ * Subjects typed in the old form under another name than the card uses would
+ * count twice. The student sees them before saving; attendance is kept.
+ */
+const removeOldSubjects = async (tx, { studentId, semesterNumber, ids, saved, pairs }) => {
+  const kept = new Set(pairs.map(({ match }) => match?.id));
+  const old = saved.filter((subject) => ids.has(subject.id) && isOldMark(subject) && !kept.has(subject.id));
+  for (const subject of old) {
+    await tx.academic_backlogs.deleteMany({ where: { studentId, semesterNumber, subjectCode: subject.courseCode, subjectName: subject.courseName } });
+    if (subject.classesHeld > 0) {
+      await tx.academic_subjects.update({
+        where: { id: subject.id },
+        data: { grade: null, gradePoint: null, totalMarksObtained: null, maximumMarks: null, cia1: null, mse: null, cia3: null, ese: null, updatedAt: new Date() },
+      });
+    } else await tx.academic_subjects.delete({ where: { id: subject.id } });
+  }
+};
+
 /* ----------------------------------------------------------
    SAVE
 ---------------------------------------------------------- */
@@ -417,6 +435,9 @@ export const saveMarksCard = async (userId, semester, body) => {
     for (const { subject, match } of pairs) {
       const { row, result } = await saveResult(tx, saved.id, subject, match);
       if (result) await syncBacklog(tx, { studentId: student.id, semesterNumber, subject: row, ...result });
+    }
+    if (Array.isArray(body?.removeSubjects)) {
+      await removeOldSubjects(tx, { studentId: student.id, semesterNumber, ids: new Set(body.removeSubjects), saved: saved.subjects, pairs });
     }
 
     await refreshTotals(tx, student.id, saved.id);

@@ -1,4 +1,5 @@
 import prisma from "../../../config/prisma.hod.js";
+import { hideOldGpa } from "../../../utils/oldMarks.js";
 
 const COMPLETED_MEETING_STATUSES = new Set([
   "COMPLETED",
@@ -270,6 +271,8 @@ export const getMentorAssignedStudentsByMentorId = async (
     },
   });
 
+  await hideOldGpa(assignments.map((assignment) => assignment.students).filter(Boolean));
+
   // Avoid duplicate students across academic terms.
   const uniqueStudents = new Map();
 
@@ -296,6 +299,7 @@ export const getMentorAssignedStudentsByMentorId = async (
       overallAttendance: student.overallAttendance,
 
       currentCGPA: student.currentCGPA,
+      oldSemesters: student.oldSemesters,
 
       status:
         student.status === "ACTIVE"

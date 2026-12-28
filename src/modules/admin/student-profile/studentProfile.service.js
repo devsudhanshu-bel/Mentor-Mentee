@@ -5,6 +5,7 @@ import {
   nextDocumentUpdatedAt,
 } from "../../../utils/documentRevision.js";
 import { MARKS_CARD_SUBJECTS } from "../../../utils/grading.util.js";
+import { hideOldGpa, hideOldSgpa } from "../../../utils/oldMarks.js";
 
 const CATEGORY_BY_RESOURCE = {
   research: "RESEARCH",
@@ -208,6 +209,7 @@ const getStudent = async (studentId) => {
   if (!student) {
     throw fail("Student not found.", 404);
   }
+  await hideOldGpa([student]);
 
   const assignment = await prisma.mentor_assignments.findFirst({
     where: {
@@ -823,10 +825,11 @@ const getAcademics = async (studentId) => {
     data: {
       student,
       mentor: student.mentor,
-      semesters: records,
+      semesters: records.map((record) => hideOldSgpa(student, record)),
       backlogs,
       overall: {
         currentCGPA: student.currentCGPA,
+        oldSemesters: student.oldSemesters,
         totalCredits: student.totalCredits,
         overallAttendance: student.overallAttendance,
         academicStanding: student.academicStanding,
@@ -843,7 +846,7 @@ const getAcademicSemester = async (
   studentId,
   semesterValue
 ) => {
-  await ensureStudent(studentId);
+  const owner = await ensureStudent(studentId);
 
   const semesterNumber = Number(semesterValue);
 
@@ -895,7 +898,7 @@ const getAcademicSemester = async (
     };
   }
 
-  return record;
+  return hideOldSgpa(owner, record);
 };
 
 /* ==========================================================

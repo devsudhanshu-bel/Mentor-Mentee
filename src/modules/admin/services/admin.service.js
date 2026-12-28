@@ -4,6 +4,7 @@ import hodPrisma from "../../../config/prisma.hod.js";
 
 import { assertValidNewPassword, hashPassword } from "../../../utils/hash.js";
 import ApiError from "../../../utils/ApiError.js";
+import { hideOldGpa } from "../../../utils/oldMarks.js";
 
 class AdminService {
   // ==========================================================
@@ -619,6 +620,7 @@ class AdminService {
     }
 
     const assignments = mentor.mentor_assignments || [];
+    await hideOldGpa(assignments.map((assignment) => assignment.students).filter(Boolean));
 
     const students = assignments
       .filter((assignment) => assignment.students)
@@ -649,6 +651,8 @@ class AdminService {
           section: student.section || "—",
 
           currentCGPA: student.currentCGPA,
+
+          oldSemesters: student.oldSemesters,
 
           attendance: student.overallAttendance,
 
@@ -822,6 +826,8 @@ class AdminService {
       },
     });
 
+    await hideOldGpa(students);
+
     return {
       total: students.length,
       students: students.map((student) => {
@@ -841,7 +847,7 @@ class AdminService {
           email: student.email, phone: student.phone, status: student.status,
           profileImage: student.profileImage, programme: student.programme,
           semester: enrollment?.semesterNumber ?? student.semester,
-          currentCGPA: student.currentCGPA, overallAttendance: student.overallAttendance,
+          currentCGPA: student.currentCGPA, oldSemesters: student.oldSemesters, overallAttendance: student.overallAttendance,
           mentor: current?.teachers ? {
             id: current.teachers.id, fullName: current.teachers.fullName,
             employeeCode: current.teachers.employeeCode, email: current.teachers.email,

@@ -6,7 +6,7 @@ import {
   assertAcademicSemesterEditable,
   validateSubjectCredits,
 } from "../../../../utils/academicValidation.js";
-import { MARKS_CARD_SUBJECTS, MAX_GRADE_POINT, countsTowardsGpa, gradePointOf, isAdditional } from "../../../../utils/grading.util.js";
+import { MARKS_CARD_SUBJECTS, MAX_GRADE_POINT, countsTowardsGpa, gradePointOf, isAdditional, needsUpdate } from "../../../../utils/grading.util.js";
 
 // ==========================================================
 // CONSTANTS
@@ -405,14 +405,17 @@ class AcademicService {
 
       include: {
         subjects: {
-          orderBy: {
-            courseCode: "asc",
-          },
+          select: { grade: true, courseCategory: true, attempts: { select: { id: true } } },
         },
       },
     });
 
     const currentSemester = getCurrentSemesterNumber(student.semester);
+
+    // Old marks can hold wrong grade points, so no GPA is shown until they are updated.
+    // The current semester has no marks card yet, so it never counts.
+    const isOld = (record) => Boolean(record) && record.semesterNumber < currentSemester && needsUpdate(record);
+    const mustUpdate = records.some(isOld);
 
     const recordMap = new Map(
       records.map((record) => [record.semesterNumber, record]),
@@ -442,7 +445,9 @@ class AcademicService {
 
           hasRecord: Boolean(record),
 
-          sgpa: record?.sgpa ?? null,
+          needsUpdate: isOld(record),
+
+          sgpa: isOld(record) ? null : record?.sgpa ?? null,
 
           totalCredits: record?.totalCredits ?? 0,
 
@@ -480,13 +485,13 @@ class AcademicService {
       semesters,
 
       overall: {
-        currentCGPA: student.currentCGPA,
+        currentCGPA: mustUpdate ? null : student.currentCGPA,
 
         totalCredits: student.totalCredits,
 
         overallAttendance: student.overallAttendance,
 
-        academicStanding: student.academicStanding,
+        academicStanding: mustUpdate ? null : student.academicStanding,
       },
     };
   }
@@ -528,6 +533,8 @@ class AcademicService {
     if (number > currentSemester) {
       throw new ApiError(403, "This semester is currently locked");
     }
+
+    if (record && number < currentSemester && needsUpdate(record)) return { ...record, sgpa: null, needsUpdate: true };
 
     return (
       record || {

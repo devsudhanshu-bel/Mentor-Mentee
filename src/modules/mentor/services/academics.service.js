@@ -2,6 +2,7 @@
 import prisma from "../../../config/prisma.hod.js";
 import ApiError from "../../../utils/ApiError.js";
 import { MARKS_CARD_SUBJECTS } from "../../../utils/grading.util.js";
+import { hideOldGpa, hideOldSgpa } from "../../../utils/oldMarks.js";
 
 const ROMAN_TO_NUMBER = {
   I: 1,
@@ -125,6 +126,7 @@ class MentorAcademicsService {
       throw new ApiError(404, "Student profile not found");
     }
 
+    await hideOldGpa([student]);
     return student;
   }
 
@@ -188,7 +190,8 @@ class MentorAcademicsService {
           semesterNumber,
           status,
           hasRecord: Boolean(record),
-          sgpa: record?.sgpa ?? null,
+          sgpa: hideOldSgpa(student, record)?.sgpa ?? null,
+          needsUpdate: student.oldSemesters.includes(semesterNumber),
           totalCredits: record?.totalCredits ?? 0,
           creditsEarned: record?.creditsEarned ?? 0,
           backlogs: record?.backlogs ?? 0,
@@ -247,6 +250,7 @@ class MentorAcademicsService {
 
       overall: {
         currentCGPA: student.currentCGPA,
+        oldSemesters: student.oldSemesters,
         totalCredits: student.totalCredits,
         overallAttendance: student.overallAttendance,
         academicStanding: student.academicStanding,
@@ -310,7 +314,7 @@ class MentorAcademicsService {
       };
     }
 
-    return record;
+    return hideOldSgpa(student, record);
   }
 
   /* ========================================================

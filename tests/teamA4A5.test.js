@@ -215,6 +215,7 @@ function createInternshipStore({ internships = [], docs = [] } = {}) {
   });
 
   const g = makeClient();
+  stubMethod(prisma.academic_semesters, "findMany", async () => []); // no old marks
   stubMethod(prisma.students, "findUnique", g.students.findUnique);
   stubMethod(prisma.teachers, "findUnique", g.teachers.findUnique);
   stubMethod(prisma.mentor_assignments, "findFirst", g.mentor_assignments.findFirst);
