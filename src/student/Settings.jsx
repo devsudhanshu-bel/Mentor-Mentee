@@ -79,7 +79,7 @@ const Password = () => {
 };
 
 const Settings = () => {
-  const { student } = useStudent();
+  const { student, showNews } = useStudent();
   const { data: calendar } = useLoad(getGoogleCalendarStatus);
   const navigate = useNavigate();
   const signOut = async () => {
@@ -99,7 +99,10 @@ const Settings = () => {
         <Password />
         <Panel tone="lilac" className="spread">
           <div><h2>Need help?</h2><p style={{ marginTop: 10 }}>Your mentor can help with marks, attendance and documents. For login problems, contact the department office.</p></div>
-          <Link className="s-ghost" style={{ alignSelf: "flex-start" }} to="/student/mentor-meetings">Message my mentor</Link>
+          <div className="s-actions">
+            <Link className="s-ghost" to="/student/mentor-meetings">Message my mentor</Link>
+            <button type="button" className="s-ghost" onClick={showNews}>What's new</button>
+          </div>
         </Panel>
         <div className="s-row" style={{ flex: "1 1 100%", padding: "6px 4px 0" }}>
           <span className="s-muted" style={{ overflowWrap: "anywhere" }}>Signed in{student?.username || student?.email ? ` as ${student.username || student.email}` : ""}</span>

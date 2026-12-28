@@ -11,6 +11,7 @@ import authStorage from "../utils/storage";
 import { kindOf, unwrap, useStudentLook } from "./helpers";
 import Pickers from "./Pickers";
 import { Dialog, Face, Glide, Loading, Logos } from "./ui";
+import WhatsNew, { hasSeenNews } from "./WhatsNew";
 import "@fontsource-variable/gabarito";
 import "./student.css";
 
@@ -96,6 +97,7 @@ const Shell = () => {
   const [student, setStudent] = useState(storedUser);
   const [newProjects, setNewProjects] = useState(0);
   const [searching, setSearching] = useState(false);
+  const [news, setNews] = useState(() => !hasSeenNews());
 
   const reloadStudent = useCallback(
     () => getPersonalProfile().then((response) => setStudent((old) => ({ ...old, ...(unwrap(response) ?? {}) }))).catch(() => {}),
@@ -129,7 +131,7 @@ const Shell = () => {
     }, 1500);
     return () => window.clearTimeout(timer);
   }, []);
-  const context = useMemo(() => ({ student, reloadStudent }), [student, reloadStudent]);
+  const context = useMemo(() => ({ student, reloadStudent, showNews: () => setNews(true) }), [student, reloadStudent]);
 
   const links = MENU.map(([name, to, also = []]) => (
     <NavLink key={to} to={to} className={({ isActive }) => (isActive || also.some((path) => pathname.startsWith(path)) ? "active" : "")}>
@@ -155,6 +157,7 @@ const Shell = () => {
       <Glide as="nav" aria-label="Main, bottom" className="s-tabbar">{links}</Glide>
       <Pickers />
       {searching && <SearchDialog onClose={() => setSearching(false)} />}
+      {news && <WhatsNew onClose={() => setNews(false)} />}
     </div>
   );
 };
