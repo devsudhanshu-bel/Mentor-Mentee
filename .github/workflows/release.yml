@@ -1,0 +1,64 @@
+name: Release to live
+
+# Releases the version running on test.adse-mentoring.com to adse-mentoring.com.
+# Start it by hand after testing. It waits for approval before touching the live site.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: read
+
+concurrency:
+  group: release-to-live
+
+jobs:
+  candidate:
+    name: Find the tested version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      frontend: ${{ steps.pick.outputs.frontend }}
+      backend: ${{ steps.pick.outputs.backend }}
+    steps:
+      - id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for part in frontend backend; do
+            commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/vps-$part-latest")
+            sha=$(jq -r .sha <<< "$commit")
+            result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?per_page=100" \
+              --jq '[.check_runs[] | select(.name == "Update the test site") | .conclusion] | first')
+            if [ "$result" != success ]; then
+              echo "::error::The newest $part version has not finished its checks and test site update."
+              exit 1
+            fi
+            echo "$part=$sha" >> "$GITHUB_OUTPUT"
+            echo "- **$part** \`${sha:0:12}\`: $(jq -r '.commit.message | split("\n")[0]' <<< "$commit")" >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo "Approve only after testing this version on https://test.adse-mentoring.com" >> "$GITHUB_STEP_SUMMARY"
+
+  release:
+    name: Release to the live site
+    needs: candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Waits here for approval. The key below is only available after that.
+    environment:
+      name: production
+      url: https://adse-mentoring.com
+    steps:
+      - name: Ask the server to release the tested version
+        env:
+          KEY: ${{ secrets.LIVE_DEPLOY_KEY }}
+          FRONTEND: ${{ needs.candidate.outputs.frontend }}
+          BACKEND: ${{ needs.candidate.outputs.backend }}
+        run: |
+          umask 077
+          printf '%s\n' "$KEY" | tr -d '\r' > key
+          echo '148.66.158.193 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF16P60U2HfefUMg8J7CoUSbNB2RIUnl1jtUHaHR/Sir' > known_hosts
+          ssh -i key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile=known_hosts -o ConnectTimeout=20 -o ServerAliveInterval=30 \
+            mm-live@148.66.158.193 "release $FRONTEND $BACKEND"
+          echo "Released. Now test the live site by hand, then accept or roll back on the server." >> "$GITHUB_STEP_SUMMARY"
